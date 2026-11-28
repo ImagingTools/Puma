@@ -181,6 +181,9 @@
                     <AttributeInfo Id="AuthenticationManager" Type="Reference" ExportId="AuthenticationManager">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="ExternalHttpRequestHandlers" Type="Reference[]" ExportId="ExternalHttpRequestHandlers">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="FileAccessCommandId" Type="Id" ExportId="">
                         <Data IsEnabled="true" Value="Puma/files/*"/>
                     </AttributeInfo>

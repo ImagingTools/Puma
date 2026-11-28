@@ -319,6 +319,61 @@
                 <AttributeInfoMap/>
             </Data>
         </Element>
+        <Element Id="OAuth" PackageId="BasePck" ComponentId="ComposedParamsSet">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Parameters" Type="Reference[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>OAuthIssuerUrl</Value>
+                                <Value>OAuthDynamicRegistrationEnabled</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Public URL of this server, e.g. https://puma.example.com. Empty: OAuth is off; clients such as Claude then need a personal access token</Value>
+                                <Value>Applications such as Claude may register themselves (only with redirect addresses on claude.ai, claude.com and the local computer)</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>IssuerUrl</Value>
+                                <Value>DynamicRegistrationEnabled</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Public URL</Value>
+                                <Value>Allow self-registration of applications</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TypeId" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Default"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="OAuthDynamicRegistrationEnabled" PackageId="BasePck" ComponentId="EnableableParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="">
+                        <Data IsEnabled="true" Value="true"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="OAuthIssuerUrl" PackageId="BasePck" ComponentId="TextParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap/>
+            </Data>
+        </Element>
         <Element Id="Preferences" PackageId="BasePck" ComponentId="ComposedParamsSet">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
@@ -334,12 +389,14 @@
                                 <Value>FileBasedSslConfiguration</Value>
                                 <Value>ServerTokens</Value>
                                 <Value>Sessions</Value>
+                                <Value>OAuth</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
                     <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
                         <Data IsEnabled="true">
                             <Values>
+                                <Value></Value>
                                 <Value></Value>
                                 <Value></Value>
                                 <Value></Value>
@@ -364,6 +421,7 @@
                                 <Value>SslConfiguration</Value>
                                 <Value>ServerTokens</Value>
                                 <Value>Sessions</Value>
+                                <Value>OAuth</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -379,6 +437,7 @@
                                 <Value>SSL Configuration</Value>
                                 <Value>Server Tokens</Value>
                                 <Value>Sessions</Value>
+                                <Value>OAuth</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -549,6 +608,8 @@
         <Component ExportedId="LdapGroupFilter" ComponentId="LdapGroupFilter"/>
         <Component ExportedId="LdapGroupNameFilter" ComponentId="LdapGroupNameFilter"/>
         <Component ExportedId="LdapGroupSynchronizationEnabled" ComponentId="LdapGroupSynchronizationEnabled"/>
+        <Component ExportedId="OAuthDynamicRegistrationEnabled" ComponentId="OAuthDynamicRegistrationEnabled"/>
+        <Component ExportedId="OAuthIssuerUrl" ComponentId="OAuthIssuerUrl"/>
         <Component ExportedId="ServerConnectionInterface" ComponentId="Server/ServerConnectionInterface"/>
         <Component ExportedId="ServerPort" ComponentId="Server/ServerPort"/>
         <Component ExportedId="ServerTokensEnabled" ComponentId="ServerTokensEnabled"/>

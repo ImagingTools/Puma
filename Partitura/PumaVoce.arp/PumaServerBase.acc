@@ -52,6 +52,9 @@
                             </Values>
                         </Data>
                     </AttributeInfo>
+                    <AttributeInfo Id="ApplicationInfo" Type="Reference" ExportId="ApplicationInfo">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="DocumentActionJournal" Type="Reference" ExportId="AssistantDocumentActionJournal">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
@@ -68,6 +71,12 @@
                     </AttributeInfo>
                     <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
                         <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="McpContextCreator" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="AuthenticationManager"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="McpPublicUrlParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/OAuthIssuerUrl"/>
                     </AttributeInfo>
                     <AttributeInfo Id="RequestHandlers" Type="Reference[]" ExportId="">
                         <Data IsEnabled="true">
@@ -317,6 +326,49 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
+        <Element Id="OAuthServer" PackageId="ImtAuthVoce" ComponentId="OAuthServer">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="ApplicationInfo" Type="Reference" ExportId="ApplicationInfo">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="DatabaseEngine" Type="Reference" ExportId="DatabaseEngine">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="DynamicRegistrationParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/OAuthDynamicRegistrationEnabled"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="GqlContextCreator" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="AuthenticationManager"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="IssuerUrlParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/OAuthIssuerUrl"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="PersonalAccessTokenManager" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PersonalAccessTokenController/PersonalAccessTokenManager"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="RequestHandlers" Type="Reference[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>PumaHandlers</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ResourceProductIds" Type="Id[]" ExportId="OAuthResourceProductIds">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ResourceUrls" Type="Text[]" ExportId="OAuthResourceUrls">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="VersionInfo" Type="Reference" ExportId="VersionInfo">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
         <Element Id="PermissionTree" PackageId="ImtLicensePck" ComponentId="IdentifiableProductInfo">
             <Data IsEnabled="true" Flags="1">
                 <AttributeInfoMap/>
@@ -379,6 +431,14 @@
                                 <Value>NotificationCenter</Value>
                                 <Value>Assistant/AssistantController</Value>
                                 <Value>Assistant/ConfigurationController</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ExternalHttpRequestHandlers" Type="Reference[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Assistant/McpServlet</Value>
+                                <Value>OAuthServer</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>

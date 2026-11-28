@@ -30,6 +30,7 @@
         <Element ComponentName="UserSettingsRepository" X="800" Y="50" Note=""/>
         <Element ComponentName="UserVerificationRepository" X="625" Y="600" Note=""/>
         <Element ComponentName="WebSocketServerFramework" X="600" Y="100" Note=""/>
+        <Element ComponentName="OAuthServer" X="0" Y="1900" Note=""/>
     </PositionMap>
     <EmbeddedRegistries>
         <EmbededRegistry Id="Subscriptions">

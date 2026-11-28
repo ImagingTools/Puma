@@ -44,7 +44,8 @@ existing organization the system administrator adds them to its scope.
 | `PumaDatabasePostgres.acc`, `PumaDatabaseSQLite.acc` | Table `AssistantConfigurations` (`ImtAssistVoce/AssistantConfigurationSqlRepository`), created automatically |
 | `PumaDatabasePostgres.acc`, `PumaDatabaseSQLite.acc` | Element `DocumentActionJournal` (`ImtDatabasePck/DocumentActionJournal`): tables `DocumentActions` and `DocumentActionEntries`, created with the first document action |
 | `Assistant` in `PumaServerBase.acc`: `DocumentActionJournal`, `RollbackCollections`, `RollbackDelegates` | Exported as `AssistantDocumentActionJournal`, `AssistantRollbackCollections`, `AssistantRollbackDelegates`; each server sets the journal of its database and the user group repository. The permissions of the rollback are `/Administration/Groups/Edit/Change` and `/Administration/Groups/Edit/Remove` |
-| `Include/puma/PumaFeatures.h` | Permissions `/Administration/Assistant/{ViewPage,View,Edit,RollbackAny}` |
+| `Include/puma/PumaFeatures.h` | Permissions `/Administration/Assistant/{ViewPage,View,Edit,RollbackAny,UseMcp}` |
+| `PumaServerBase.acc`: `Assistant` (`McpContextCreator`, `McpPublicUrlParam`), element `OAuthServer` (`ImtAuthVoce/OAuthServer`), `ExternalHttpRequestHandlers` of `PumaHandlers` | MCP endpoint `Puma/mcp` and OAuth authorization server (below) |
 | `Include/pumaqml/Qml/PumaMain.qml` | `AssistantCenter.controller` |
 | `Docs/Knowledge/Puma.md` and the qrc of the servers (`:/AssistantKnowledge/Puma`) | Knowledge of Puma: this overview, `README.md`, `LdapGroupFilter.md`, this page and the behaviour of the tenant API (`Tests/TenantApiPostman/README.md`); with the ImtCore knowledge (`:/AssistantKnowledge/ImtCore`) |
 | `Assistant` in `PumaServerBase.acc`: `AllowedQueries`, `AllowedMutations` | What the assistant may call. Extend the lists to give it more functions; commands of authentication and secret fields stay closed |
@@ -67,6 +68,29 @@ so the database must be protected like the other secrets of the server. A key-ba
 decision (see the pull request).
 
 The server log masks `apiKey` values like passwords.
+
+## Claude and other AI clients (MCP, OAuth)
+
+Users can connect their own AI client to Puma: the endpoint `https://<server>/Puma/mcp` offers the actions of the
+assistant over MCP, with the rights of the user (`Docs/Assistant/Mcp.md` in ImtCore).
+
+**Setup by the operator:** in the settings of the server, group **OAuth**, enter the **Public URL** of the server
+(e.g. `https://puma.example.com`, as the clients reach it). Puma then is the OAuth authorization server
+(`Docs/Security/OAuth.md` in ImtCore): clients such as claude.ai connectors register themselves, the user signs in on a
+page of Puma and allows the access, and the client gets a token. Without the public URL, OAuth is off and a client
+needs a personal access token in its configuration. **Allow self-registration of applications** (default on) lets
+clients register with redirect addresses on claude.ai, claude.com and the local computer; switched off, the
+administrator registers clients with `POST /Puma/oauth/register` and his token.
+
+**Users** need the permission `/Administration/Assistant/UseMcp`, which is not in the default permission scope of
+the organizations. In claude.ai: Settings → Connectors → add a custom connector with the URL
+`https://<server>/Puma/mcp`. In Claude Code: `claude mcp add --transport http puma https://<server>/Puma/mcp`.
+A connection ends when the user revokes the token "OAuth: <client>" in his profile.
+
+**Products that sign in through Puma** can use Puma as the authorization server of their MCP endpoint: list their
+endpoints in `OAuthResourceUrls` and their product IDs in `OAuthResourceProductIds` (attributes of `OAuthServer`,
+exported from `PumaServerBase`), and set `McpAuthorizationServers` (or `McpAuthorizationServerParam`) of the product
+to the public URL of Puma.
 
 ## Keeping the knowledge current
 
