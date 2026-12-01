@@ -25,6 +25,7 @@
         <Element ComponentName="Preferences" X="500" Y="200" Note=""/>
         <Element ComponentName="RelativeFileNameParam" X="1075" Y="500" Note=""/>
         <Element ComponentName="SchedulerParams" X="850" Y="500" Note=""/>
+        <Element ComponentName="Secrets" X="375" Y="650" Note=""/>
         <Element ComponentName="Server" X="650" Y="350" Note=""/>
         <Element ComponentName="ServerTokens" X="625" Y="650" Note=""/>
         <Element ComponentName="ServerTokensEnabled" X="625" Y="775" Note=""/>
