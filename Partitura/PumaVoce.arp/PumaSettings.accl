@@ -24,6 +24,7 @@
         <Element ComponentName="RelativeFileNameParam" X="1075" Y="500" Note=""/>
         <Element ComponentName="SchedulerParams" X="850" Y="500" Note=""/>
         <Element ComponentName="Server" X="650" Y="350" Note=""/>
+        <Element ComponentName="SignIn" X="1225" Y="350" Note=""/>
         <Element ComponentName="SmtpServerParams" X="975" Y="200" Note=""/>
     </PositionMap>
     <EmbeddedRegistries/>

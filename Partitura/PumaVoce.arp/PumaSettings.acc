@@ -334,12 +334,14 @@
                                 <Value>FileBasedSslConfiguration</Value>
                                 <Value>ServerTokens</Value>
                                 <Value>Sessions</Value>
+                                <Value>SignIn/Settings</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
                     <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
                         <Data IsEnabled="true">
                             <Values>
+                                <Value></Value>
                                 <Value></Value>
                                 <Value></Value>
                                 <Value></Value>
@@ -364,6 +366,7 @@
                                 <Value>SslConfiguration</Value>
                                 <Value>ServerTokens</Value>
                                 <Value>Sessions</Value>
+                                <Value>SignIn</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -379,6 +382,7 @@
                                 <Value>SSL Configuration</Value>
                                 <Value>Server Tokens</Value>
                                 <Value>Sessions</Value>
+                                <Value>Sign-in</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -523,6 +527,11 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
+        <Element Id="SignIn" PackageId="PumaVoce" ComponentId="PumaSignInSettings">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap/>
+            </Data>
+        </Element>
         <Element Id="SmtpServerParams" PackageId="ImtHttpServerVoce" ComponentId="SmtpServerParams">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap/>
@@ -554,6 +563,8 @@
         <Component ExportedId="ServerTokensEnabled" ComponentId="ServerTokensEnabled"/>
         <Component ExportedId="SessionLifetime" ComponentId="SessionLifetime"/>
         <Component ExportedId="SmtpPasswordParam" ComponentId="SmtpServerParams/SmtpPasswordParam"/>
+        <Component ExportedId="SystemUseNotificationAcknowledgmentParam" ComponentId="SignIn/RequireAcknowledgment"/>
+        <Component ExportedId="SystemUseNotificationTextParam" ComponentId="SignIn/Text"/>
         <Component ExportedId="SmtpPortParam" ComponentId="SmtpServerParams/SmtpPortParam"/>
         <Component ExportedId="SmtpServerAddressParam" ComponentId="SmtpServerParams/SmtpServerAddressParam"/>
         <Component ExportedId="SmtpUsernameParam" ComponentId="SmtpServerParams/SmtpUsernameParam"/>
