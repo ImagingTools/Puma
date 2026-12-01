@@ -334,11 +334,23 @@
                     <AttributeInfo Id="LogPath" Type="Reference" ExportId="LogPath">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="MaxPasswordAgeParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/MaxPasswordAge"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="MembershipCollection" Type="Reference" ExportId="TenantMembershipRepository">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="MembershipManager" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="TenantController/TenantMembershipManager"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MinPasswordAgeParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/MinPasswordAge"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MinPasswordLengthParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/MinPasswordLength"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="PasswordHistoryDepthParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/PasswordHistoryDepth"/>
                     </AttributeInfo>
                     <AttributeInfo Id="PersonalAccessTokenManager" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PersonalAccessTokenController/PersonalAccessTokenManager"/>
@@ -640,6 +652,9 @@
                     </AttributeInfo>
                     <AttributeInfo Id="MembershipManager" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="TenantController/TenantMembershipManager"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="PasswordPolicy" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaHandlers/PasswordPolicy"/>
                     </AttributeInfo>
                     <AttributeInfo Id="RequestManager" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="WebSocketServerFramework"/>

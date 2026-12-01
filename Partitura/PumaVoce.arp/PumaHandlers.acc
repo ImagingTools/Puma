@@ -76,6 +76,18 @@
                     <AttributeInfo Id="LanguageConstraints" Type="Reference" ExportId="LanguageConstraints">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="MaxPasswordAgeParam" Type="Reference" ExportId="MaxPasswordAgeParam">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MinPasswordAgeParam" Type="Reference" ExportId="MinPasswordAgeParam">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MinPasswordLengthParam" Type="Reference" ExportId="MinPasswordLengthParam">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="PasswordHistoryDepthParam" Type="Reference" ExportId="PasswordHistoryDepthParam">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="ServerConnectionInterface" Type="Reference" ExportId="ServerConnectionInterface">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
@@ -224,5 +236,7 @@
         <Interface InterfaceId="imtgql::IGqlRequestProvider" ComponentId="StandardGraphQlHandlers"/>
         <Interface InterfaceId="imtrest::IRequestServlet" ComponentId="StandardGraphQlHandlers"/>
     </ExportedInterfaces>
-    <ExportedComponents/>
+    <ExportedComponents>
+        <Component ExportedId="PasswordPolicy" ComponentId="RootDataController/PasswordPolicy"/>
+    </ExportedComponents>
 </Acf>

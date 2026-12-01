@@ -46903,7 +46903,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation UserAdd { UserAdd(input: { id: \"{{pbAdmin}}\", typeId: \"User\", productId: \"Puma\", item: { id: \"{{pbAdmin}}\", productId: \"Puma\", name: \"{{pbAdminLogin}}\", username: \"{{pbAdminLogin}}\", password: \"Bound_2026!\", email: \"{{pbAdminLogin}}@qa.test\", roles: [{id: \"{{pbAdminRole}}\", direct: true}], groups: [], permissions: [] } }) { id } }",
+                                "query": "mutation UserAdd { UserAdd(input: { id: \"{{pbAdmin}}\", typeId: \"User\", productId: \"Puma\", item: { id: \"{{pbAdmin}}\", productId: \"Puma\", name: \"{{pbAdminLogin}}\", username: \"{{pbAdminLogin}}\", password: \"Bound_2026!x\", email: \"{{pbAdminLogin}}@qa.test\", roles: [{id: \"{{pbAdminRole}}\", direct: true}], groups: [], permissions: [] } }) { id } }",
                                 "variables": ""
                             }
                         },
@@ -46941,7 +46941,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation UserAdd { UserAdd(input: { id: \"{{pbTarget}}\", typeId: \"User\", productId: \"Lisa\", item: { id: \"{{pbTarget}}\", productId: \"Lisa\", name: \"{{pbTargetLogin}}\", username: \"{{pbTargetLogin}}\", password: \"Bound_2026!\", email: \"{{pbTargetLogin}}@qa.test\", roles: [{id: \"{{pbLisaRole}}\", direct: true}], groups: [], permissions: [] } }) { id } }",
+                                "query": "mutation UserAdd { UserAdd(input: { id: \"{{pbTarget}}\", typeId: \"User\", productId: \"Lisa\", item: { id: \"{{pbTarget}}\", productId: \"Lisa\", name: \"{{pbTargetLogin}}\", username: \"{{pbTargetLogin}}\", password: \"Bound_2026!x\", email: \"{{pbTargetLogin}}@qa.test\", roles: [{id: \"{{pbLisaRole}}\", direct: true}], groups: [], permissions: [] } }) { id } }",
                                 "variables": ""
                             }
                         },
@@ -46975,7 +46975,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query Authorization { Authorization(input: { login: \"{{pbAdminLogin}}\", password: \"Bound_2026!\", productId: \"Puma\" }) { token } }",
+                                "query": "query Authorization { Authorization(input: { login: \"{{pbAdminLogin}}\", password: \"Bound_2026!x\", productId: \"Puma\" }) { token } }",
                                 "variables": ""
                             }
                         },
@@ -47162,7 +47162,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query Authorization { Authorization(input: { login: \"{{pbAdminLogin}}\", password: \"Bound_2026!\", productId: \"Puma\" }) { token } }",
+                                "query": "query Authorization { Authorization(input: { login: \"{{pbAdminLogin}}\", password: \"Bound_2026!x\", productId: \"Puma\" }) { token } }",
                                 "variables": ""
                             }
                         },
@@ -47574,7 +47574,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query Authorization { Authorization(input: { login: \"{{pbAdminLogin}}\", password: \"Bound_2026!\", productId: \"Lisa\" }) { token } }",
+                                "query": "query Authorization { Authorization(input: { login: \"{{pbAdminLogin}}\", password: \"Bound_2026!x\", productId: \"Lisa\" }) { token } }",
                                 "variables": ""
                             }
                         },
@@ -48775,7 +48775,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query Authorization { Authorization(input: { login: \"{{pbAdminLogin}}\", password: \"Bound_2026!\", productId: \"Puma\" }) { token } }",
+                                "query": "query Authorization { Authorization(input: { login: \"{{pbAdminLogin}}\", password: \"Bound_2026!x\", productId: \"Puma\" }) { token } }",
                                 "variables": ""
                             }
                         },
