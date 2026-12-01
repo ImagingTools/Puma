@@ -181,6 +181,8 @@ imtauth::IUserInfo* CTestBase::CreateUserInfo(
 	userInfoPtr->SetObjectUuid(uuid);
 	userInfoPtr->SetId(username.toUtf8());
 
+	// A hash of the older format (MD5 of login and password), as databases from before the salted hashes hold:
+	// the server verifies it and replaces it with a salted hash at the first sign-in
 	QByteArray passwordHash = m_hashCalculator.GenerateHash(username.toUtf8() + password.toUtf8());
 	userInfoPtr->SetPasswordHash(passwordHash);
 	userInfoPtr->SetMail(email);
