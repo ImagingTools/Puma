@@ -25,6 +25,12 @@
                                 <Value>UserToken</Value>
                                 <Value>Authorization</Value>
                                 <Value>Logout</Value>
+                                <Value>GetMfaStatus</Value>
+                                <Value>BeginMfaEnrollment</Value>
+                                <Value>CompleteMfaEnrollment</Value>
+                                <Value>RegenerateMfaRecoveryCodes</Value>
+                                <Value>DisableMfa</Value>
+                                <Value>ResetUserMfa</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -46,6 +52,9 @@
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MfaManager" Type="Reference" ExportId="MfaManager">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="PatPrefix" Type="Id" ExportId="PatPrefix">
