@@ -21,6 +21,9 @@
         <Element ComponentName="LdapGroupSynchronizationEnabled" X="1000" Y="150" Note=""/>
         <Element ComponentName="LoggingParams" X="380" Y="340" Note=""/>
         <Element ComponentName="Preferences" X="500" Y="200" Note=""/>
+        <Element ComponentName="SecurityAudit" X="800" Y="50" Note=""/>
+        <Element ComponentName="SecurityAuditEnabled" X="700" Y="-100" Note=""/>
+        <Element ComponentName="SecurityAuditFile" X="900" Y="-100" Note=""/>
         <Element ComponentName="RelativeFileNameParam" X="1075" Y="500" Note=""/>
         <Element ComponentName="SchedulerParams" X="850" Y="500" Note=""/>
         <Element ComponentName="Server" X="650" Y="350" Note=""/>
