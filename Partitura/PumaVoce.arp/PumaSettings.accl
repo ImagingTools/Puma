@@ -8,6 +8,7 @@
         </VersionInfos>
     </AcfHeader>
     <PositionMap>
+        <Element ComponentName="AccessTokenLifetime" X="375" Y="775" Note=""/>
         <Element ComponentName="Backup" X="925" Y="350" Note=""/>
         <Element ComponentName="CompanyDataLocation" X="1075" Y="650" Note=""/>
         <Element ComponentName="ConnectionCollection" X="540" Y="500" Note=""/>
@@ -18,12 +19,17 @@
         <Element ComponentName="Ldap" X="775" Y="75" Note=""/>
         <Element ComponentName="LdapEnabled" X="1000" Y="50" Note=""/>
         <Element ComponentName="LdapGroupFilter" X="1000" Y="250" Note=""/>
+        <Element ComponentName="LdapGroupNameFilter" X="1225" Y="250" Note=""/>
         <Element ComponentName="LdapGroupSynchronizationEnabled" X="1000" Y="150" Note=""/>
         <Element ComponentName="LoggingParams" X="380" Y="340" Note=""/>
         <Element ComponentName="Preferences" X="500" Y="200" Note=""/>
         <Element ComponentName="RelativeFileNameParam" X="1075" Y="500" Note=""/>
         <Element ComponentName="SchedulerParams" X="850" Y="500" Note=""/>
         <Element ComponentName="Server" X="650" Y="350" Note=""/>
+        <Element ComponentName="ServerTokens" X="625" Y="650" Note=""/>
+        <Element ComponentName="ServerTokensEnabled" X="625" Y="775" Note=""/>
+        <Element ComponentName="SessionLifetime" X="125" Y="775" Note=""/>
+        <Element ComponentName="Sessions" X="125" Y="650" Note=""/>
         <Element ComponentName="SignIn" X="1225" Y="350" Note=""/>
         <Element ComponentName="SmtpServerParams" X="975" Y="200" Note=""/>
     </PositionMap>
