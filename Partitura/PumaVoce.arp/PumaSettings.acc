@@ -319,6 +319,91 @@
                 <AttributeInfoMap/>
             </Data>
         </Element>
+        <Element Id="MaxPasswordAge" PackageId="BasePck" ComponentId="TextParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
+                        <Data IsEnabled="true" Value="0"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="MinPasswordAge" PackageId="BasePck" ComponentId="TextParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
+                        <Data IsEnabled="true" Value="0"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="MinPasswordLength" PackageId="BasePck" ComponentId="TextParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
+                        <Data IsEnabled="true" Value="12"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="PasswordHistoryDepth" PackageId="BasePck" ComponentId="TextParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
+                        <Data IsEnabled="true" Value="5"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="PasswordPolicy" PackageId="BasePck" ComponentId="ComposedParamsSet">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Parameters" Type="Reference[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>MinPasswordLength</Value>
+                                <Value>PasswordHistoryDepth</Value>
+                                <Value>MinPasswordAge</Value>
+                                <Value>MaxPasswordAge</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Fewest characters of a new password; at least 8, 12 or more recommended (NIST SP 800-63B)</Value>
+                                <Value>Number of previous passwords a user may not use again (0-24, 0 = off)</Value>
+                                <Value>Days before a user may change his password again (0 = off); keeps the history from being cycled through</Value>
+                                <Value>Days after which a password expires and must be changed (0 = never; NIST SP 800-63B advises against forced expiry)</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>MinPasswordLength</Value>
+                                <Value>PasswordHistoryDepth</Value>
+                                <Value>MinPasswordAge</Value>
+                                <Value>MaxPasswordAge</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Minimum password length</Value>
+                                <Value>Password history</Value>
+                                <Value>Minimum password age (days)</Value>
+                                <Value>Maximum password age (days)</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TypeId" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Default"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
         <Element Id="Preferences" PackageId="BasePck" ComponentId="ComposedParamsSet">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
@@ -334,6 +419,7 @@
                                 <Value>FileBasedSslConfiguration</Value>
                                 <Value>ServerTokens</Value>
                                 <Value>Sessions</Value>
+                                <Value>PasswordPolicy</Value>
                                 <Value>SecurityAudit</Value>
                                 <Value>SignIn/Settings</Value>
                             </Values>
@@ -342,6 +428,7 @@
                     <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
                         <Data IsEnabled="true">
                             <Values>
+                                <Value></Value>
                                 <Value></Value>
                                 <Value></Value>
                                 <Value></Value>
@@ -368,6 +455,7 @@
                                 <Value>SslConfiguration</Value>
                                 <Value>ServerTokens</Value>
                                 <Value>Sessions</Value>
+                                <Value>PasswordPolicy</Value>
                                 <Value>SecurityAudit</Value>
                                 <Value>SignIn</Value>
                             </Values>
@@ -385,6 +473,7 @@
                                 <Value>SSL Configuration</Value>
                                 <Value>Server Tokens</Value>
                                 <Value>Sessions</Value>
+                                <Value>Password Policy</Value>
                                 <Value>Security Audit</Value>
                                 <Value>Sign-in</Value>
                             </Values>
@@ -627,6 +716,10 @@
         <Component ExportedId="LdapGroupFilter" ComponentId="LdapGroupFilter"/>
         <Component ExportedId="LdapGroupNameFilter" ComponentId="LdapGroupNameFilter"/>
         <Component ExportedId="LdapGroupSynchronizationEnabled" ComponentId="LdapGroupSynchronizationEnabled"/>
+        <Component ExportedId="MaxPasswordAge" ComponentId="MaxPasswordAge"/>
+        <Component ExportedId="MinPasswordAge" ComponentId="MinPasswordAge"/>
+        <Component ExportedId="MinPasswordLength" ComponentId="MinPasswordLength"/>
+        <Component ExportedId="PasswordHistoryDepth" ComponentId="PasswordHistoryDepth"/>
         <Component ExportedId="SecurityAuditEnabled" ComponentId="SecurityAuditEnabled"/>
         <Component ExportedId="SecurityAuditFile" ComponentId="SecurityAuditFile"/>
         <Component ExportedId="ServerConnectionInterface" ComponentId="Server/ServerConnectionInterface"/>
