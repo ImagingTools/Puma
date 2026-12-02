@@ -145,9 +145,9 @@ Puma Authorization Server
 
 ### Prerequisites
 
-- Qt 5 or Qt 6
+- Qt 6.8 or later
 - C++ compiler with C++17 support
-- OpenSSL libraries
+- OpenSSL 3.0 or later
 - ImtCore framework installed
 - **Puma Authorization Server** - The SDK requires a running Puma server instance for backend operations
 - Windows platform (WIN32)
@@ -1143,7 +1143,7 @@ These interfaces are accessed through the SDK's component framework.
 ### Windows Support
 - Primary platform for AuthServerSdk
 - WIN32 preprocessor conditional compilation
-- Tested with Visual C++ 2015/2017/2019
+- Built with Visual C++ 2019 or later (C++17)
 
 ### Build Systems
 - CMake: `Impl/AuthServerSdk/CMake`

@@ -2,14 +2,17 @@
 
 ## Supported Versions
 
-The following versions of Puma are currently supported with security updates:
+Each major version of Puma receives security updates for **five years** from the release of its first version
+(x.0.0). Security updates are free of charge and are shipped as patch releases (x.y.Z) that contain security fixes
+only, where technically feasible, separate from feature releases.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| Latest  | :white_check_mark: |
-| < 1.0   | :x:                |
+| Version | First release | Security updates until | Supported          |
+| ------- | ------------- | ---------------------- | ------------------ |
+| 1.x     | January 2026  | January 2031           | :white_check_mark: |
+| < 1.0   | –             | –                      | :x:                |
 
-Please ensure you are using the latest version to receive security updates.
+Within a supported major version, the fix is provided for the latest minor version; updating to it is free of charge. Releases that contain security fixes stay available for download for at least ten years after their
+publication, or until the end of the support period if that is later.
 
 ## Reporting a Vulnerability
 
@@ -19,10 +22,11 @@ We take the security of Puma seriously. If you discover a security vulnerability
 
 **DO NOT** create a public GitHub issue for security vulnerabilities.
 
-Instead, please report security vulnerabilities by emailing:
+Instead, please report security vulnerabilities through one of these private channels:
 
-- **Email**: security@imagingtools.org (or contact repository maintainers directly)
-- **Subject**: [SECURITY] Brief description of the vulnerability
+- **GitHub**: [Report a vulnerability](https://github.com/ImagingTools/Puma/security/advisories/new)
+  (repository → *Security* → *Report a vulnerability*)
+- **Email**: security@imagingtools.de, subject `[SECURITY] Brief description of the vulnerability`
 
 ### What to Include
 
@@ -46,7 +50,10 @@ Please include the following information in your report:
 - We follow a coordinated disclosure policy
 - We request that you do not publicly disclose the vulnerability until we have released a fix
 - We will acknowledge your contribution in the security advisory (unless you prefer to remain anonymous)
-- After the fix is released, we will publish a security advisory detailing the vulnerability and the fix
+- After the fix is released, we publish a [GitHub Security Advisory](https://github.com/ImagingTools/Puma/security/advisories)
+  with the affected and fixed versions, the severity and a CVE ID (assigned through GitHub as CVE Numbering Authority)
+- Actively exploited vulnerabilities and severe incidents are reported to the competent CSIRT and ENISA as required
+  by Article 14 of the EU Cyber Resilience Act, and affected users are informed
 
 ## Security Best Practices
 
@@ -71,11 +78,11 @@ When using Puma, we recommend following these security best practices:
 - Use encrypted connections to databases when possible
 - Follow the principle of least privilege for database access
 - Regularly backup databases and test recovery procedures
-- Keep SQLite and other database libraries up to date
+- Keep SQLite, the PostgreSQL client library (libpq) and the PostgreSQL server up to date
 
 ### Dependency Management
 
-- Regularly update all dependencies (Qt, OpenSSL, SQLite, ImtCore)
+- Regularly update all dependencies (Qt, OpenSSL, SQLite, PostgreSQL/libpq, ImtCore, ACF)
 - Monitor security advisories for all dependencies
 - Use dependency scanning tools to identify known vulnerabilities
 - See [Docs/Dependencies.md](Docs/Dependencies.md) for a complete list of dependencies
@@ -92,7 +99,7 @@ When using Puma, we recommend following these security best practices:
 ### Cryptographic Components
 
 Puma relies on OpenSSL for cryptographic operations:
-- Ensure OpenSSL is version 1.1.1 or later (3.x recommended)
+- Use OpenSSL 3.0 or later; OpenSSL 1.1.1 reached end of life in September 2023 and is not supported
 - Verify that your OpenSSL build includes all necessary security patches
 - Configure strong cipher suites in your server configuration
 
@@ -105,8 +112,9 @@ Puma uses WebSockets for real-time communication:
 
 ### Database Security
 
-SQLite is used for data persistence:
-- Use appropriate file permissions to protect database files
+PumaServerSl stores its data in SQLite, PumaServerPg in PostgreSQL (through libpq):
+- Use appropriate file permissions to protect SQLite database files
+- Use TLS-encrypted connections and a dedicated, least-privileged database role for PostgreSQL
 - Consider encryption at rest for sensitive data
 - Regularly backup database files securely
 
@@ -119,26 +127,27 @@ We encourage security researchers and users to:
 
 ## Compliance
 
-Puma is designed with security in mind and aims to comply with:
-- EU Cyber Resilience Act (CRA)
-- General Data Protection Regulation (GDPR) where applicable
-- Industry best practices for authentication and authorization systems
+Work on meeting the requirements of the EU Cyber Resilience Act (CRA) is in progress and tracked in
+[#95](https://github.com/ImagingTools/Puma/issues/95). This document describes the current state of that work; it is not
+a declaration of conformity. Puma is designed with security in mind and follows industry best practices for
+authentication and authorization systems; where personal data is processed, the GDPR applies to the operator.
 
-For more information on our compliance efforts, see:
+For the current state, see:
+- [Vulnerability Handling and Reporting](Docs/Security/VulnerabilityHandling.md)
 - [Software Bill of Materials (SBOM)](Docs/SBOM.json)
 - [Dependencies Documentation](Docs/Dependencies.md)
+- [Changelog](Docs/CHANGELOG.md)
 
 ## Updates and Notifications
 
 To stay informed about security updates:
-- Watch this repository for security advisories
-- Check the [CHANGELOG](CHANGELOG.md) for security-related updates
-- Subscribe to security notifications if available
+- Watch this repository for security advisories (*Watch* → *Custom* → *Security alerts*)
+- Check the [CHANGELOG](Docs/CHANGELOG.md) for security-related updates, listed under *Security*
 
 ## Contact
 
 For security-related inquiries and reports:
-- Email: security@imagingtools.org
+- Email: security@imagingtools.de
 - For non-security issues, please use the GitHub issue tracker
 
 Thank you for helping keep Puma and its users secure!
