@@ -217,7 +217,7 @@ Puma handles authentication and authorization, so security is paramount:
 **DO NOT** create public issues for security vulnerabilities. Instead:
 
 - Read [SECURITY.md](SECURITY.md)
-- Email security@imagingtools.org
+- Email security@imagingtools.de
 - Follow coordinated disclosure practices
 
 ## Testing

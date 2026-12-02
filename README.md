@@ -167,12 +167,17 @@ Security is a top priority for Puma. For information about:
 
 Please see our [Security Policy](SECURITY.md).
 
+**Support period:** each major version receives free security updates for five years from its first release; Puma 1.x
+until January 2031. Security fixes are listed in the [CHANGELOG](Docs/CHANGELOG.md).
+
 ## Compliance
 
 Puma is designed to comply with the EU Cyber Resilience Act (CRA) and includes:
 - **Software Bill of Materials (SBOM)**: [Docs/SBOM.json](Docs/SBOM.json) - Complete inventory of dependencies
 - **Dependencies Documentation**: [Docs/Dependencies.md](Docs/Dependencies.md) - Detailed dependency information
-- **Security Policy**: [SECURITY.md](SECURITY.md) - Vulnerability disclosure and security practices
+- **Security Policy**: [SECURITY.md](SECURITY.md) - Vulnerability disclosure, support period and security practices
+- **Vulnerability Handling**: [Docs/Security/VulnerabilityHandling.md](Docs/Security/VulnerabilityHandling.md) - Process for vulnerabilities and reports under Art. 14 CRA
+- **Changelog**: [Docs/CHANGELOG.md](Docs/CHANGELOG.md) - Changes per release, security fixes marked
 
 ## Contributing
 
