@@ -3,7 +3,7 @@
 Puma uses the ImtCore second factor (TOTP) and request rate limiting
 (ImtCore `Docs/Security/MultiFactorAuthentication.md` and `Docs/Security/RequestRateLimiting.md`).
 This page describes the Puma settings and wiring. Requires ImtCore with the `MfaManager`
-composite (ImtCore PR #1238).
+composite (ImtCore PR #1238) and the Puma secret store (Puma PR #122, `Docs/SecretStore.md`).
 
 ## Settings (group "Security")
 
@@ -11,18 +11,22 @@ composite (ImtCore PR #1238).
 | --- | --- | --- |
 | Two-factor authentication for administrators | on | Administrators and `su` need a code of an authenticator app. Without a second factor they set one up at the next sign-in. |
 | Two-factor authentication for all users | off | Every user needs a code. |
-| Limit requests per client | on | Per client address and minute: 600 requests, 10 sign-in and similar requests; more get HTTP 429. |
+| Limit requests per client | off | Per client address and minute: 600 requests, 10 sign-in and similar requests; more get HTTP 429. See "Request limit" below before switching it on. |
 
-The test servers (`PumaServerSlTest`, `PumaServerPgTest`) switch the administrator requirement and the
-request limit off, so the API and WebSocket suites sign in as before.
+The settings are the composite `PumaSecuritySettings` (element `Security` of `PumaSettings`).
 
-## Key file
+The test servers (`PumaServerSlTest`, `PumaServerPgTest`) switch the administrator requirement off, so the API and
+WebSocket suites sign in as before.
 
-The TOTP secrets are encrypted with a key in `<company data>/Keys/server.key` (`MfaKeyFile`).
-The server creates it on first use, readable by the server account only.
+## Key
 
-**Back up the key file together with the database.** Without it no stored second factor works,
-and an administrator must reset the second factor of every user.
+The TOTP secrets are encrypted with the key `mfa/key` of the secret store (`PumaSettings/SecretStore`), which is
+protected by the master key of the operating system. The server creates the key at the first setup of a second factor
+and never replaces it.
+
+**Back up the secret store with a recovery file together with the database** (`SecretStoreTool export-recovery`,
+see `Docs/SecretStore.md`). Without the key no stored second factor works, and an administrator must reset the second
+factor of every user.
 
 ## First sign-in of an administrator
 
@@ -33,13 +37,25 @@ and an administrator must reset the second factor of every user.
 4. Enter a new code of the app to finish the sign-in.
 
 A lost phone: sign in with a recovery code, or ask an administrator to reset the second factor
-(user administration, "Two-factor authentication: Reset").
+(user administration, "Two-factor authentication: Reset"). The reset needs the permission
+`/Administration/Users/Edit/Change` (`Authorization/ResetUserMfaPermission`) and a session; a personal access
+token cannot reset.
 
-## Reverse proxy
+The desktop login of ImtCore and `AuthClientSdk` ask for the code too: the SDK has
+`CAuthorizationController::LoginWithSecondFactor()`, which answers `LoginStatus::SecondFactorRequired` after a right
+password. `Login()` stays as it was and fails for an account with a second factor.
 
-Behind a reverse proxy every request comes from the proxy address, and all clients share one limit.
-List the proxy addresses in the `TrustedProxies` attribute of `HttpServerFramework` and
-`WebSocketServerFramework` (`PumaServerBase`), so the client address is taken from `X-Forwarded-For`.
+## Request limit
+
+Before switching "Limit requests per client" on:
+
+- Behind a reverse proxy every request comes from the proxy address, and all clients share one limit. List the proxy
+  addresses in `TrustedProxies` of `PumaServerBase`, so the client address is taken from `X-Forwarded-For`.
+- A product server (ProLife, Lisa, ...) forwards the requests of all its users from one address. List the addresses of
+  the product servers in `RequestRateLimitExemptClients` of `PumaServerBase`, and limit the users on the product
+  server itself.
+
+Both are attributes of the executable composition (e.g. `PumaServerPg.acc`, element `PumaServerBase`).
 
 ## Wiring
 
@@ -47,10 +63,15 @@ List the proxy addresses in the `TrustedProxies` attribute of `HttpServerFramewo
   is passed through `PumaHandlers` and `RootDataController` to `Authorization/AuthorizationController`.
 - `Authorization/AuthorizationController.CommandIds` lists `GetMfaStatus`, `BeginMfaEnrollment`,
   `CompleteMfaEnrollment`, `RegenerateMfaRecoveryCodes`, `DisableMfa` and `ResetUserMfa`.
-- `HttpServerFramework` and `WebSocketServerFramework` take the request limit switch from the settings.
+- `Authorization/AuthorizationController.CommandPermissions` gives `ResetUserMfa` the permission
+  `/Administration/Users/Edit/Change`, checked by `CheckPermissionOr`.
+- `MfaManager.SecretStore` is `PumaSettings/SecretStore`.
+- `HttpServerFramework` and `WebSocketServerFramework` take the request limit switch from the settings and export
+  `TrustedProxies` and `RequestRateLimitExemptClients`.
 
 ## Known limitations
 
 - Sign-in through an external identity provider, personal access tokens and server tokens do not ask for a code.
 - The setup dialog shows no QR code.
 - The request limit is kept in memory per server instance.
+- `TrustedProxies` and `RequestRateLimitExemptClients` are part of the composition, not of the settings page.
