@@ -11,8 +11,7 @@ only, where technically feasible, separate from feature releases.
 | 1.x     | January 2026  | January 2031           | :white_check_mark: |
 | < 1.0   | –             | –                      | :x:                |
 
-Within a supported major version, the fix is provided for the latest minor version; update to it to receive security
-updates. Releases that contain security fixes stay available for download for at least ten years after their
+Within a supported major version, the fix is provided for the latest minor version; updating to it is free of charge. Releases that contain security fixes stay available for download for at least ten years after their
 publication, or until the end of the support period if that is later.
 
 ## Reporting a Vulnerability
