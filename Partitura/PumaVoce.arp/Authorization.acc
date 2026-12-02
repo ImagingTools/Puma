@@ -60,6 +60,9 @@
                     <AttributeInfo Id="RoleCollection" Type="Reference" ExportId="RoleCollection">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="SecurityAuditLog" Type="Reference" ExportId="SecurityAuditLog">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="SystemId" Type="Id" ExportId="">
                         <Data IsEnabled="true" Value="Ldap"/>
                     </AttributeInfo>
@@ -94,6 +97,12 @@
                 <AttributeInfoMap>
                     <AttributeInfo Id="HashCalculator" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="HashCalculator"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="PasswordHasher" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PasswordHasher"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="PasswordHashStore" Type="Reference" ExportId="UserCollection">
+                        <Data IsEnabled="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="UserCollection" Type="Reference" ExportId="UserCollection">
                         <Data IsEnabled="false"/>
@@ -201,6 +210,18 @@
                     </AttributeInfo>
                     <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="TracingConfiguration">
                         <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="PasswordHasher" PackageId="ImtCryptPck" ComponentId="PasswordHasher">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Iterations" Type="Integer" ExportId="PasswordHashIterations">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="LegacyHashGenerator" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="HashCalculator"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
