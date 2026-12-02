@@ -14,6 +14,14 @@ Only administrators change settings (authorized personnel, as CR 1.12 asks).
 With the acceptance required, the server refuses `Authorization`, `UserToken` and the external sign-in without
 `systemUseNotificationAccepted: true`. Scripts and API clients that sign in with a password must send it.
 
+## Limitations
+
+- Desktop clients that sign in through the client SDK (`AuthClientSdk`, `iauth::ILogin`) show no notification and
+  send no acceptance: while the acceptance is required, their sign-in is refused. Require the acceptance only where
+  the users sign in through the web sign-in page.
+- The settings page edits the text in one line; on the sign-in page it is wrapped to the width of the page.
+- The text is one text for all languages.
+
 ## Wiring
 
 - `PumaSignInSettings` (element `SignIn` of `PumaSettings`): the text and the acceptance setting.
