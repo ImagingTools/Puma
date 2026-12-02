@@ -195,6 +195,18 @@ struct Login
 	The system supports both local (database) authentication and external
 	LDAP directory integration.
 */
+/**
+	\brief Result of LoginWithSecondFactor().
+*/
+enum class LoginStatus
+{
+	Ok, /**< Signed in; the session data is filled */
+	Failed, /**< Wrong credentials or code, locked or disabled account, or no answer of the server */
+	SecondFactorRequired, /**< The password is right; call again with the code of the authenticator app or a recovery code */
+	SecondFactorSetupRequired /**< The password is right; the account must set up two-factor authentication first (web application) */
+};
+
+
 enum class SystemType
 {
 	Unknown, /**< Authentication system could not be determined*/
@@ -792,6 +804,22 @@ public:
 		\endcode
 	*/
 	virtual bool Login(const QString& login, const QString& password, Login& out) const;
+
+	/**
+		\brief Authenticates a user whose account may have two-factor authentication.
+
+		Like Login(), with the code of the second factor. Call it first with an empty code: for an account with
+		a second factor it answers LoginStatus::SecondFactorRequired, then call it again with the code of the
+		authenticator app or a recovery code.
+
+		\param login User login identifier (username).
+		\param password User password.
+		\param secondFactorCode Code of the authenticator app or a recovery code; empty for the first step.
+		\param[out] out Output structure to receive login session data. Only valid for LoginStatus::Ok.
+
+		\see Login()
+	*/
+	LoginStatus LoginWithSecondFactor(const QString& login, const QString& password, const QString& secondFactorCode, struct Login& out) const;
 
 	/**
 		\brief Logs out the current user.
