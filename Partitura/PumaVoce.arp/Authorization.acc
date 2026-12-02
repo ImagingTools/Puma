@@ -31,6 +31,7 @@
                                 <Value>RegenerateMfaRecoveryCodes</Value>
                                 <Value>DisableMfa</Value>
                                 <Value>ResetUserMfa</Value>
+                                <Value>GetSystemUseNotification</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -88,6 +89,12 @@
                                 <Value>Ldap</Value>
                             </Values>
                         </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="SystemUseNotificationAcknowledgmentParam" Type="Reference" ExportId="SystemUseNotificationAcknowledgmentParam">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="SystemUseNotificationTextParam" Type="Reference" ExportId="SystemUseNotificationTextParam">
+                        <Data IsEnabled="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="TenantManager" Type="Reference" ExportId="TenantManager">
                         <Data IsEnabled="false"/>

@@ -427,6 +427,12 @@
                     <AttributeInfo Id="SmtpFromParam" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/SmtpUsernameParam"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="SystemUseNotificationAcknowledgmentParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/SystemUseNotificationAcknowledgmentParam"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="SystemUseNotificationTextParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/SystemUseNotificationTextParam"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="TenantManager" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="TenantController/TenantManager"/>
                     </AttributeInfo>
