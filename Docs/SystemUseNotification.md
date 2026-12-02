@@ -11,8 +11,9 @@ Puma shows a configurable notification on the sign-in page before anybody signs 
 
 Only administrators change settings (authorized personnel, as CR 1.12 asks).
 
-With the acceptance required, the server refuses `Authorization`, `UserToken` and the external sign-in without
-`systemUseNotificationAccepted: true`. Scripts and API clients that sign in with a password must send it.
+With the acceptance required, the server refuses `Authorization` and `UserToken` (also the LDAP sign-in) and the
+external sign-in without `systemUseNotificationAccepted: true`. Scripts and API clients that sign in with a password
+must send it.
 
 ## Limitations
 
