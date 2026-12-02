@@ -338,6 +338,7 @@
                                 <Value>ServerTokens</Value>
                                 <Value>Sessions</Value>
                                 <Value>Security</Value>
+                                <Value>SecurityAudit</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -370,6 +371,7 @@
                                 <Value>ServerTokens</Value>
                                 <Value>Sessions</Value>
                                 <Value>Security</Value>
+                                <Value>SecurityAudit</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -386,6 +388,7 @@
                                 <Value>Server Tokens</Value>
                                 <Value>Sessions</Value>
                                 <Value>Security</Value>
+                                <Value>Security Audit</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -442,6 +445,71 @@
                     </AttributeInfo>
                     <AttributeInfo Id="DefaultRequestRateLimitEnabled" Type="Boolean" ExportId="DefaultRequestRateLimitEnabled">
                         <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="SecurityAudit" PackageId="BasePck" ComponentId="ComposedParamsSet">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Parameters" Type="Reference[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>SecurityAuditEnabled</Value>
+                                <Value>SecurityAuditFile</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Record sign-ins, lockouts, tokens, password and rights changes in an own audit file (CRA); switch off only if another audit is in place</Value>
+                                <Value>Audit file; rotated at 10 MiB, 10 files kept</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>SecurityAuditEnabled</Value>
+                                <Value>SecurityAuditFile</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Security audit enabled</Value>
+                                <Value>Security audit file</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TypeId" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Default"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="SecurityAuditEnabled" PackageId="BasePck" ComponentId="EnableableParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="">
+                        <Data IsEnabled="true" Value="true"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="SecurityAuditFile" PackageId="FilePck" ComponentId="RelativeFileNameParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultPath" Type="String" ExportId="">
+                        <Data IsEnabled="true" Value="Logs/SecurityAudit.log"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="PathType" Type="Integer" ExportId="">
+                        <Data IsEnabled="true" Value="1"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ReferencePath" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="CompanyDataLocation"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -587,6 +655,8 @@
         <Component ExportedId="MfaRequiredForAdministrators" ComponentId="Security/MfaRequiredForAdministrators"/>
         <Component ExportedId="MfaRequiredForAll" ComponentId="Security/MfaRequiredForAll"/>
         <Component ExportedId="RequestRateLimitEnabled" ComponentId="Security/RequestRateLimitEnabled"/>
+        <Component ExportedId="SecurityAuditEnabled" ComponentId="SecurityAuditEnabled"/>
+        <Component ExportedId="SecurityAuditFile" ComponentId="SecurityAuditFile"/>
         <Component ExportedId="ServerConnectionInterface" ComponentId="Server/ServerConnectionInterface"/>
         <Component ExportedId="ServerPort" ComponentId="Server/ServerPort"/>
         <Component ExportedId="ServerTokensEnabled" ComponentId="ServerTokensEnabled"/>
