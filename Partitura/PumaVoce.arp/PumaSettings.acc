@@ -421,12 +421,14 @@
                                 <Value>Sessions</Value>
                                 <Value>PasswordPolicy</Value>
                                 <Value>SecurityAudit</Value>
+                                <Value>SignIn/Settings</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
                     <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
                         <Data IsEnabled="true">
                             <Values>
+                                <Value></Value>
                                 <Value></Value>
                                 <Value></Value>
                                 <Value></Value>
@@ -455,6 +457,7 @@
                                 <Value>Sessions</Value>
                                 <Value>PasswordPolicy</Value>
                                 <Value>SecurityAudit</Value>
+                                <Value>SignIn</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -472,6 +475,7 @@
                                 <Value>Sessions</Value>
                                 <Value>Password Policy</Value>
                                 <Value>Security Audit</Value>
+                                <Value>Sign-in</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -681,6 +685,11 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
+        <Element Id="SignIn" PackageId="PumaVoce" ComponentId="PumaSignInSettings">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap/>
+            </Data>
+        </Element>
         <Element Id="SmtpServerParams" PackageId="ImtHttpServerVoce" ComponentId="SmtpServerParams">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap/>
@@ -721,6 +730,8 @@
         <Component ExportedId="SmtpPortParam" ComponentId="SmtpServerParams/SmtpPortParam"/>
         <Component ExportedId="SmtpServerAddressParam" ComponentId="SmtpServerParams/SmtpServerAddressParam"/>
         <Component ExportedId="SmtpUsernameParam" ComponentId="SmtpServerParams/SmtpUsernameParam"/>
+        <Component ExportedId="SystemUseNotificationAcknowledgmentParam" ComponentId="SignIn/RequireAcknowledgment"/>
+        <Component ExportedId="SystemUseNotificationTextParam" ComponentId="SignIn/Text"/>
         <Component ExportedId="TracingConfiguration" ComponentId="LoggingParams/TracingConfiguration"/>
         <Component ExportedId="WebSocketServerPort" ComponentId="Server/WebSocketServerPort"/>
     </ExportedComponents>
