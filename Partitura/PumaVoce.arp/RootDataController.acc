@@ -137,6 +137,9 @@
                     <AttributeInfo Id="MfaManager" Type="Reference" ExportId="MfaManager">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="PasswordPolicy" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="Pages/PasswordPolicy"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="PersonalAccessTokenManager" Type="Reference" ExportId="PersonalAccessTokenManager">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
@@ -298,10 +301,22 @@
                     <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="MaxPasswordAgeParam" Type="Reference" ExportId="MaxPasswordAgeParam">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="MembershipCollection" Type="Reference" ExportId="MembershipCollection">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="MembershipManager" Type="Reference" ExportId="MembershipManager">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MinPasswordAgeParam" Type="Reference" ExportId="MinPasswordAgeParam">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MinPasswordLengthParam" Type="Reference" ExportId="MinPasswordLengthParam">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="PasswordHistoryDepthParam" Type="Reference" ExportId="PasswordHistoryDepthParam">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="RoleInfoProvider" Type="Reference" ExportId="RoleInfoProvider">
@@ -519,10 +534,25 @@
                                 <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
                                     <Data IsEnabled="false"/>
                                 </AttributeInfo>
+                                <AttributeInfo Id="MaxPasswordAgeParam" Type="Reference" ExportId="MaxPasswordAgeParam">
+                                    <Data IsEnabled="false"/>
+                                </AttributeInfo>
                                 <AttributeInfo Id="MembershipCollection" Type="Reference" ExportId="MembershipCollection">
                                     <Data IsEnabled="false"/>
                                 </AttributeInfo>
                                 <AttributeInfo Id="MembershipManager" Type="Reference" ExportId="MembershipManager">
+                                    <Data IsEnabled="false"/>
+                                </AttributeInfo>
+                                <AttributeInfo Id="MinPasswordAgeParam" Type="Reference" ExportId="MinPasswordAgeParam">
+                                    <Data IsEnabled="false"/>
+                                </AttributeInfo>
+                                <AttributeInfo Id="MinPasswordLength" Type="Integer" ExportId="">
+                                    <Data IsEnabled="true" Value="12"/>
+                                </AttributeInfo>
+                                <AttributeInfo Id="MinPasswordLengthParam" Type="Reference" ExportId="MinPasswordLengthParam">
+                                    <Data IsEnabled="false"/>
+                                </AttributeInfo>
+                                <AttributeInfo Id="PasswordHistoryDepthParam" Type="Reference" ExportId="PasswordHistoryDepthParam">
                                     <Data IsEnabled="false"/>
                                 </AttributeInfo>
                                 <AttributeInfo Id="PersonalAccessTokenManager" Type="Reference" ExportId="PersonalAccessTokenManager">
@@ -555,6 +585,9 @@
                                 <AttributeInfo Id="TranslationManager" Type="Reference" ExportId="TranslationManager">
                                     <Data IsEnabled="false"/>
                                 </AttributeInfo>
+                                <AttributeInfo Id="UseCommonPasswordList" Type="Boolean" ExportId="">
+                                    <Data IsEnabled="true" Value="true"/>
+                                </AttributeInfo>
                                 <AttributeInfo Id="UserActionManager" Type="Reference" ExportId="UserActionManager">
                                     <Data IsEnabled="false"/>
                                 </AttributeInfo>
@@ -583,6 +616,7 @@
                 </ExportedInterfaces>
                 <ExportedComponents>
                     <Component ExportedId="RoleController" ComponentId="RolesPage/RolesDataController"/>
+                    <Component ExportedId="PasswordPolicy" ComponentId="UsersPage/PasswordPolicy"/>
                     <Component ExportedId="UserController" ComponentId="UsersPage/UserListController"/>
                     <Component ExportedId="UserGroupController" ComponentId="UserGroupsPage/GroupsListController"/>
                     <Component ExportedId="RoleChangeGenerator" ComponentId="RolesPage/RoleChangeGenerator"/>
@@ -595,5 +629,7 @@
     <ExportedInterfaces>
         <Interface InterfaceId="imtgql::IGqlRequestHandler" ComponentId="Demultiplexer"/>
     </ExportedInterfaces>
-    <ExportedComponents/>
+    <ExportedComponents>
+        <Component ExportedId="PasswordPolicy" ComponentId="Pages/PasswordPolicy"/>
+    </ExportedComponents>
 </Acf>

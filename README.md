@@ -41,41 +41,43 @@ Puma enables applications to implement robust authentication and authorization m
 
 ## Technologies Used
 
-- **Qt 5/6** - Cross-platform application framework (Widgets, QML, WebSockets, SQL, Network)
+- **Qt 6.8+** - Cross-platform application framework (Widgets, QML, WebSockets, SQL, Network)
 - **ImtCore** - Component-based application framework
 - **Partitura** - Declarative component architecture configuration (`.acc` files)
 - **CMake** - Primary build system
 - **C++** - Core programming language
-- **OpenSSL** - SSL/TLS security implementation
-- **SQLite** - Database backend
+- **OpenSSL 3.x** - SSL/TLS security implementation
+- **SQLite / PostgreSQL** - Database backends (PumaServerSl / PumaServerPg, the latter through libpq)
 - **WebSockets** - Real-time communication protocol
 
 ## Building the Project
 
 ### Prerequisites
 
-- Qt 5 or Qt 6
-- CMake 3.x or higher
-- C++ compiler (Visual C++ 2015/2017/2019 for Windows, GCC/Clang for Linux)
-- OpenSSL libraries
-- ImtCore framework
+- Qt 6.8 or later
+- CMake 3.26 or higher
+- C++17 compiler (Visual C++ 2019 or later for Windows, GCC/Clang for Linux)
+- OpenSSL 3.0 or later
+- PostgreSQL client library (libpq) for PumaServerPg
+- ImtCore and ACF frameworks
+
+All versions are listed in [Docs/Dependencies.md](Docs/Dependencies.md).
 
 ### Build Instructions
 
-The project uses CMake as the primary build system. Build configurations are located in the `Build/` directory.
+The project uses CMake as the primary build system. The CMake root is `Build/CMake`; the Conan recipe
+(`conanfile.py`) builds from the same directory and resolves the dependencies.
 
 #### Windows
 ```cmd
-cd Build
-cmake -G "Visual Studio 16 2019" ..
-cmake --build . --config Release
+cmake -S Build/CMake -B out -G "Visual Studio 17 2022"
+cmake --build out --config Release
 ```
 
 #### Linux
 ```bash
-cd Build
-cmake ..
-make
+cmake -S Build/CMake -B out -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build out
 ```
 
 ### Installation
@@ -153,7 +155,8 @@ The project includes a comprehensive testing framework (`pumatest`) with test ca
 
 ## License
 
-Puma is licensed under a commercial license. See [LICENSE](LICENSE) for full license text.
+Puma is proprietary software of ImagingTools GmbH, licensed under the Enterprise License Agreement in
+[LICENSE](LICENSE) (SPDX: `LicenseRef-Puma-Commercial`, as in `conanfile.py` and [Docs/SBOM.json](Docs/SBOM.json)).
 
 For information about third-party dependencies and their licenses, see [Docs/Dependencies.md](Docs/Dependencies.md).
 
