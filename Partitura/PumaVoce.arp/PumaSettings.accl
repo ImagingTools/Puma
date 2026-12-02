@@ -8,31 +8,37 @@
         </VersionInfos>
     </AcfHeader>
     <PositionMap>
-        <Element ComponentName="Backup" X="925" Y="350" Note=""/>
-        <Element ComponentName="CompanyDataLocation" X="1075" Y="650" Note=""/>
-        <Element ComponentName="ConnectionCollection" X="540" Y="500" Note=""/>
-        <Element ComponentName="Database" X="125" Y="375" Note=""/>
-        <Element ComponentName="DatabaseAccessSettings" X="125" Y="500" Note=""/>
-        <Element ComponentName="FileAutoPersistence" X="500" Y="50" Note=""/>
-        <Element ComponentName="FileBasedSslConfiguration" X="175" Y="175" Note=""/>
-        <Element ComponentName="Ldap" X="775" Y="75" Note=""/>
-        <Element ComponentName="LdapEnabled" X="1000" Y="50" Note=""/>
-        <Element ComponentName="LdapGroupFilter" X="1000" Y="250" Note=""/>
-        <Element ComponentName="LdapGroupSynchronizationEnabled" X="1000" Y="150" Note=""/>
-        <Element ComponentName="LoggingParams" X="380" Y="340" Note=""/>
-        <Element ComponentName="Preferences" X="500" Y="200" Note=""/>
-        <Element ComponentName="PasswordPolicy" X="500" Y="50" Note=""/>
-        <Element ComponentName="MinPasswordLength" X="200" Y="500" Note=""/>
-        <Element ComponentName="PasswordHistoryDepth" X="400" Y="500" Note=""/>
-        <Element ComponentName="MinPasswordAge" X="600" Y="500" Note=""/>
-        <Element ComponentName="MaxPasswordAge" X="800" Y="500" Note=""/>
-        <Element ComponentName="SecurityAudit" X="800" Y="50" Note=""/>
-        <Element ComponentName="SecurityAuditEnabled" X="700" Y="-100" Note=""/>
-        <Element ComponentName="SecurityAuditFile" X="900" Y="-100" Note=""/>
-        <Element ComponentName="RelativeFileNameParam" X="1075" Y="500" Note=""/>
-        <Element ComponentName="SchedulerParams" X="850" Y="500" Note=""/>
-        <Element ComponentName="Server" X="650" Y="350" Note=""/>
-        <Element ComponentName="SmtpServerParams" X="975" Y="200" Note=""/>
+        <Element ComponentName="AccessTokenLifetime" X="1050" Y="550" Note=""/>
+        <Element ComponentName="Backup" X="250" Y="325" Note=""/>
+        <Element ComponentName="CompanyDataLocation" X="350" Y="650" Note=""/>
+        <Element ComponentName="ConnectionCollection" X="1050" Y="175" Note=""/>
+        <Element ComponentName="Database" X="50" Y="325" Note=""/>
+        <Element ComponentName="DatabaseAccessSettings" X="50" Y="450" Note=""/>
+        <Element ComponentName="FileAutoPersistence" X="400" Y="50" Note=""/>
+        <Element ComponentName="FileBasedSslConfiguration" X="450" Y="850" Note=""/>
+        <Element ComponentName="Ldap" X="650" Y="325" Note=""/>
+        <Element ComponentName="LdapEnabled" X="650" Y="450" Note=""/>
+        <Element ComponentName="LdapGroupFilter" X="650" Y="650" Note=""/>
+        <Element ComponentName="LdapGroupNameFilter" X="650" Y="750" Note=""/>
+        <Element ComponentName="LdapGroupSynchronizationEnabled" X="650" Y="550" Note=""/>
+        <Element ComponentName="LoggingParams" X="850" Y="850" Note=""/>
+        <Element ComponentName="MaxPasswordAge" X="850" Y="750" Note=""/>
+        <Element ComponentName="MinPasswordAge" X="850" Y="650" Note=""/>
+        <Element ComponentName="MinPasswordLength" X="850" Y="450" Note=""/>
+        <Element ComponentName="PasswordHistoryDepth" X="850" Y="550" Note=""/>
+        <Element ComponentName="PasswordPolicy" X="850" Y="325" Note=""/>
+        <Element ComponentName="Preferences" X="400" Y="175" Note=""/>
+        <Element ComponentName="RelativeFileNameParam" X="250" Y="550" Note=""/>
+        <Element ComponentName="SchedulerParams" X="250" Y="450" Note=""/>
+        <Element ComponentName="SecurityAudit" X="450" Y="325" Note=""/>
+        <Element ComponentName="SecurityAuditEnabled" X="450" Y="450" Note=""/>
+        <Element ComponentName="SecurityAuditFile" X="450" Y="550" Note=""/>
+        <Element ComponentName="Server" X="1050" Y="850" Note=""/>
+        <Element ComponentName="ServerTokens" X="1250" Y="325" Note=""/>
+        <Element ComponentName="ServerTokensEnabled" X="1250" Y="450" Note=""/>
+        <Element ComponentName="SessionLifetime" X="1050" Y="450" Note=""/>
+        <Element ComponentName="Sessions" X="1050" Y="325" Note=""/>
+        <Element ComponentName="SmtpServerParams" X="650" Y="850" Note=""/>
     </PositionMap>
     <EmbeddedRegistries/>
 </Acf>
