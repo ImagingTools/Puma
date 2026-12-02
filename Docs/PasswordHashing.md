@@ -12,6 +12,11 @@ Puma stores user passwords as salted PBKDF2-HMAC-SHA256 hashes (ImagingTools/Pum
 | `ImtUserAdministrationVoce/UsersPage` | `UserController`, `UserListController`, `CredentialController`, `PasswordPolicy` | wired in ImtCore |
 | `ImtAuthVoce/UserCollectionDocumentService` | user editor | wired in ImtCore |
 
+Old hashes are renewed through `imtauth::IPasswordHashStore`, which the user repository exports itself
+(`UserSqlRepository`, `SQLiteUserRepository`). The `PasswordHashStore` reference of the `CredentialController` in
+`Authorization` is exported as `UserCollection`, like in the ImtCore composites, so it gets the same repository and
+nothing is wired separately.
+
 The iteration count is exported as `PasswordHashIterations` (default 600 000). Leave it at the default unless the
 sign-in time on the target hardware requires otherwise; it may not be lower than 100 000.
 
