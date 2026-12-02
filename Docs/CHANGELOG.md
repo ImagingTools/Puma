@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes to Puma are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+versions follow [Semantic Versioning](https://semver.org/).
+
+Every security-relevant change is listed under **Security**, with its GitHub Security Advisory and CVE ID once
+published. Security fixes are shipped in patch releases (x.y.Z) that contain security fixes only, where technically
+feasible, free of charge and separate from feature releases. The supported versions and the support period are in
+[SECURITY.md](../SECURITY.md#supported-versions).
+
+## [Unreleased]
+
+### Security
+
+- Passwords are stored as salted PBKDF2-HMAC-SHA256 hashes instead of unsalted MD5; old hashes are renewed at the next
+  sign-in without a password change (#111, #118). See [PasswordHashing.md](PasswordHashing.md).
+- One account lockout controller for the whole server, shared with the user editor (#92).
+- Session lifetimes are configurable; tokens expire and react to changes of access rights (#83).
+- Channels of the collections stay closed unless declared open; servers of products subscribe as users and hold only
+  the permissions declared for them; server tokens can be turned off (#75).
+- The HTTP endpoint for restoring the database was removed (#61).
+- Strict tenant isolation of roles, groups, grants and references, covered by API test suites (#62, #63, #65, #67, #69).
+
+### Added
+
+- This changelog and the vulnerability handling process ([Security/VulnerabilityHandling.md](Security/VulnerabilityHandling.md)) (#97).
+
+## [1.0.0] - 2026-01-21
+
+First release. Changes before this changelog was introduced are in the
+[Git history](https://github.com/ImagingTools/Puma/commits/main).
+
+[Unreleased]: https://github.com/ImagingTools/Puma/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/ImagingTools/Puma/releases/tag/v1.0.0

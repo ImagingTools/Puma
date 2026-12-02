@@ -312,7 +312,7 @@ For more information on Puma's EU CRA compliance, see:
 ## Contact
 
 For questions about dependencies or security:
-- Email: security@imagingtools.org
+- Email: security@imagingtools.de
 - GitHub Issues: https://github.com/ImagingTools/Puma/issues
 
 ---
