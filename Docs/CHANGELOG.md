@@ -25,6 +25,12 @@ feasible, free of charge and separate from feature releases. The supported versi
 
 - This changelog and the vulnerability handling process ([Security/VulnerabilityHandling.md](Security/VulnerabilityHandling.md)) (#97).
 
+### Changed
+
+- Minimum versions aligned across documentation, SBOM and Conan recipe: Qt 6.8, OpenSSL 3.0 (1.1.1 is no longer
+  supported), C++17; PostgreSQL client library (libpq), ACF and Node.js added to [Dependencies.md](Dependencies.md) and
+  [SBOM.json](SBOM.json); license given uniformly as `LicenseRef-Puma-Commercial` (#117).
+
 ## [1.0.0] - 2026-01-21
 
 First release. Changes before this changelog was introduced are in the

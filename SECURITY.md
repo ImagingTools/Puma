@@ -78,11 +78,11 @@ When using Puma, we recommend following these security best practices:
 - Use encrypted connections to databases when possible
 - Follow the principle of least privilege for database access
 - Regularly backup databases and test recovery procedures
-- Keep SQLite and other database libraries up to date
+- Keep SQLite, the PostgreSQL client library (libpq) and the PostgreSQL server up to date
 
 ### Dependency Management
 
-- Regularly update all dependencies (Qt, OpenSSL, SQLite, ImtCore)
+- Regularly update all dependencies (Qt, OpenSSL, SQLite, PostgreSQL/libpq, ImtCore, ACF)
 - Monitor security advisories for all dependencies
 - Use dependency scanning tools to identify known vulnerabilities
 - See [Docs/Dependencies.md](Docs/Dependencies.md) for a complete list of dependencies
@@ -99,7 +99,7 @@ When using Puma, we recommend following these security best practices:
 ### Cryptographic Components
 
 Puma relies on OpenSSL for cryptographic operations:
-- Ensure OpenSSL is version 1.1.1 or later (3.x recommended)
+- Use OpenSSL 3.0 or later; OpenSSL 1.1.1 reached end of life in September 2023 and is not supported
 - Verify that your OpenSSL build includes all necessary security patches
 - Configure strong cipher suites in your server configuration
 
@@ -112,8 +112,9 @@ Puma uses WebSockets for real-time communication:
 
 ### Database Security
 
-SQLite is used for data persistence:
-- Use appropriate file permissions to protect database files
+PumaServerSl stores its data in SQLite, PumaServerPg in PostgreSQL (through libpq):
+- Use appropriate file permissions to protect SQLite database files
+- Use TLS-encrypted connections and a dedicated, least-privileged database role for PostgreSQL
 - Consider encryption at rest for sensitive data
 - Regularly backup database files securely
 
@@ -126,15 +127,16 @@ We encourage security researchers and users to:
 
 ## Compliance
 
-Puma is designed with security in mind and aims to comply with:
-- EU Cyber Resilience Act (CRA)
-- General Data Protection Regulation (GDPR) where applicable
-- Industry best practices for authentication and authorization systems
+Work on meeting the requirements of the EU Cyber Resilience Act (CRA) is in progress and tracked in
+[#95](https://github.com/ImagingTools/Puma/issues/95). This document describes the current state of that work; it is not
+a declaration of conformity. Puma is designed with security in mind and follows industry best practices for
+authentication and authorization systems; where personal data is processed, the GDPR applies to the operator.
 
-For more information on our compliance efforts, see:
+For the current state, see:
 - [Vulnerability Handling and Reporting](Docs/Security/VulnerabilityHandling.md)
 - [Software Bill of Materials (SBOM)](Docs/SBOM.json)
 - [Dependencies Documentation](Docs/Dependencies.md)
+- [Changelog](Docs/CHANGELOG.md)
 
 ## Updates and Notifications
 
