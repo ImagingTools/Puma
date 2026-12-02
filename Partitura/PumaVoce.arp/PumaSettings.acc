@@ -178,6 +178,9 @@
                     <AttributeInfo Id="HostName" Type="Id" ExportId="">
                         <Data IsEnabled="true" Value="localhost"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="PasswordParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="Secrets/DatabasePassword"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="Pasword" Type="Id" ExportId="">
                         <Data IsEnabled="true" Value="root"/>
                     </AttributeInfo>
@@ -319,39 +322,6 @@
                 <AttributeInfoMap/>
             </Data>
         </Element>
-        <Element Id="MfaKeyFile" PackageId="FilePck" ComponentId="RelativeFileNameParam">
-            <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap>
-                    <AttributeInfo Id="DefaultPath" Type="String" ExportId="">
-                        <Data IsEnabled="true" Value="Keys/server.key"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="PathType" Type="Integer" ExportId="">
-                        <Data IsEnabled="true" Value="1"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="ReferencePath" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="CompanyDataLocation"/>
-                    </AttributeInfo>
-                </AttributeInfoMap>
-            </Data>
-        </Element>
-        <Element Id="MfaRequiredForAdministrators" PackageId="BasePck" ComponentId="EnableableParam">
-            <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap>
-                    <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="DefaultMfaRequiredForAdministrators">
-                        <Data IsEnabled="true" Value="true"/>
-                    </AttributeInfo>
-                </AttributeInfoMap>
-            </Data>
-        </Element>
-        <Element Id="MfaRequiredForAll" PackageId="BasePck" ComponentId="EnableableParam">
-            <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap>
-                    <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="">
-                        <Data IsEnabled="true" Value="false"/>
-                    </AttributeInfo>
-                </AttributeInfoMap>
-            </Data>
-        </Element>
         <Element Id="Preferences" PackageId="BasePck" ComponentId="ComposedParamsSet">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
@@ -440,15 +410,6 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="RequestRateLimitEnabled" PackageId="BasePck" ComponentId="EnableableParam">
-            <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap>
-                    <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="DefaultRequestRateLimitEnabled">
-                        <Data IsEnabled="true" Value="true"/>
-                    </AttributeInfo>
-                </AttributeInfoMap>
-            </Data>
-        </Element>
         <Element Id="SchedulerParams" PackageId="ImtAppPck" ComponentId="SchedulerParams">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
@@ -461,47 +422,26 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="Security" PackageId="BasePck" ComponentId="ComposedParamsSet">
+        <Element Id="Secrets" PackageId="PumaVoce" ComponentId="PumaSecrets">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
-                    <AttributeInfo Id="Parameters" Type="Reference[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>MfaRequiredForAdministrators</Value>
-                                <Value>MfaRequiredForAll</Value>
-                                <Value>RequestRateLimitEnabled</Value>
-                            </Values>
-                        </Data>
+                    <AttributeInfo Id="CompanyDataLocation" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="CompanyDataLocation"/>
                     </AttributeInfo>
-                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>Administrators and the superuser sign in with a password and a code of an authenticator app (TOTP); without a second factor they must set one up first</Value>
-                                <Value>Every user signs in with a password and a code of an authenticator app (TOTP)</Value>
-                                <Value>Limit the requests of one client address per minute (600 in all, 10 sign-in and similar requests); more get HTTP 429</Value>
-                            </Values>
-                        </Data>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
                     </AttributeInfo>
-                    <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>MfaRequiredForAdministrators</Value>
-                                <Value>MfaRequiredForAll</Value>
-                                <Value>RequestRateLimitEnabled</Value>
-                            </Values>
-                        </Data>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="Security" PackageId="PumaVoce" ComponentId="PumaSecuritySettings">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultMfaRequiredForAdministrators" Type="Boolean" ExportId="DefaultMfaRequiredForAdministrators">
+                        <Data IsEnabled="false"/>
                     </AttributeInfo>
-                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>Two-factor authentication for administrators</Value>
-                                <Value>Two-factor authentication for all users</Value>
-                                <Value>Limit requests per client</Value>
-                            </Values>
-                        </Data>
-                    </AttributeInfo>
-                    <AttributeInfo Id="TypeId" Type="Id" ExportId="">
-                        <Data IsEnabled="true" Value="Default"/>
+                    <AttributeInfo Id="DefaultRequestRateLimitEnabled" Type="Boolean" ExportId="DefaultRequestRateLimitEnabled">
+                        <Data IsEnabled="false"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -616,7 +556,11 @@
         </Element>
         <Element Id="SmtpServerParams" PackageId="ImtHttpServerVoce" ComponentId="SmtpServerParams">
             <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap/>
+                <AttributeInfoMap>
+                    <AttributeInfo Id="SecretStore" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="Secrets/SecretStore"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
             </Data>
         </Element>
     </ElementsList>
@@ -640,14 +584,14 @@
         <Component ExportedId="LdapGroupFilter" ComponentId="LdapGroupFilter"/>
         <Component ExportedId="LdapGroupNameFilter" ComponentId="LdapGroupNameFilter"/>
         <Component ExportedId="LdapGroupSynchronizationEnabled" ComponentId="LdapGroupSynchronizationEnabled"/>
-        <Component ExportedId="MfaKeyFile" ComponentId="MfaKeyFile"/>
-        <Component ExportedId="MfaRequiredForAdministrators" ComponentId="MfaRequiredForAdministrators"/>
-        <Component ExportedId="MfaRequiredForAll" ComponentId="MfaRequiredForAll"/>
-        <Component ExportedId="RequestRateLimitEnabled" ComponentId="RequestRateLimitEnabled"/>
+        <Component ExportedId="MfaRequiredForAdministrators" ComponentId="Security/MfaRequiredForAdministrators"/>
+        <Component ExportedId="MfaRequiredForAll" ComponentId="Security/MfaRequiredForAll"/>
+        <Component ExportedId="RequestRateLimitEnabled" ComponentId="Security/RequestRateLimitEnabled"/>
         <Component ExportedId="ServerConnectionInterface" ComponentId="Server/ServerConnectionInterface"/>
         <Component ExportedId="ServerPort" ComponentId="Server/ServerPort"/>
         <Component ExportedId="ServerTokensEnabled" ComponentId="ServerTokensEnabled"/>
         <Component ExportedId="SessionLifetime" ComponentId="SessionLifetime"/>
+        <Component ExportedId="SecretStore" ComponentId="Secrets/SecretStore"/>
         <Component ExportedId="SmtpPasswordParam" ComponentId="SmtpServerParams/SmtpPasswordParam"/>
         <Component ExportedId="SmtpPortParam" ComponentId="SmtpServerParams/SmtpPortParam"/>
         <Component ExportedId="SmtpServerAddressParam" ComponentId="SmtpServerParams/SmtpServerAddressParam"/>
