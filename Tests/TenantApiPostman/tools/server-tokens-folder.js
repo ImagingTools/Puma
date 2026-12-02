@@ -154,7 +154,7 @@ st.push(item('ST seed: auth su', 'query Authorization { Authorization(input: { l
 		"pm.environment.set('st_su_id', auth.userId);"
 	]
 }));
-st.push(item('ST seed: auth an ordinary user', 'query Authorization { Authorization(input: { login: "{{pbAdminLogin}}", password: "Bound_2026!", productId: "Puma" }) { token } }', {
+st.push(item('ST seed: auth an ordinary user', 'query Authorization { Authorization(input: { login: "{{pbAdminLogin}}", password: "Bound_2026!x", productId: "Puma" }) { token } }', {
 	test: [
 		'const auth = pm.response.json().data.Authorization;',
 		"pm.test('authorized', function () { pm.expect(auth.token).to.be.a('string').and.not.empty; });",
@@ -540,7 +540,7 @@ boundary.item[forgedIndex] = item('PB role of another product: forged product he
 	test: refused("/Lisa is not connected to Puma: its server has no valid server token/")
 });
 const lisaSession = item('PB role of another product: authorize through its server',
-	'query Authorization { Authorization(input: { login: "{{pbAdminLogin}}", password: "Bound_2026!", productId: "Lisa" }) { token } }', {
+	'query Authorization { Authorization(input: { login: "{{pbAdminLogin}}", password: "Bound_2026!x", productId: "Lisa" }) { token } }', {
 		server: '{{srvLisaToken}}', product: 'Lisa',
 		test: accepted('Authorization', ["pm.test('the Lisa-origin session is issued', function () { pm.expect(payload.token).to.be.a('string').and.not.empty; });", "pm.environment.set('pbLisaToken', payload.token);"])
 	});
