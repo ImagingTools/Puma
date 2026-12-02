@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "Puma SBOM",
-  "documentNamespace": "https://github.com/ImagingTools/Puma/sbom/2024",
+  "documentNamespace": "https://github.com/ImagingTools/Puma/sbom/2026-12-02",
   "creationInfo": {
-    "created": "2024-01-01T00:00:00Z",
+    "created": "2026-12-02T00:00:00Z",
     "creators": [
       "Tool: manual"
     ],
@@ -20,14 +20,15 @@
       "filesAnalyzed": false,
       "licenseConcluded": "LicenseRef-Puma-Commercial",
       "licenseDeclared": "LicenseRef-Puma-Commercial",
-      "copyrightText": "Copyright (c) 2024 ImagingTools",
+      "copyrightText": "Copyright (c) ImagingTools GmbH",
       "description": "Cross-Platform Authentication and Authorization Framework",
-      "comment": "Main Puma package including server, client, and SDK components"
+      "comment": "Main Puma package including server, client, and SDK components",
+      "supplier": "Organization: ImagingTools GmbH"
     },
     {
       "SPDXID": "SPDXRef-Package-Qt",
       "name": "Qt",
-      "versionInfo": "5.x or 6.x",
+      "versionInfo": "6.8 or later",
       "supplier": "Organization: The Qt Company",
       "downloadLocation": "https://www.qt.io/",
       "filesAnalyzed": false,
@@ -42,12 +43,12 @@
         }
       ],
       "description": "Cross-platform application development framework",
-      "comment": "Required components: Core, Widgets, QuickWidgets, Gui, Xml, Network, Svg, Sql, WebSockets, Qml, Concurrent. Qt6 builds also require Core5Compat."
+      "comment": "Required components: Core, Core5Compat, Widgets, QuickWidgets, Gui, Xml, Network, Svg, Sql, WebSockets, Qml, Concurrent. Qt 5 is not supported."
     },
     {
       "SPDXID": "SPDXRef-Package-OpenSSL",
       "name": "OpenSSL",
-      "versionInfo": "1.1.1 or 3.x",
+      "versionInfo": "3.0 or later",
       "supplier": "Organization: OpenSSL Software Foundation",
       "downloadLocation": "https://www.openssl.org/",
       "filesAnalyzed": false,
@@ -67,7 +68,7 @@
         }
       ],
       "description": "Cryptography and SSL/TLS toolkit",
-      "comment": "Used for SSL/TLS secure connections and cryptographic operations. OpenSSL 3.x is recommended for security."
+      "comment": "Used for SSL/TLS secure connections and cryptographic operations. OpenSSL 1.1.1 (end of life since September 2023) is not supported."
     },
     {
       "SPDXID": "SPDXRef-Package-SQLite",
@@ -92,12 +93,12 @@
         }
       ],
       "description": "Self-contained, serverless, zero-configuration, transactional SQL database engine",
-      "comment": "Used for database persistence of user and authorization data. Included with Qt SQL module."
+      "comment": "Database backend of PumaServerSl. Included with the Qt SQL module."
     },
     {
       "SPDXID": "SPDXRef-Package-ImtCore",
       "name": "ImtCore",
-      "versionInfo": "unknown",
+      "versionInfo": "1.x",
       "supplier": "Organization: ImagingTools",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
@@ -105,7 +106,72 @@
       "licenseDeclared": "NOASSERTION",
       "copyrightText": "NOASSERTION",
       "description": "Component-based application framework",
-      "comment": "ImagingTools Core framework providing component architecture, authentication components, database support, GraphQL server, and HTTP server functionality. Required packages: ImtCoreVoce, ImtAuthVoce, ImtServerGqlPck, ImtUserAdministrationVoce, and additional supporting packages."
+      "comment": "ImagingTools Core framework providing component architecture, authentication components, database support, GraphQL server, and HTTP server functionality. Required packages: ImtCoreVoce, ImtAuthVoce, ImtServerGqlPck, ImtUserAdministrationVoce, and additional supporting packages.",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:conan/imtcore"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-libpq",
+      "name": "libpq",
+      "versionInfo": "15.5",
+      "supplier": "Organization: The PostgreSQL Global Development Group",
+      "downloadLocation": "https://www.postgresql.org/",
+      "filesAnalyzed": false,
+      "licenseConcluded": "PostgreSQL",
+      "licenseDeclared": "PostgreSQL",
+      "copyrightText": "Copyright (c) The PostgreSQL Global Development Group",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:conan/libpq@15.5"
+        },
+        {
+          "referenceCategory": "SECURITY",
+          "referenceType": "cpe23Type",
+          "referenceLocator": "cpe:2.3:a:postgresql:postgresql:15.5:*:*:*:*:*:*:*"
+        }
+      ],
+      "description": "PostgreSQL client library",
+      "comment": "Database client of PumaServerPg, used by the Qt PostgreSQL driver (QPSQL). Not used by PumaServerSl."
+    },
+    {
+      "SPDXID": "SPDXRef-Package-ACF",
+      "name": "ACF",
+      "versionInfo": "1.x",
+      "supplier": "Organization: ImagingTools GmbH",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "LGPL-2.1-or-later",
+      "licenseDeclared": "LGPL-2.1-or-later",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:conan/acf"
+        }
+      ],
+      "description": "Component framework underlying ImtCore and Puma",
+      "comment": "Includes ACF Solutions (Conan package acfsln)."
+    },
+    {
+      "SPDXID": "SPDXRef-Package-NodeJS",
+      "name": "Node.js",
+      "versionInfo": "16 or later",
+      "supplier": "Organization: OpenJS Foundation",
+      "downloadLocation": "https://nodejs.org/",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright Node.js contributors",
+      "description": "JavaScript runtime",
+      "comment": "Build-time dependency for the web console only, not included in runtime distribution"
     },
     {
       "SPDXID": "SPDXRef-Package-CMake",
@@ -156,8 +222,46 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-Puma",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-Package-libpq"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-Puma",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-Package-ACF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-ImtCore",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-Package-ACF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-CMake",
       "relationshipType": "BUILD_TOOL_OF",
-      "relatedSpdxElement": "SPDXRef-Package-CMake"
+      "relatedSpdxElement": "SPDXRef-Package-Puma"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-NodeJS",
+      "relationshipType": "BUILD_TOOL_OF",
+      "relatedSpdxElement": "SPDXRef-Package-Puma"
+    }
+  ],
+  "hasExtractedLicensingInfos": [
+    {
+      "licenseId": "LicenseRef-Puma-Commercial",
+      "name": "ImagingTools Enterprise License Agreement",
+      "extractedText": "Proprietary license. Full text: https://github.com/ImagingTools/Puma/blob/main/LICENSE",
+      "seeAlsos": [
+        "https://github.com/ImagingTools/Puma/blob/main/LICENSE"
+      ]
+    },
+    {
+      "licenseId": "LicenseRef-Qt-Commercial",
+      "name": "Qt Commercial License",
+      "extractedText": "Commercial license of The Qt Company.",
+      "seeAlsos": [
+        "https://www.qt.io/licensing/"
+      ]
     }
   ]
 }
