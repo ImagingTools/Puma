@@ -634,11 +634,11 @@
         <Component ExportedId="ServerTokensEnabled" ComponentId="ServerTokensEnabled"/>
         <Component ExportedId="SessionLifetime" ComponentId="SessionLifetime"/>
         <Component ExportedId="SmtpPasswordParam" ComponentId="SmtpServerParams/SmtpPasswordParam"/>
-        <Component ExportedId="SystemUseNotificationAcknowledgmentParam" ComponentId="SignIn/RequireAcknowledgment"/>
-        <Component ExportedId="SystemUseNotificationTextParam" ComponentId="SignIn/Text"/>
         <Component ExportedId="SmtpPortParam" ComponentId="SmtpServerParams/SmtpPortParam"/>
         <Component ExportedId="SmtpServerAddressParam" ComponentId="SmtpServerParams/SmtpServerAddressParam"/>
         <Component ExportedId="SmtpUsernameParam" ComponentId="SmtpServerParams/SmtpUsernameParam"/>
+        <Component ExportedId="SystemUseNotificationAcknowledgmentParam" ComponentId="SignIn/RequireAcknowledgment"/>
+        <Component ExportedId="SystemUseNotificationTextParam" ComponentId="SignIn/Text"/>
         <Component ExportedId="TracingConfiguration" ComponentId="LoggingParams/TracingConfiguration"/>
         <Component ExportedId="WebSocketServerPort" ComponentId="Server/WebSocketServerPort"/>
     </ExportedComponents>

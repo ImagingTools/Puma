@@ -7,7 +7,7 @@
             <Version Id="1023" Number="395264" Description="Qt Framework"/>
         </VersionInfos>
     </AcfHeader>
-    <Description>Settings of the Puma-server</Description>
+    <Description>Sign-in settings of the Puma-server: the system use notification (IEC 62443-4-2 CR 1.12)</Description>
     <Keywords>Puma.Server</Keywords>
     <ElementsList>
         <Element Id="RequireAcknowledgment" PackageId="BasePck" ComponentId="EnableableParam">
