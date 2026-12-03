@@ -63326,6 +63326,1729 @@
             ]
         },
         {
+            "name": "33 Contract permission templates",
+            "description": "The template of a role given to many contracts at once, followed by every allocation when it changes, and given by itself on the signature.",
+            "item": [
+                {
+                    "name": "PT Sign in SU",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const run = pm.variables.replaceIn('{{$timestamp}}');",
+                                    "['X', 'Y', 'Z'].forEach(function (l) { pm.environment.set('pt' + l + 'Name', 'PT ' + l + ' ' + run); });",
+                                    "['C1', 'C2', 'C3'].forEach(function (c) { pm.environment.set('pt' + c + 'Name', 'PT contract ' + c + ' ' + run); });",
+                                    "pm.environment.set('ptSubscriberName', 'Subscriber ' + run);",
+                                    "pm.environment.set('ptAutoName', 'Auto subscriber ' + run);"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.Authorization : null;",
+                                    "pm.test(\"Authorization answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptSuToken\", payload.token); }"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query Authorization { Authorization(input: { login: \"{{su_login}}\", password: \"{{su_password}}\", productId: \"{{product_id}}\" }) { userId token } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT SU creates X",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.CreateTenant : null;",
+                                    "pm.test(\"CreateTenant answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptXId\", payload.tenantId); }",
+                                    "pm.test('created', function () { pm.expect(payload.tenantId, JSON.stringify(payload)).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptSuToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation CreateTenant { CreateTenant(input: { name: \"{{ptXName}}\", description: \"Permission templates\", ownerId: \"{{a_owner_user_id}}\" }) { tenantId errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT SU creates Y",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.CreateTenant : null;",
+                                    "pm.test(\"CreateTenant answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptYId\", payload.tenantId); }",
+                                    "pm.test('created', function () { pm.expect(payload.tenantId, JSON.stringify(payload)).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptSuToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation CreateTenant { CreateTenant(input: { name: \"{{ptYName}}\", description: \"Permission templates\", ownerId: \"{{b_owner_user_id}}\" }) { tenantId errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT SU creates Z",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.CreateTenant : null;",
+                                    "pm.test(\"CreateTenant answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptZId\", payload.tenantId); }",
+                                    "pm.test('created', function () { pm.expect(payload.tenantId, JSON.stringify(payload)).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptSuToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation CreateTenant { CreateTenant(input: { name: \"{{ptZName}}\", description: \"Permission templates\", ownerId: \"{{outsider_user_id}}\" }) { tenantId errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT SU gives X its scope",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.UpdateTenant : null;",
+                                    "pm.test(\"UpdateTenant answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test(\"the scope is set\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptSuToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation UpdateTenant { UpdateTenant(input: { tenantId: \"{{ptXId}}\", name: \"{{ptXName}}\", tenantPermissions: [\"/OrganizationManagement/Contracts/View\", \"/OrganizationManagement/Contracts/Edit\", \"/OrganizationManagement/Contracts/Approve\", \"/OrganizationManagement/Contracts/Sign\", \"/OrganizationManagement/Contracts/Give\", \"/OrganizationManagement/Contracts/Distribute\", \"/OrganizationManagement/PartyRoles/Edit\", \"/Administration/Users/View\", \"/Administration/Groups/View\"] }) { success errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT Sign in A owner",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.Authorization : null;",
+                                    "pm.test(\"Authorization answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptAToken\", payload.token); }",
+                                    "pm.test('signed in', function () { pm.expect(payload.token).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query Authorization { Authorization(input: { login: \"{{a_owner_login}}\", password: \"{{a_owner_password}}\", productId: \"{{product_id}}\" }) { userId token } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT A owner works in X",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SelectTenant : null;",
+                                    "pm.test(\"SelectTenant answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptAToken\", payload.userSession ? payload.userSession.accessToken : \"\"); }",
+                                    "pm.test('works in the organization', function () { pm.expect(payload.ok, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SelectTenant { SelectTenant(input: { tenantId: \"{{ptXId}}\" }) { ok userSession { tenantId accessToken } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT Sign in B owner",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.Authorization : null;",
+                                    "pm.test(\"Authorization answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptBToken\", payload.token); }",
+                                    "pm.test('signed in', function () { pm.expect(payload.token).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query Authorization { Authorization(input: { login: \"{{b_owner_login}}\", password: \"{{b_owner_password}}\", productId: \"{{product_id}}\" }) { userId token } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT B owner works in Y",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SelectTenant : null;",
+                                    "pm.test(\"SelectTenant answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptBToken\", payload.userSession ? payload.userSession.accessToken : \"\"); }",
+                                    "pm.test('works in the organization', function () { pm.expect(payload.ok, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptBToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SelectTenant { SelectTenant(input: { tenantId: \"{{ptYId}}\" }) { ok userSession { tenantId accessToken } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT Sign in outsider",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.Authorization : null;",
+                                    "pm.test(\"Authorization answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptOToken\", payload.token); }",
+                                    "pm.test('signed in', function () { pm.expect(payload.token).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query Authorization { Authorization(input: { login: \"{{outsider_login}}\", password: \"{{outsider_password}}\", productId: \"{{product_id}}\" }) { userId token } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT Outsider works in Z",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SelectTenant : null;",
+                                    "pm.test(\"SelectTenant answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptOToken\", payload.userSession ? payload.userSession.accessToken : \"\"); }",
+                                    "pm.test('works in the organization', function () { pm.expect(payload.ok, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptOToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SelectTenant { SelectTenant(input: { tenantId: \"{{ptZId}}\" }) { ok userSession { tenantId accessToken } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT Y gives its connection code",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetConnectionCode : null;",
+                                    "pm.test(\"GetConnectionCode answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptYCode\", payload.connectionCode ? payload.connectionCode.connectionCode : \"\"); }"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptBToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetConnectionCode { GetConnectionCode(input: { tenantId: \"{{ptYId}}\" }) { connectionCode { connectionCode } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT X asks Y for a connection",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.CreateConnectionRequest : null;",
+                                    "pm.test(\"CreateConnectionRequest answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptXYRequestId\", payload.requestId); }",
+                                    "pm.test('asked', function () { pm.expect(payload.requestId, JSON.stringify(payload)).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation CreateConnectionRequest { CreateConnectionRequest(input: { sourceTenantId: \"{{ptXId}}\", connectionCode: \"{{ptYCode}}\", message: \"subscription\" }) { requestId errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT Y approves",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.ApproveConnectionRequest : null;",
+                                    "pm.test(\"ApproveConnectionRequest answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('connected', function () { pm.expect(payload.connectionId, JSON.stringify(payload)).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptBToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation ApproveConnectionRequest { ApproveConnectionRequest(input: { requestId: \"{{ptXYRequestId}}\", tenantId: \"{{ptYId}}\" }) { connectionId errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT Z gives its connection code",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetConnectionCode : null;",
+                                    "pm.test(\"GetConnectionCode answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptZCode\", payload.connectionCode ? payload.connectionCode.connectionCode : \"\"); }"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptOToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetConnectionCode { GetConnectionCode(input: { tenantId: \"{{ptZId}}\" }) { connectionCode { connectionCode } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT X asks Z for a connection",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.CreateConnectionRequest : null;",
+                                    "pm.test(\"CreateConnectionRequest answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptXZRequestId\", payload.requestId); }",
+                                    "pm.test('asked', function () { pm.expect(payload.requestId, JSON.stringify(payload)).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation CreateConnectionRequest { CreateConnectionRequest(input: { sourceTenantId: \"{{ptXId}}\", connectionCode: \"{{ptZCode}}\", message: \"subscription\" }) { requestId errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT Z approves",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.ApproveConnectionRequest : null;",
+                                    "pm.test(\"ApproveConnectionRequest answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('connected', function () { pm.expect(payload.connectionId, JSON.stringify(payload)).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptOToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation ApproveConnectionRequest { ApproveConnectionRequest(input: { requestId: \"{{ptXZRequestId}}\", tenantId: \"{{ptZId}}\" }) { connectionId errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT X cannot put a permission it does not hold into a template",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SavePartyRole : null;",
+                                    "pm.test(\"SavePartyRole answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('refused', function () { pm.expect(payload.success, JSON.stringify(payload)).to.not.eql(true); pm.expect(payload.errorMessage).to.match(/not available to your organization/); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SavePartyRole { SavePartyRole(input: { tenantId: \"{{ptXId}}\", role: { name: \"Too wide\", isPartyRole: true, isLinkRole: true, templatePermissionIds: [\"/Administration/Roles/Edit/Add\"] } }) { success itemId errorMessage changedAllocationCount failedAllocationMessages } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT X creates the role Subscriber with a template",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SavePartyRole : null;",
+                                    "pm.test(\"SavePartyRole answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptSubscriberId\", payload.itemId); }",
+                                    "pm.test(\"saved\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SavePartyRole { SavePartyRole(input: { tenantId: \"{{ptXId}}\", role: { name: \"{{ptSubscriberName}}\", isPartyRole: true, isLinkRole: true, templatePermissionIds: [\"/Administration/Users/View\"], isTemplateAutoGiven: false } }) { success itemId errorMessage changedAllocationCount failedAllocationMessages } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT X creates the contract C1 with Y",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.CreateContract : null;",
+                                    "pm.test(\"CreateContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptC1Id\", payload.contractId); }",
+                                    "if (payload) { pm.environment.set(\"ptC1Rev\", payload.revision); }",
+                                    "pm.test(\"created\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation CreateContract { CreateContract(input: { tenantId: \"{{ptXId}}\", draft: { name: \"{{ptC1Name}}\", termDays: 365, parties: [{ tenantId: \"{{ptXId}}\", roleId: \"ServiceProvider\" }, { tenantId: \"{{ptYId}}\", roleId: \"{{ptSubscriberId}}\" }], links: [{ tenantAId: \"{{ptXId}}\", tenantBId: \"{{ptYId}}\", roleAId: \"ServiceProvider\", roleBId: \"{{ptSubscriberId}}\" }] } }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT X creates the contract C2 with Z",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.CreateContract : null;",
+                                    "pm.test(\"CreateContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptC2Id\", payload.contractId); }",
+                                    "if (payload) { pm.environment.set(\"ptC2Rev\", payload.revision); }",
+                                    "pm.test(\"created\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation CreateContract { CreateContract(input: { tenantId: \"{{ptXId}}\", draft: { name: \"{{ptC2Name}}\", termDays: 365, parties: [{ tenantId: \"{{ptXId}}\", roleId: \"ServiceProvider\" }, { tenantId: \"{{ptZId}}\", roleId: \"{{ptSubscriberId}}\" }], links: [{ tenantAId: \"{{ptXId}}\", tenantBId: \"{{ptZId}}\", roleAId: \"ServiceProvider\", roleBId: \"{{ptSubscriberId}}\" }] } }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT X sends C1",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SubmitContract : null;",
+                                    "pm.test(\"SubmitContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptC1Rev\", payload.revision !== undefined && payload.revision !== null ? payload.revision : pm.environment.get(\"ptC1Rev\")); }",
+                                    "pm.test(\"done\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SubmitContract { SubmitContract(input: { tenantId: \"{{ptXId}}\", contractId: \"{{ptC1Id}}\", revision: {{ptC1Rev}} }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT X sends C2",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SubmitContract : null;",
+                                    "pm.test(\"SubmitContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptC2Rev\", payload.revision !== undefined && payload.revision !== null ? payload.revision : pm.environment.get(\"ptC2Rev\")); }",
+                                    "pm.test(\"done\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SubmitContract { SubmitContract(input: { tenantId: \"{{ptXId}}\", contractId: \"{{ptC2Id}}\", revision: {{ptC2Rev}} }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT X lists the parties it may give the template to",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetContractAllocationTargets : null;",
+                                    "pm.test(\"GetContractAllocationTargets answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "const mine = (payload.targets || []).filter(function (t) { return [pm.environment.get('ptC1Id'), pm.environment.get('ptC2Id')].indexOf(t.contractId) >= 0; });",
+                                    "pm.test('both subscribers, in the role, not given yet', function () { pm.expect(mine, JSON.stringify(payload)).to.have.lengthOf(2); mine.forEach(function (t) { pm.expect(t.granteeRoleId).to.eql(pm.environment.get('ptSubscriberId')); pm.expect(t.isGiven).to.eql(false); }); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetContractAllocationTargets { GetContractAllocationTargets(input: { tenantId: \"{{ptXId}}\", templateRoleId: \"{{ptSubscriberId}}\" }) { targets { contractId granteeTenantId granteeRoleId isGiven } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT Y cannot list the parties of X",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetContractAllocationTargets : null;",
+                                    "pm.test('refused', function () { pm.expect(json.errors !== undefined || (payload && payload.errorMessage), JSON.stringify(json)).to.be.ok; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptBToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetContractAllocationTargets { GetContractAllocationTargets(input: { tenantId: \"{{ptXId}}\", templateRoleId: \"{{ptSubscriberId}}\" }) { targets { contractId } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT X gives the template to both subscribers at once",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GiveContractPermissionsToMany : null;",
+                                    "pm.test(\"GiveContractPermissionsToMany answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test(\"tried\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });",
+                                    "pm.test(\"results: Done, Done, Failed\", function () { pm.expect((payload.results || []).map(function (r) { return r.status; }), JSON.stringify(payload)).to.eql([\"Done\",\"Done\",\"Failed\"]); });",
+                                    "pm.test('a refusal tells why', function () { (payload.results || []).forEach(function (r) { if (r.status === 'Failed') { pm.expect(r.errorMessage).to.be.a('string').and.not.empty; } }); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation GiveContractPermissionsToMany { GiveContractPermissionsToMany(input: { tenantId: \"{{ptXId}}\", templateRoleId: \"{{ptSubscriberId}}\", permissionIds: [\"/Administration/Groups/View\"], targets: [{ contractId: \"{{ptC1Id}}\", granteeTenantId: \"{{ptYId}}\" }, { contractId: \"{{ptC2Id}}\", granteeTenantId: \"{{ptZId}}\" }, { contractId: \"{{ptC1Id}}\", granteeTenantId: \"{{ptZId}}\" }] }) { success errorMessage results { contractId granteeTenantId allocationId status errorMessage } } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT Given again, nothing is added",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GiveContractPermissionsToMany : null;",
+                                    "pm.test(\"GiveContractPermissionsToMany answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test(\"tried\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });",
+                                    "pm.test(\"results: Unchanged, Unchanged\", function () { pm.expect((payload.results || []).map(function (r) { return r.status; }), JSON.stringify(payload)).to.eql([\"Unchanged\",\"Unchanged\"]); });",
+                                    "pm.test('a refusal tells why', function () { (payload.results || []).forEach(function (r) { if (r.status === 'Failed') { pm.expect(r.errorMessage).to.be.a('string').and.not.empty; } }); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation GiveContractPermissionsToMany { GiveContractPermissionsToMany(input: { tenantId: \"{{ptXId}}\", templateRoleId: \"{{ptSubscriberId}}\", permissionIds: [\"/Administration/Groups/View\"], targets: [{ contractId: \"{{ptC1Id}}\", granteeTenantId: \"{{ptYId}}\" }, { contractId: \"{{ptC2Id}}\", granteeTenantId: \"{{ptZId}}\" }] }) { success errorMessage results { contractId granteeTenantId allocationId status errorMessage } } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT Y has the template of X in C1",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetContract : null;",
+                                    "pm.test(\"GetContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "const given = ((payload.contract && payload.contract.allocations) || []).filter(function (a) { return a.grantorTenantId === pm.environment.get('ptXId'); });",
+                                    "pm.test('one allocation of X', function () { pm.expect(given, JSON.stringify(payload)).to.have.lengthOf(1); });",
+                                    "pm.test('by the template', function () { pm.expect(given[0].templateRoleId).to.eql(pm.environment.get(\"ptSubscriberId\")); pm.expect(given[0].templateRoleName).to.be.a('string').and.not.empty; });",
+                                    "pm.test('with the permissions of the template', function () { pm.expect(given[0].permissionIds.slice().sort()).to.eql([\"/Administration/Users/View\"]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptBToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetContract { GetContract(input: { tenantId: \"{{ptYId}}\", contractId: \"{{ptC1Id}}\" }) { contract { allocations { allocationId grantorTenantId templateRoleId templateRoleName permissionIds } } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT Z has the template of X in C2",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetContract : null;",
+                                    "pm.test(\"GetContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "const given = ((payload.contract && payload.contract.allocations) || []).filter(function (a) { return a.grantorTenantId === pm.environment.get('ptXId'); });",
+                                    "pm.test('one allocation of X', function () { pm.expect(given, JSON.stringify(payload)).to.have.lengthOf(1); });",
+                                    "pm.test('by the template', function () { pm.expect(given[0].templateRoleId).to.eql(pm.environment.get(\"ptSubscriberId\")); pm.expect(given[0].templateRoleName).to.be.a('string').and.not.empty; });",
+                                    "pm.test('with the permissions of the template', function () { pm.expect(given[0].permissionIds.slice().sort()).to.eql([\"/Administration/Users/View\"]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptOToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetContract { GetContract(input: { tenantId: \"{{ptZId}}\", contractId: \"{{ptC2Id}}\" }) { contract { allocations { allocationId grantorTenantId templateRoleId templateRoleName permissionIds } } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT Y cannot give the template of X",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GiveContractPermissions : null;",
+                                    "pm.test('refused', function () { pm.expect(json.errors !== undefined || (payload && payload.success !== true), JSON.stringify(json)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptBToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation GiveContractPermissions { GiveContractPermissions(input: { tenantId: \"{{ptYId}}\", contractId: \"{{ptC1Id}}\", granteeTenantId: \"{{ptXId}}\", templateRoleId: \"{{ptSubscriberId}}\" }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT X adds a permission to the template",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SavePartyRole : null;",
+                                    "pm.test(\"SavePartyRole answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test(\"saved\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });",
+                                    "pm.test('both allocations follow', function () { pm.expect(payload.changedAllocationCount, JSON.stringify(payload)).to.eql(2); pm.expect(payload.failedAllocationMessages || []).to.eql([]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SavePartyRole { SavePartyRole(input: { tenantId: \"{{ptXId}}\", role: { roleId: \"{{ptSubscriberId}}\", name: \"{{ptSubscriberName}}\", isPartyRole: true, isLinkRole: true, templatePermissionIds: [\"/Administration/Users/View\",\"/Administration/Groups/View\"], isTemplateAutoGiven: false } }) { success itemId errorMessage changedAllocationCount failedAllocationMessages } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT Y has the changed template in C1",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetContract : null;",
+                                    "pm.test(\"GetContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "const given = ((payload.contract && payload.contract.allocations) || []).filter(function (a) { return a.grantorTenantId === pm.environment.get('ptXId'); });",
+                                    "pm.test('one allocation of X', function () { pm.expect(given, JSON.stringify(payload)).to.have.lengthOf(1); });",
+                                    "pm.test('by the template', function () { pm.expect(given[0].templateRoleId).to.eql(pm.environment.get(\"ptSubscriberId\")); pm.expect(given[0].templateRoleName).to.be.a('string').and.not.empty; });",
+                                    "pm.test('with the permissions of the template', function () { pm.expect(given[0].permissionIds.slice().sort()).to.eql([\"/Administration/Groups/View\",\"/Administration/Users/View\"]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptBToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetContract { GetContract(input: { tenantId: \"{{ptYId}}\", contractId: \"{{ptC1Id}}\" }) { contract { allocations { allocationId grantorTenantId templateRoleId templateRoleName permissionIds } } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT Z has the changed template in C2",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetContract : null;",
+                                    "pm.test(\"GetContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "const given = ((payload.contract && payload.contract.allocations) || []).filter(function (a) { return a.grantorTenantId === pm.environment.get('ptXId'); });",
+                                    "pm.test('one allocation of X', function () { pm.expect(given, JSON.stringify(payload)).to.have.lengthOf(1); });",
+                                    "pm.test('by the template', function () { pm.expect(given[0].templateRoleId).to.eql(pm.environment.get(\"ptSubscriberId\")); pm.expect(given[0].templateRoleName).to.be.a('string').and.not.empty; });",
+                                    "pm.test('with the permissions of the template', function () { pm.expect(given[0].permissionIds.slice().sort()).to.eql([\"/Administration/Groups/View\",\"/Administration/Users/View\"]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptOToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetContract { GetContract(input: { tenantId: \"{{ptZId}}\", contractId: \"{{ptC2Id}}\" }) { contract { allocations { allocationId grantorTenantId templateRoleId templateRoleName permissionIds } } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT The journal of C1 tells the change",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetContractEvents : null;",
+                                    "pm.test(\"GetContractEvents answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('given once, changed once', function () { const types = (payload.events || []).map(function (e) { return e.eventType; }); pm.expect(types.filter(function (t) { return t === 'PermissionsGiven'; })).to.have.lengthOf(1); pm.expect(types.filter(function (t) { return t === 'PermissionsChanged'; })).to.have.lengthOf(1); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetContractEvents { GetContractEvents(input: { tenantId: \"{{ptXId}}\", contractId: \"{{ptC1Id}}\" }) { events { eventType } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT Saved unchanged, nothing changes",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SavePartyRole : null;",
+                                    "pm.test(\"SavePartyRole answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test(\"saved\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });",
+                                    "pm.test('no allocation changed', function () { pm.expect(payload.changedAllocationCount, JSON.stringify(payload)).to.eql(0); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SavePartyRole { SavePartyRole(input: { tenantId: \"{{ptXId}}\", role: { roleId: \"{{ptSubscriberId}}\", name: \"{{ptSubscriberName}}\", isPartyRole: true, isLinkRole: true, templatePermissionIds: [\"/Administration/Users/View\",\"/Administration/Groups/View\"], isTemplateAutoGiven: false } }) { success itemId errorMessage changedAllocationCount failedAllocationMessages } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT X creates a role whose template is given by itself",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SavePartyRole : null;",
+                                    "pm.test(\"SavePartyRole answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptAutoId\", payload.itemId); }",
+                                    "pm.test(\"saved\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SavePartyRole { SavePartyRole(input: { tenantId: \"{{ptXId}}\", role: { name: \"{{ptAutoName}}\", isPartyRole: true, isLinkRole: true, templatePermissionIds: [\"/Administration/Users/View\"], isTemplateAutoGiven: true } }) { success itemId errorMessage changedAllocationCount failedAllocationMessages } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT X creates the contract C3 with Y",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.CreateContract : null;",
+                                    "pm.test(\"CreateContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptC3Id\", payload.contractId); }",
+                                    "if (payload) { pm.environment.set(\"ptC3Rev\", payload.revision); }",
+                                    "pm.test(\"created\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation CreateContract { CreateContract(input: { tenantId: \"{{ptXId}}\", draft: { name: \"{{ptC3Name}}\", termDays: 365, parties: [{ tenantId: \"{{ptXId}}\", roleId: \"ServiceProvider\" }, { tenantId: \"{{ptYId}}\", roleId: \"{{ptAutoId}}\" }], links: [{ tenantAId: \"{{ptXId}}\", tenantBId: \"{{ptYId}}\", roleAId: \"ServiceProvider\", roleBId: \"{{ptAutoId}}\" }] } }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT X sends C3",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SubmitContract : null;",
+                                    "pm.test(\"SubmitContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptC3Rev\", payload.revision !== undefined && payload.revision !== null ? payload.revision : pm.environment.get(\"ptC3Rev\")); }",
+                                    "pm.test(\"done\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SubmitContract { SubmitContract(input: { tenantId: \"{{ptXId}}\", contractId: \"{{ptC3Id}}\", revision: {{ptC3Rev}} }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT Y signs C3",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SignContract : null;",
+                                    "pm.test(\"SignContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptC3Rev\", payload.revision !== undefined && payload.revision !== null ? payload.revision : pm.environment.get(\"ptC3Rev\")); }",
+                                    "pm.test(\"done\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptBToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SignContract { SignContract(input: { tenantId: \"{{ptYId}}\", contractId: \"{{ptC3Id}}\", revision: {{ptC3Rev}} }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT X signs C3: the template is given",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SignContract : null;",
+                                    "pm.test(\"SignContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptC3Rev\", payload.revision !== undefined && payload.revision !== null ? payload.revision : pm.environment.get(\"ptC3Rev\")); }",
+                                    "pm.test(\"done\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SignContract { SignContract(input: { tenantId: \"{{ptXId}}\", contractId: \"{{ptC3Id}}\", revision: {{ptC3Rev}} }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT Y has the template of X in C3 without a command",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetContract : null;",
+                                    "pm.test(\"GetContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "const given = ((payload.contract && payload.contract.allocations) || []).filter(function (a) { return a.grantorTenantId === pm.environment.get('ptXId'); });",
+                                    "pm.test('one allocation of X', function () { pm.expect(given, JSON.stringify(payload)).to.have.lengthOf(1); });",
+                                    "pm.test('by the template', function () { pm.expect(given[0].templateRoleId).to.eql(pm.environment.get(\"ptAutoId\")); pm.expect(given[0].templateRoleName).to.be.a('string').and.not.empty; });",
+                                    "pm.test('with the permissions of the template', function () { pm.expect(given[0].permissionIds.slice().sort()).to.eql([\"/Administration/Users/View\"]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptBToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetContract { GetContract(input: { tenantId: \"{{ptYId}}\", contractId: \"{{ptC3Id}}\" }) { contract { allocations { allocationId grantorTenantId templateRoleId templateRoleName permissionIds } } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT SU removes the organizations of this folder",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.RemoveElements : null;",
+                                    "pm.test(\"RemoveElements answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test(\"removed\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptSuToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation RemoveElements { RemoveElements(input: { collectionId: \"Tenants\", elementIds: [\"{{ptXId}}\", \"{{ptYId}}\", \"{{ptZId}}\"] }) { success } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
             "id": "664f4f89-6520-4a63-94d6-f3f7e022c2f6",
             "name": "99 Cleanup",
             "item": [
