@@ -27,6 +27,7 @@ feasible, free of charge and separate from feature releases. The supported versi
 
 ### Added
 
+- Cybersecurity risk analysis with the threat coverage matrix of prEN 40000-10 ([Security/RiskAnalysis.md](Security/RiskAnalysis.md)).
 - This changelog and the vulnerability handling process ([Security/VulnerabilityHandling.md](Security/VulnerabilityHandling.md)) (#97).
 
 ### Changed
