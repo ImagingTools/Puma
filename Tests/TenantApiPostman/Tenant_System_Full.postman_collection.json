@@ -63339,7 +63339,7 @@
                                 "exec": [
                                     "const run = pm.variables.replaceIn('{{$timestamp}}');",
                                     "['X', 'Y', 'Z'].forEach(function (l) { pm.environment.set('pt' + l + 'Name', 'PT ' + l + ' ' + run); });",
-                                    "['C1', 'C2', 'C3'].forEach(function (c) { pm.environment.set('pt' + c + 'Name', 'PT contract ' + c + ' ' + run); });",
+                                    "['C1', 'C2', 'C3', 'C4'].forEach(function (c) { pm.environment.set('pt' + c + 'Name', 'PT contract ' + c + ' ' + run); });",
                                     "pm.environment.set('ptSubscriberName', 'Subscriber ' + run);",
                                     "pm.environment.set('ptAutoName', 'Auto subscriber ' + run);",
                                     "pm.environment.set('ptBulkName', 'Bulk subscriber ' + run);"
@@ -64289,7 +64289,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetContractAllocationTargets { GetContractAllocationTargets(input: { tenantId: \"{{ptXId}}\", templateRoleId: \"{{ptSubscriberId}}\", filter: { text: \"PT contract C\", onlyInRole: true }, offset: 1, count: 1 }) { totalCount notGivenCount targets { contractId granteeTenantId granteeRoleId isGiven } errorMessage } }",
+                                "query": "query GetContractAllocationTargets { GetContractAllocationTargets(input: { tenantId: \"{{ptXId}}\", templateRoleId: \"{{ptSubscriberId}}\", filter: { text: \"PT contract C\" }, offset: 1, count: 1 }) { totalCount notGivenCount targets { contractId granteeTenantId granteeRoleId isGiven } errorMessage } }",
                                 "variables": ""
                             }
                         },
@@ -64759,7 +64759,7 @@
                     "response": []
                 },
                 {
-                    "name": "PT X gives the second template to all found by the name of C2",
+                    "name": "PT X creates the contract C4 with Z",
                     "event": [
                         {
                             "listen": "test",
@@ -64767,10 +64767,11 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.GiveContractPermissionsToMany : null;",
-                                    "pm.test(\"GiveContractPermissionsToMany answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
-                                    "pm.test(\"tried\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });",
-                                    "pm.test('only the party of C2', function () { pm.expect(payload.results, JSON.stringify(payload)).to.have.lengthOf(1); pm.expect(payload.results[0].contractId).to.eql(pm.environment.get('ptC2Id')); pm.expect(payload.results[0].status).to.eql('Done'); });"
+                                    "const payload = json.data ? json.data.CreateContract : null;",
+                                    "pm.test(\"CreateContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptC4Id\", payload.contractId); }",
+                                    "if (payload) { pm.environment.set(\"ptC4Rev\", payload.revision); }",
+                                    "pm.test(\"created\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
                                 ]
                             }
                         }
@@ -64786,7 +64787,215 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation GiveContractPermissionsToMany { GiveContractPermissionsToMany(input: { tenantId: \"{{ptXId}}\", templateRoleId: \"{{ptBulkId}}\", allMatching: true, filter: { text: \"{{ptC2Name}}\" } }) { success errorMessage results { contractId granteeTenantId allocationId status errorMessage } } }",
+                                "query": "mutation CreateContract { CreateContract(input: { tenantId: \"{{ptXId}}\", draft: { name: \"{{ptC4Name}}\", termDays: 365, parties: [{ tenantId: \"{{ptXId}}\", roleId: \"ServiceProvider\" }, { tenantId: \"{{ptZId}}\", roleId: \"{{ptBulkId}}\" }], links: [{ tenantAId: \"{{ptXId}}\", tenantBId: \"{{ptZId}}\", roleAId: \"ServiceProvider\", roleBId: \"{{ptBulkId}}\" }] } }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT X sends C4",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SubmitContract : null;",
+                                    "pm.test(\"SubmitContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"ptC4Rev\", payload.revision !== undefined && payload.revision !== null ? payload.revision : pm.environment.get(\"ptC4Rev\")); }",
+                                    "pm.test(\"done\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SubmitContract { SubmitContract(input: { tenantId: \"{{ptXId}}\", contractId: \"{{ptC4Id}}\", revision: {{ptC4Rev}} }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT The template of the subscribers lists the subscribers only",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetContractAllocationTargets : null;",
+                                    "pm.test(\"GetContractAllocationTargets answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('C1 and C2, not C4', function () { const ids = (payload.targets || []).map(function (t) { return t.contractId; }); pm.expect(payload.totalCount, JSON.stringify(payload)).to.eql(2); pm.expect(ids).to.not.include(pm.environment.get('ptC4Id')); });",
+                                    "pm.test('all in the role of the template', function () { (payload.targets || []).forEach(function (t) { pm.expect(t.granteeRoleId).to.eql(pm.environment.get('ptSubscriberId')); }); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetContractAllocationTargets { GetContractAllocationTargets(input: { tenantId: \"{{ptXId}}\", templateRoleId: \"{{ptSubscriberId}}\", filter: { text: \"PT contract C\" } }) { totalCount targets { contractId granteeRoleId } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT The template of the subscribers is not given to a party in another role",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GiveContractPermissionsToMany : null;",
+                                    "pm.test(\"GiveContractPermissionsToMany answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test(\"tried\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });",
+                                    "pm.test(\"results: Failed\", function () { pm.expect((payload.results || []).map(function (r) { return r.status; }), JSON.stringify(payload)).to.eql([\"Failed\"]); });",
+                                    "pm.test('a refusal tells why', function () { (payload.results || []).forEach(function (r) { if (r.status === 'Failed') { pm.expect(r.errorMessage).to.be.a('string').and.not.empty; } }); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation GiveContractPermissionsToMany { GiveContractPermissionsToMany(input: { tenantId: \"{{ptXId}}\", templateRoleId: \"{{ptSubscriberId}}\", permissionIds: [\"/Administration/Groups/View\"], targets: [{ contractId: \"{{ptC4Id}}\", granteeTenantId: \"{{ptZId}}\" }] }) { success errorMessage results { contractId granteeTenantId allocationId status errorMessage } } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT X gives the second template to all found",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GiveContractPermissionsToMany : null;",
+                                    "pm.test(\"GiveContractPermissionsToMany answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test(\"tried\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });",
+                                    "pm.test('only the party of C4, in the role', function () { pm.expect(payload.results, JSON.stringify(payload)).to.have.lengthOf(1); pm.expect(payload.results[0].contractId).to.eql(pm.environment.get('ptC4Id')); pm.expect(payload.results[0].status).to.eql('Done'); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation GiveContractPermissionsToMany { GiveContractPermissionsToMany(input: { tenantId: \"{{ptXId}}\", templateRoleId: \"{{ptBulkId}}\", allMatching: true, filter: { text: \"PT contract C\" } }) { success errorMessage results { contractId granteeTenantId allocationId status errorMessage } } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT Z has the second template in C4",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetContract : null;",
+                                    "pm.test(\"GetContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "const given = ((payload.contract && payload.contract.allocations) || []).filter(function (a) { return a.grantorTenantId === pm.environment.get('ptXId'); });",
+                                    "pm.test('one allocation of X', function () { pm.expect(given, JSON.stringify(payload)).to.have.lengthOf(1); });",
+                                    "pm.test('by the template', function () { pm.expect(given[0].templateRoleId).to.eql(pm.environment.get(\"ptBulkId\")); pm.expect(given[0].templateRoleName).to.be.a('string').and.not.empty; });",
+                                    "pm.test('with the permissions of the template', function () { pm.expect(given[0].permissionIds.slice().sort()).to.eql([\"/Administration/Users/View\"]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptOToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetContract { GetContract(input: { tenantId: \"{{ptZId}}\", contractId: \"{{ptC4Id}}\" }) { contract { allocations { allocationId grantorTenantId templateRoleId templateRoleName permissionIds } } errorMessage } }",
                                 "variables": ""
                             }
                         },
@@ -64825,7 +65034,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation GiveContractPermissionsToMany { GiveContractPermissionsToMany(input: { tenantId: \"{{ptXId}}\", templateRoleId: \"{{ptBulkId}}\", allMatching: true, filter: { text: \"{{ptC2Name}}\" } }) { success errorMessage results { contractId granteeTenantId allocationId status errorMessage } } }",
+                                "query": "mutation GiveContractPermissionsToMany { GiveContractPermissionsToMany(input: { tenantId: \"{{ptXId}}\", templateRoleId: \"{{ptBulkId}}\", allMatching: true, filter: { text: \"PT contract C\" } }) { success errorMessage results { contractId granteeTenantId allocationId status errorMessage } } }",
                                 "variables": ""
                             }
                         },
