@@ -8,6 +8,5 @@
     ],
     "dirs": [
 
-    ],
-    "output": "${PUMADIR}/Bin/web/Resources/jqml.puma.js"
+    ]
 }
