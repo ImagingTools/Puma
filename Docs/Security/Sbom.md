@@ -8,45 +8,59 @@ SPDX 2.3 (JSON), as accepted by BSI TR-03183-2.
 
 | File | Content | Maintained |
 | --- | --- | --- |
-| [`Docs/SBOM.json`](../SBOM.json) | Curated list: which components Puma needs, with supplier, license, description, CPE and minimum versions (ranges) | by hand, with every new or removed dependency |
-| `<build>/Sbom/Puma.spdx.json` | SBOM of one build: exact versions, Conan purls, CPEs with the version, direct and transitive dependencies, build tools | generated, published with every release |
+| [`Docs/SBOM.json`](../SBOM.json) | Curated list: which components Puma needs, with supplier, license, description, CPE, minimum versions (ranges) and the dependencies between them | by hand, with every new or removed dependency |
+| `<build>/Sbom/<config>/Puma.spdx.json` | SBOM of one build: the exact versions, purls and CPEs with the version, dependencies, build tools | generated, published with every release |
 
-The generator takes the versions from the build and the metadata from the curated list, matched by name. A component
-that Conan does not deliver (OpenSSL or SQLite of a system Qt, Qt itself with `qt_package=system`) is given with its
-exact version.
+## How the versions are found
 
-## Generation
+`Config/CMake/PumaSbom.cmake` (included by `Build/CMake/CMakeLists.txt`) collects them at configure time and writes
+`<PUMADIR_BUILD>/Sbom/<CMAKE_BUILD_TYPE>_<TARGETNAME>/components.json`:
 
-`conan install` / `conan build` write the SBOM in `generate()` (`conanfile.py`, `_write_sbom`):
-
-| Variable | Effect |
+| Component | Source |
 | --- | --- |
-| `PUMA_SBOM_COMPONENTS` | Components outside the Conan graph, `NAME=VERSION` separated by `;`, e.g. `OpenSSL=3.0.15;SQLite=3.45.1` |
-| `PUMA_SBOM_STRICT=1` | Release builds: the build fails if a runtime component of the curated list is missing or has no exact version |
+| Qt | `Qt6_VERSION` of `find_package(Qt6)` |
+| OpenSSL | `find_package(OpenSSL)`, or `-DPUMA_SBOM_OPENSSL_VERSION=` |
+| libpq | `find_package(PostgreSQL)`, or `-DPUMA_SBOM_LIBPQ_VERSION=` |
+| SQLite | bundled with the Qt SQL driver, not visible to CMake: `-DPUMA_SBOM_SQLITE_VERSION=` |
+| ImtCore, ACF | `git describe --tags --always --dirty` of `IMTCOREDIR` and `ACFDIR` |
+| Puma | `git describe` of the Puma tree |
+| CMake, Node.js | `CMAKE_VERSION`, `node --version` (build tools) |
 
-A development build without these variables writes the SBOM and prints a warning for every missing version.
+The target `PumaSbom` (part of `ALL` when Python 3 is found) then runs `Build/Sbom/GenerateSbom.py`, which takes the
+metadata from the curated list and writes `Puma.spdx.json`. The configure log lists every version (`SBOM: ...`).
 
-The generator can also run on its own, e.g. in CI from the dependency graph:
+Check the OpenSSL version: Qt loads OpenSSL at run time, so the version that `find_package(OpenSSL)` finds on the
+build machine must be the one that is deployed with Puma. If not, give it with `-DPUMA_SBOM_OPENSSL_VERSION=`.
 
-```sh
-conan graph info . --format=json > graph.json
-python Build/Sbom/GenerateSbom.py --graph graph.json --product-version 1.0.1 \
-    --component SQLite=3.45.1 --strict --output Puma-1.0.1.spdx.json
+## Release builds
+
+```cmd
+cmake -S Build/CMake -B out -G "Visual Studio 17 2022" -DPUMA_SBOM_STRICT=ON ^
+      -DPUMA_SBOM_SQLITE_VERSION=<version of SQLite in the Qt build>
+cmake --build out --config Release
 ```
 
-Optional validation: `pip install spdx-tools`, then `pyspdxtools -i Puma-1.0.1.spdx.json`.
+With `PUMA_SBOM_STRICT=ON` the build fails if a runtime component of the curated list has no version or only a range.
+ImtCore and ACF should be checked out at a release tag, so that their version is a tag and not only a commit.
 
-## Release
-
-1. Build with `PUMA_SBOM_STRICT=1` and `PUMA_SBOM_COMPONENTS` for what the build takes from outside Conan.
-2. Publish `Puma-<version>.spdx.json` with the release. It is part of `SHA256SUMS` and so covered by its signature
-   ([ReleaseIntegrity.md](ReleaseIntegrity.md)).
-3. Keep the SBOM of every supported release: vulnerabilities in components are checked against it
+1. Publish `Puma.spdx.json` (renamed to `Puma-<version>.spdx.json`) with the release. It is part of `SHA256SUMS` and
+   so covered by its signature ([ReleaseIntegrity.md](ReleaseIntegrity.md)).
+2. Keep the SBOM of every supported release: vulnerabilities in components are checked against it
    ([VulnerabilityHandling.md](VulnerabilityHandling.md)).
 
 The products of the RTVision family take the SBOM of Puma into their own SBOM.
 
+Without CMake, the generator also runs on its own:
+
+```sh
+python Build/Sbom/GenerateSbom.py --component Qt=6.8.3 --component OpenSSL=3.0.15 --component libpq=15.5 \
+    --component SQLite=3.45.1 --component ImtCore=v1.4.2 --component ACF=v1.9.0 \
+    --product-version 1.0.1 --strict --output Puma-1.0.1.spdx.json
+```
+
+Optional validation: `pip install spdx-tools`, then `pyspdxtools -i Puma-1.0.1.spdx.json`.
+
 ## Tests
 
-`python -m unittest discover -s Tests/Sbom`: versions from the graph, curated metadata, purl and CPE, transitive and
-build dependencies, strict mode, declared license references.
+`python -m unittest discover -s Tests/Sbom`: versions of the build, curated metadata, purl and CPE with the version,
+dependencies, build tools, strict mode, unknown components, declared license references.

@@ -208,67 +208,6 @@ class PumaConan(ConanFile):
         if self.settings.os == "Windows":
             self._copy_dlls()
 
-        self._write_sbom()
-
-    def _write_sbom(self):
-        """
-        Write the SBOM of this build (SPDX 2.3) with the exact versions Conan resolved: <build>/Sbom/Puma.spdx.json.
-        PUMA_SBOM_COMPONENTS adds components that are not Conan packages, e.g. "OpenSSL=3.0.15;SQLite=3.45.1".
-        PUMA_SBOM_STRICT=1 (release builds) fails the build if a runtime component has no exact version.
-        See Docs/Security/Sbom.md.
-        """
-        dependencies = []
-        for require, dep in self.dependencies.items():
-            license = dep.license
-            if isinstance(license, (list, tuple)):
-                license = " AND ".join(license)
-            try:
-                requires = sorted({d.ref.name for d in dep.dependencies.host.values()})
-            except Exception:
-                requires = []
-            dependencies.append({
-                "name": dep.ref.name,
-                "version": str(dep.ref.version),
-                "revision": str(dep.ref.revision) if dep.ref.revision else None,
-                "context": "build" if require.build else "host",
-                "direct": bool(require.direct),
-                "license": license,
-                "description": dep.description,
-                "homepage": dep.homepage or dep.url,
-                "requires": requires,
-            })
-
-        sbom_dir = Path(self.build_folder) / "Sbom"
-        sbom_dir.mkdir(parents=True, exist_ok=True)
-        dependencies_path = sbom_dir / "dependencies.json"
-        with open(dependencies_path, "w", encoding="utf-8") as f:
-            json.dump(dependencies, f, indent=2)
-
-        args = [
-            "--dependencies", str(dependencies_path),
-            "--curated", os.path.join(self.source_folder, "Docs", "SBOM.json"),
-            "--product-version", str(self.version),
-            "--output", str(sbom_dir / "Puma.spdx.json"),
-        ]
-        if self.options.qt_package == "system":
-            args += ["--component", f"Qt={self._get_qt_version()}"]
-        for item in os.environ.get("PUMA_SBOM_COMPONENTS", "").split(";"):
-            if item.strip():
-                args += ["--component", item.strip()]
-        strict = os.environ.get("PUMA_SBOM_STRICT") == "1"
-        if strict:
-            args.append("--strict")
-
-        sys.path.insert(0, os.path.join(self.source_folder, "Build", "Sbom"))
-        try:
-            import GenerateSbom
-            result = GenerateSbom.main(args)
-        finally:
-            sys.path.pop(0)
-
-        if result != 0:
-            raise ConanException("The SBOM is incomplete, see the errors above (PUMA_SBOM_STRICT=1)")
-
     def build(self):
         cmake = CMake(self)
         cmake.configure(build_script_folder='Build/CMake')

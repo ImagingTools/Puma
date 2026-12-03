@@ -1,0 +1,125 @@
+# SBOM of the build (Docs/Security/Sbom.md)
+#
+# At configure time: write the exact versions of the components this build uses into
+#   <PUMADIR_BUILD>/Sbom/<CMAKE_BUILD_TYPE>_<TARGETNAME>/components.json
+# Target PumaSbom (part of ALL when Python 3 is found): writes Puma.spdx.json next to it with Build/Sbom/GenerateSbom.py.
+#
+# Versions that CMake cannot find (e.g. SQLite bundled with Qt) are given as cache variables:
+#   -DPUMA_SBOM_SQLITE_VERSION=3.45.1 -DPUMA_SBOM_OPENSSL_VERSION=3.0.15
+# Release builds: -DPUMA_SBOM_STRICT=ON, the build fails if a runtime component has no exact version.
+
+option(PUMA_SBOM "Write the SBOM of the build" ON)
+option(PUMA_SBOM_STRICT "Fail if a runtime component of the SBOM has no exact version (release builds)" OFF)
+set(PUMA_SBOM_SQLITE_VERSION "" CACHE STRING "Version of SQLite (bundled with Qt), for the SBOM")
+set(PUMA_SBOM_OPENSSL_VERSION "" CACHE STRING "Version of OpenSSL, for the SBOM; empty: as found by find_package(OpenSSL)")
+set(PUMA_SBOM_LIBPQ_VERSION "" CACHE STRING "Version of libpq, for the SBOM; empty: as found by find_package(PostgreSQL)")
+
+if(NOT PUMA_SBOM)
+	return()
+endif()
+
+# Version of a source tree: its tag, or the commit if it has no tag
+function(puma_sbom_git_version directory outputVariable)
+	set(${outputVariable} "" PARENT_SCOPE)
+	if(NOT directory OR NOT EXISTS "${directory}")
+		return()
+	endif()
+
+	execute_process(
+		COMMAND git -C "${directory}" describe --tags --always --dirty
+		OUTPUT_VARIABLE version
+		OUTPUT_STRIP_TRAILING_WHITESPACE
+		ERROR_QUIET
+		RESULT_VARIABLE result)
+	if(result EQUAL 0)
+		set(${outputVariable} "${version}" PARENT_SCOPE)
+	endif()
+endfunction()
+
+set(_pumaSbomComponents "")
+
+function(puma_sbom_add name version)
+	if(version)
+		set(_pumaSbomComponents "${_pumaSbomComponents}  {\"name\": \"${name}\", \"version\": \"${version}\"},\n" PARENT_SCOPE)
+		message(STATUS "SBOM: ${name} ${version}")
+	else()
+		message(STATUS "SBOM: ${name} - version unknown")
+	endif()
+endfunction()
+
+# Qt (found by Build/CMake/CMakeLists.txt)
+puma_sbom_add("Qt" "${Qt${QT_VERSION_MAJOR}_VERSION}")
+
+# OpenSSL
+set(_pumaSbomOpenSsl "${PUMA_SBOM_OPENSSL_VERSION}")
+if(NOT _pumaSbomOpenSsl)
+	find_package(OpenSSL QUIET)
+	if(OPENSSL_FOUND)
+		set(_pumaSbomOpenSsl "${OPENSSL_VERSION}")
+	endif()
+endif()
+puma_sbom_add("OpenSSL" "${_pumaSbomOpenSsl}")
+
+# libpq
+set(_pumaSbomLibpq "${PUMA_SBOM_LIBPQ_VERSION}")
+if(NOT _pumaSbomLibpq)
+	find_package(PostgreSQL QUIET)
+	if(PostgreSQL_FOUND)
+		set(_pumaSbomLibpq "${PostgreSQL_VERSION_STRING}")
+	endif()
+endif()
+puma_sbom_add("libpq" "${_pumaSbomLibpq}")
+
+# SQLite: bundled with the Qt SQL driver, CMake cannot see its version
+puma_sbom_add("SQLite" "${PUMA_SBOM_SQLITE_VERSION}")
+
+# ImtCore and ACF: version of their source trees
+puma_sbom_git_version("${IMTCOREDIR}" _pumaSbomImtCore)
+puma_sbom_add("ImtCore" "${_pumaSbomImtCore}")
+
+set(_pumaSbomAcfDir "${ACFDIR}")
+if(NOT _pumaSbomAcfDir)
+	file(TO_CMAKE_PATH "$ENV{ACFDIR}" _pumaSbomAcfDir)
+endif()
+puma_sbom_git_version("${_pumaSbomAcfDir}" _pumaSbomAcf)
+puma_sbom_add("ACF" "${_pumaSbomAcf}")
+
+# Build tools
+puma_sbom_add("CMake" "${CMAKE_VERSION}")
+if(NODE_EXE)
+	execute_process(COMMAND "${NODE_EXE}" --version OUTPUT_VARIABLE _pumaSbomNode OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+	string(REGEX REPLACE "^v" "" _pumaSbomNode "${_pumaSbomNode}")
+	puma_sbom_add("Node.js" "${_pumaSbomNode}")
+endif()
+
+# Puma itself
+puma_sbom_git_version("${PUMADIR}" PUMA_SBOM_PRODUCT_VERSION)
+if(NOT PUMA_SBOM_PRODUCT_VERSION)
+	set(PUMA_SBOM_PRODUCT_VERSION "unknown")
+endif()
+
+set(PUMA_SBOM_DIR "${PUMADIR_BUILD}/Sbom/${CMAKE_BUILD_TYPE}_${TARGETNAME}")
+string(REGEX REPLACE ",\n$" "\n" _pumaSbomComponents "${_pumaSbomComponents}")
+file(WRITE "${PUMA_SBOM_DIR}/components.json" "[\n${_pumaSbomComponents}]\n")
+
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(NOT Python3_Interpreter_FOUND)
+	message(WARNING "SBOM: Python 3 not found, Puma.spdx.json is not written (components.json is)")
+	return()
+endif()
+
+set(_pumaSbomStrict "")
+if(PUMA_SBOM_STRICT)
+	set(_pumaSbomStrict "--strict")
+endif()
+
+add_custom_target(PumaSbom ALL
+	COMMAND "${Python3_EXECUTABLE}" "${PUMADIR}/Build/Sbom/GenerateSbom.py"
+		--components "${PUMA_SBOM_DIR}/components.json"
+		--curated "${PUMADIR}/Docs/SBOM.json"
+		--product-version "${PUMA_SBOM_PRODUCT_VERSION}"
+		--output "${PUMA_SBOM_DIR}/Puma.spdx.json"
+		${_pumaSbomStrict}
+	BYPRODUCTS "${PUMA_SBOM_DIR}/Puma.spdx.json"
+	COMMENT "Writing the SBOM ${PUMA_SBOM_DIR}/Puma.spdx.json"
+	VERBATIM)

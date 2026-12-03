@@ -111,7 +111,7 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:conan/imtcore"
+          "referenceLocator": "pkg:generic/imtcore"
         }
       ]
     },
@@ -129,7 +129,7 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:conan/libpq@15.5"
+          "referenceLocator": "pkg:generic/libpq@15.5"
         },
         {
           "referenceCategory": "SECURITY",
@@ -154,7 +154,7 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:conan/acf"
+          "referenceLocator": "pkg:generic/acf"
         }
       ],
       "description": "Component framework underlying ImtCore and Puma",
