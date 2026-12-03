@@ -32,6 +32,10 @@
                                 <Value>PumaDatabaseSQLite/DatabaseEngine</Value>
                                 <Value>PumaServerBase</Value>
                                 <Value>PumaServerBase/WebSocketServerFramework</Value>
+                                <Value>PumaServerBase/TenantNotificationPublisher</Value>
+                                <Value>PumaServerBase/ConnectionCodesNotificationPublisher</Value>
+                                <Value>PumaServerBase/CrossTenantMessageNotificationPublisher</Value>
+                                <Value>PumaServerBase/ContractNotificationPublisher</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -80,14 +84,30 @@
         <Element Id="PumaServerBase" PackageId="PumaVoce" ComponentId="PumaServerBase">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
+                    <AttributeInfo Id="MaxCheckInterval" Type="Integer" ExportId="">
+                        <Data IsEnabled="true" Value="30"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="AccessModels" Type="Reference[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>PumaDatabaseSQLite/UserRepository</Value>
+                                <Value>PumaDatabaseSQLite/RoleRepository</Value>
+                                <Value>PumaDatabaseSQLite/UserGroupRepository</Value>
+                                <Value>PumaDatabaseSQLite/TenantMembershipRepository</Value>
+                                <Value>PumaDatabaseSQLite/SQLiteTenantInvitationRepository</Value>
+                                <Value>PumaDatabaseSQLite/SQLiteTenantEntityBindingRepository</Value>
+                                <Value>PumaDatabaseSQLite/SQLiteContractRepository</Value>
+                                <Value>PumaDatabaseSQLite/SQLiteContractPartyRecordRepository</Value>
+                                <Value>PumaDatabaseSQLite/TenantRepository</Value>
+                                <Value>PumaServerBase/PersonalAccessTokenManager</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
                     <AttributeInfo Id="ApplicationInfo" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="Application/ApplicationInfo"/>
                     </AttributeInfo>
                     <AttributeInfo Id="ContractRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteContractRepository"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="CrossOrgGrantRepository" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteCrossOrgGrantRepository"/>
                     </AttributeInfo>
                     <AttributeInfo Id="CrossTenantMessageRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteCrossTenantMessageRepository"/>
@@ -125,6 +145,18 @@
                     <AttributeInfo Id="LogPath" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="Application/LogFilePath"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="MfaRequiredForAdministrators" Type="Boolean" ExportId="">
+                        <Data IsEnabled="true" Value="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ProductRepository" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaDatabaseSQLite/ProductRepository"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="RequestRateLimitEnabled" Type="Boolean" ExportId="">
+                        <Data IsEnabled="true" Value="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="SnapshotRepository" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaDatabaseSQLite/SnapshotRepository"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="RoleInfoProvider" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabaseSQLite/RoleRepository"/>
                     </AttributeInfo>
@@ -136,6 +168,9 @@
                     </AttributeInfo>
                     <AttributeInfo Id="SessionCollection" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabaseSQLite/SessionSqlRepository"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ServerTokensEnabled" Type="Boolean" ExportId="">
+                        <Data IsEnabled="true" Value="true"/>
                     </AttributeInfo>
                     <AttributeInfo Id="SettingsFilePath" Type="String" ExportId="">
                         <Data IsEnabled="true" Value="Puma/Puma Server/PumaServerSlTestSettings.xml"/>
@@ -154,12 +189,6 @@
                     </AttributeInfo>
                     <AttributeInfo Id="TenantMembershipRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabaseSQLite/TenantMembershipRepository"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="TenantRelationshipProposalRepository" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteTenantRelationshipProposalRepository"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="TenantRelationshipRepository" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteTenantRelationshipRepository"/>
                     </AttributeInfo>
                     <AttributeInfo Id="TenantRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabaseSQLite/TenantRepository"/>
@@ -188,6 +217,24 @@
                     <AttributeInfo Id="WebSocketPort" Type="Integer" ExportId="">
                         <Data IsEnabled="true" Value="18789"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="ContractPartyRecordRepository" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteContractPartyRecordRepository"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ContractEventRepository" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteContractEventRepository"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ContractPartyRoleRepository" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteContractPartyRoleRepository"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ContractTypeRepository" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteContractTypeRepository"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TenantDirectoryProfileRepository" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteTenantDirectoryProfileRepository"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ContractAttachmentRepository" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteContractAttachmentRepository"/>
+                    </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
         </Element>
@@ -203,6 +250,7 @@
     </ElementsList>
     <EmbeddedRegistriesList/>
     <ExportedInterfaces>
+        <Interface InterfaceId="imtlic::IProductInfo" ComponentId="PumaServerBase"/>
         <Interface InterfaceId="ibase::IApplication" ComponentId="Application"/>
     </ExportedInterfaces>
     <ExportedComponents/>

@@ -14,7 +14,7 @@ Puma relies on several external libraries and frameworks to provide its authenti
 
 ### Qt Framework (REQUIRED)
 
-**Version**: Qt 5.x or Qt 6.x  
+**Version**: 6.8 or later (Conan: `qt/[>=6.8]`; Qt 5 is not supported)  
 **License**: LGPL-3.0 / GPL-2.0 / GPL-3.0 / Commercial  
 **Purpose**: Cross-platform application framework  
 **Website**: https://www.qt.io/
@@ -27,11 +27,11 @@ Puma relies on several external libraries and frameworks to provide its authenti
 - `Qt::Xml` - XML parsing
 - `Qt::Network` - Network programming
 - `Qt::Svg` - SVG rendering
-- `Qt::Sql` - Database integration (SQLite)
+- `Qt::Sql` - Database integration (SQLite driver for PumaServerSl, PostgreSQL driver QPSQL for PumaServerPg)
 - `Qt::WebSockets` - WebSocket protocol implementation
 - `Qt::Qml` - QML engine
 - `Qt::Concurrent` - Multi-threading support
-- `Qt::Core5Compat` - Qt 5 compatibility (Qt 6 only)
+- `Qt::Core5Compat` - Qt 5 compatibility APIs
 
 **Security Considerations**:
 - Keep Qt updated to receive security patches
@@ -47,8 +47,8 @@ Puma relies on several external libraries and frameworks to provide its authenti
 
 ### OpenSSL (REQUIRED)
 
-**Version**: 1.1.1 or later (3.x recommended)  
-**License**: Apache-2.0 (OpenSSL 3.x), OpenSSL License (1.x)  
+**Version**: 3.0 or later (a release line still supported by the OpenSSL project)  
+**License**: Apache-2.0  
 **Purpose**: SSL/TLS encryption and cryptographic operations  
 **Website**: https://www.openssl.org/
 
@@ -58,8 +58,8 @@ Puma relies on several external libraries and frameworks to provide its authenti
 - Cryptographic operations for authentication
 
 **Security Considerations**:
-- **CRITICAL**: Always use OpenSSL 1.1.1 or later (1.0.x is end-of-life)
-- OpenSSL 3.x is strongly recommended for new deployments
+- **CRITICAL**: Use OpenSSL 3.0 or later. OpenSSL 1.1.1 reached end of life in September 2023 and is not supported
+- Use an OpenSSL 3.x release line that still receives security fixes
 - Monitor OpenSSL security advisories: https://www.openssl.org/news/vulnerabilities.html
 - Configure strong cipher suites
 - Disable weak protocols (SSLv3, TLS 1.0, TLS 1.1)
@@ -80,7 +80,7 @@ Puma relies on several external libraries and frameworks to provide its authenti
 
 **Version**: 3.x (included with Qt)  
 **License**: Public Domain  
-**Purpose**: SQL database engine  
+**Purpose**: SQL database engine for PumaServerSl  
 **Website**: https://www.sqlite.org/
 
 **Usage in Puma**:
@@ -102,10 +102,42 @@ Puma relies on several external libraries and frameworks to provide its authenti
 
 ---
 
+### PostgreSQL Client Library – libpq (REQUIRED for PumaServerPg)
+
+**Version**: 15.5 (Conan: `libpq/15.5`)  
+**License**: PostgreSQL License  
+**Purpose**: Client library for connections to a PostgreSQL server  
+**Website**: https://www.postgresql.org/
+
+**Usage in Puma**:
+- PumaServerPg stores users, roles, groups and sessions in a PostgreSQL database
+- Used by the Qt PostgreSQL driver (QPSQL); on Linux the Conan libpq is linked to PumaServerPg so that the driver
+  does not load the system libpq (see `Impl/PumaServerPg/CMake/CMakeLists.txt`)
+- Not needed by PumaServerSl
+
+**Security Considerations**:
+- Use TLS-encrypted connections and a least-privileged database role
+- Keep libpq and the PostgreSQL server on supported minor releases
+  (PostgreSQL 15 receives fixes until November 2027, see https://www.postgresql.org/support/versioning/)
+
+**CVE Monitoring**:
+- https://www.postgresql.org/support/security/
+
+---
+
+### ACF and ACF Solutions (REQUIRED)
+
+**Version**: 1.x (Conan: `acf/[~1]`, `acfsln/[~1]`)  
+**License**: LGPL-2.1-or-later  
+**Purpose**: Component framework underlying ImtCore and Puma (including the Arxc compiler used at build time)  
+**Source**: ImagingTools
+
+---
+
 ### ImtCore Framework (REQUIRED)
 
-**Version**: Various  
-**License**: Proprietary / NOASSERTION  
+**Version**: 1.x (Conan: `imtcore/[~1]`)  
+**License**: Proprietary (ImagingTools)  
 **Purpose**: Component-based application framework  
 **Source**: ImagingTools
 
@@ -151,10 +183,19 @@ Puma relies on several external libraries and frameworks to provide its authenti
 ### C++ Compiler (REQUIRED for building)
 
 **Supported Compilers**:
-- **Windows**: Visual C++ 2015/2017/2019 or later
-- **Linux**: GCC or Clang
+- **Windows**: Visual C++ 2019 or later
+- **Linux**: GCC or Clang with C++17 support
 
-**Standard**: C++11 or later
+**Standard**: C++17 (set in `conanfile.py`)
+
+---
+
+### Node.js (REQUIRED for building the web console)
+
+**Version**: 16 or later (Conan: `nodejs/[>=16]`)  
+**License**: MIT  
+**Purpose**: Builds the web console (`WEB_COMPILE`)  
+**Note**: Build-time only, not included in runtime distribution
 
 ---
 
@@ -179,13 +220,14 @@ To update dependencies:
 1. **Qt**: Download and install from https://www.qt.io/download
 2. **OpenSSL**: Update system OpenSSL packages or download from https://www.openssl.org/
 3. **SQLite**: Typically updated with Qt; can be updated separately if needed
-4. **ImtCore**: Follow ImagingTools update procedures
+4. **PostgreSQL/libpq**: Update the version in `conanfile.py` (or the system `libpq` package)
+5. **ImtCore / ACF**: Follow ImagingTools update procedures
 
 ### Version Compatibility
 
-| Puma Version | Qt Version | OpenSSL Version | CMake Version | ImtCore Version |
-|--------------|------------|-----------------|---------------|-----------------|
-| Latest       | 5.x / 6.x  | 1.1.1+ / 3.x   | 3.26+         | Latest          |
+| Puma Version | Qt Version | OpenSSL Version | libpq Version | CMake Version | C++ Standard | ImtCore / ACF |
+|--------------|------------|-----------------|---------------|---------------|--------------|---------------|
+| 1.x          | 6.8+       | 3.0+            | 15.5          | 3.26+         | C++17        | 1.x           |
 
 ### Checking Installed Versions
 
@@ -195,6 +237,9 @@ qmake --version
 
 # OpenSSL version
 openssl version
+
+# libpq version
+pg_config --version
 
 # CMake version
 cmake --version
@@ -210,6 +255,7 @@ cmake --version
    - Qt: https://www.qt.io/product/security
    - OpenSSL: https://www.openssl.org/news/vulnerabilities.html
    - SQLite: https://www.sqlite.org/security.html
+   - PostgreSQL: https://www.postgresql.org/support/security/
 
 2. **Use Automated Scanning**:
    - Dependabot (GitHub)
@@ -230,6 +276,7 @@ cmake --version
 - **Qt CVEs**: https://www.cvedetails.com/vendor/3836/Qt.html
 - **OpenSSL CVEs**: https://www.cvedetails.com/vendor/217/Openssl.html
 - **SQLite CVEs**: https://www.cvedetails.com/vendor/9237/Sqlite.html
+- **PostgreSQL CVEs**: https://www.postgresql.org/support/security/
 
 ---
 
@@ -242,8 +289,14 @@ cmake --version
 | Qt         | LGPL-3.0 / GPL / Commercial | Copyleft / Commercial | ✓ (with compliance) | ✓ |
 | OpenSSL    | Apache-2.0 | Permissive | ✓ | ✓ |
 | SQLite     | Public Domain | Public Domain | ✓ | ✓ |
-| CMake      | BSD-3-Clause | Permissive | ✓ | ✓ |
-| ImtCore    | Proprietary | Proprietary | ? | ? |
+| libpq      | PostgreSQL | Permissive | ✓ | ✓ |
+| ACF / ACF Solutions | LGPL-2.1-or-later | Copyleft | ✓ (with compliance) | ✓ |
+| CMake      | BSD-3-Clause | Permissive | ✓ | ✓ (build only) |
+| Node.js    | MIT | Permissive | ✓ | ✓ (build only) |
+| ImtCore    | Proprietary (ImagingTools) | Proprietary | Per ImagingTools license | Per ImagingTools license |
+
+Puma itself is proprietary software of ImagingTools GmbH under the Enterprise License Agreement in
+[LICENSE](../LICENSE) (SPDX: `LicenseRef-Puma-Commercial`).
 
 ### License Compliance Notes
 
@@ -254,8 +307,10 @@ cmake --version
 
 **OpenSSL**:
 - Apache 2.0 license (3.x) is permissive and allows commercial use
-- Older OpenSSL license (1.x) has special advertising clause
 - Attribution required in documentation
+
+**ACF (LGPL-2.1-or-later)**:
+- As with LGPL Qt, users must be able to replace the ACF libraries
 
 **SQLite**:
 - Public domain - no license restrictions
@@ -312,7 +367,7 @@ For more information on Puma's EU CRA compliance, see:
 ## Contact
 
 For questions about dependencies or security:
-- Email: security@imagingtools.org
+- Email: security@imagingtools.de
 - GitHub Issues: https://github.com/ImagingTools/Puma/issues
 
 ---
@@ -325,4 +380,4 @@ This document should be updated whenever:
 - Security vulnerabilities are discovered
 - License information changes
 
-Last Updated: 2024-01-01
+Last Updated: 2026-12-02

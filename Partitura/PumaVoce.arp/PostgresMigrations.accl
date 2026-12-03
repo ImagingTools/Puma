@@ -13,6 +13,7 @@
         <Element ComponentName="MigrationController_4" X="225" Y="250" Note=""/>
         <Element ComponentName="MigrationController_5" X="975" Y="250" Note=""/>
         <Element ComponentName="MigrationController_6" X="250" Y="475" Note=""/>
+        <Element ComponentName="MigrationController7_8" X="525" Y="475" Note=""/>
         <Element ComponentName="MigrationFilePath" X="800" Y="475" Note=""/>
         <Element ComponentName="SystemLocation" X="800" Y="625" Note=""/>
     </PositionMap>

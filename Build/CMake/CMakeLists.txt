@@ -19,11 +19,20 @@ endif()
 set(ACF_MODERN_CMAKE ON)
 set(ACF_PACKAGE_NAME "Puma")
 
+if(NOT DEFINED WEB_COMPILE)
+	set(WEB_COMPILE ON CACHE BOOL "Build the web console")
+endif()
+
 include("${CMAKE_CURRENT_LIST_DIR}/../../Config/CMake/PumaEnv.cmake")
 
 set(INCLUDE_DIR		"${PUMADIR}/Include")
 set(IMPL_DIR		"${PUMADIR}/Impl")
 set(AUX_INCLUDE_DIR "${PUMADIR_BUILD}/AuxInclude/${TARGETNAME}/GeneratedFiles")
+
+if(USE_FIND_PACKAGE)
+	find_program(NODE_EXE NAMES node)
+	message("NODE_EXE found: ${NODE_EXE}")
+endif()
 
 # Include
 add_subdirectory("${INCLUDE_DIR}/pumaqml/CMake" "${AUX_INCLUDE_DIR}/pumaqml")

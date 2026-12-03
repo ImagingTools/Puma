@@ -421,6 +421,7 @@
         <Interface InterfaceId="imtauth::IPersonalAccessTokenManager" ComponentId="PatRequests"/>
         <Interface InterfaceId="imtauth::IRoleInfoProvider" ComponentId="RoleRequests"/>
         <Interface InterfaceId="imtauth::IRoleManager" ComponentId="RoleRequests"/>
+        <Interface InterfaceId="imtauth::ISecondFactorLogin" ComponentId="SimpleLoginWrap"/>
         <Interface InterfaceId="imtauth::ISuperuserController" ComponentId="UserRequests"/>
         <Interface InterfaceId="imtauth::ISuperuserProvider" ComponentId="UserRequests"/>
         <Interface InterfaceId="imtauth::IUserGroupInfoProvider" ComponentId="GroupRequests"/>

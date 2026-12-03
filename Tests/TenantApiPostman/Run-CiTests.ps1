@@ -40,6 +40,11 @@
     Where newman writes the JUnit XML report. Point TeamCity's "XML Report
     Processing" (JUnit) build feature at this same path.
 
+.PARAMETER SettingsPath / JwtLifetime / SessionLifetime
+    The token expiry suites run last, on the server started again with short
+    sessions: their lifetimes (in seconds) go into the "Sessions" group of the
+    settings file of the test server, which is restored afterwards.
+
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File Run-CiTests.ps1
 
@@ -100,15 +105,32 @@ param(
     [string]$ExternalLoginJUnitReportPath = (Join-Path $ScriptDir "junit-report-external-login.xml"),
     # PumaServerPgTest.acc's SettingsFilePath under the public documents (FileAutoPersistence LocationType 104).
     [string]$ServerSettingsPath = (Join-Path $env:PUBLIC "ImagingTools\Puma\Puma Server\PumaServerPgTestSettings.xml"),
+    [string]$NotificationCenterCollectionPath = (Join-Path $ScriptDir "Notification_Center.postman_collection.json"),
+    [string]$NotificationCenterJUnitReportPath = (Join-Path $ScriptDir "junit-report-notification-center.xml"),
+    [string]$NotificationCenterJsonReportPath = (Join-Path $ScriptDir "run-report-notification-center.json"),
+    [string]$WsNotificationCenterJUnitReportPath = (Join-Path $ScriptDir "junit-report-ws-notification-center.xml"),
     [string]$ServerStdOutPath = (Join-Path $ScriptDir "server-stdout.log"),
     [string]$ServerStdErrPath = (Join-Path $ScriptDir "server-stderr.log"),
     [int]$WebSocketPort = 18788,
-    [int]$StartupTimeoutSeconds = 60
+    [int]$StartupTimeoutSeconds = 60,
+    [string]$SettingsPath = (Join-Path $env:PUBLIC "ImagingTools\Puma\Puma Server\PumaServerPgTestSettings.xml"),
+    [int]$JwtLifetime = 20,
+    [int]$SessionLifetime = 75,
+    [string]$WsTokenExpiryJUnitReportPath = (Join-Path $ScriptDir "junit-report-ws-token-expiry.xml"),
+    [string]$WsSessionSecurityJUnitReportPath = (Join-Path $ScriptDir "junit-report-ws-session-security.xml"),
+    [string]$WsAccessChangeJUnitReportPath = (Join-Path $ScriptDir "junit-report-ws-access-change.xml"),
+    [string]$ShortSessionServerStdOutPath = (Join-Path $ScriptDir "server-short-sessions-stdout.log"),
+    [string]$ShortSessionServerStdErrPath = (Join-Path $ScriptDir "server-short-sessions-stderr.log")
 )
 
 $ErrorActionPreference = "Stop"
 $serverProcess = $null
 $exitCode = 1
+$settingsBackup = $null
+$isSettingsChanged = $false
+
+. (Join-Path $ScriptDir "ServerLogCheck.ps1")
+. (Join-Path $ScriptDir "ServerSettings.ps1")
 
 if ([string]::IsNullOrWhiteSpace($ServerExePath)) {
     $ServerExePath = Join-Path $RepoRoot "Bin\$BuildConfig\PumaServerPgTest.exe"
@@ -172,7 +194,7 @@ function Reset-TestDatabase {
     }
 }
 
-function Start-TestServer {
+function Start-TestServer([string]$StdOutPath = $ServerStdOutPath, [string]$StdErrPath = $ServerStdErrPath) {
     Write-Step "Starting PumaServerPgTest.exe"
     if (-not (Test-Path $ServerExePath)) {
         throw "Server executable not found: $ServerExePath"
@@ -187,10 +209,10 @@ function Start-TestServer {
     # get when a request fails.
     $script:serverProcess = Start-Process -FilePath $ServerExePath -WorkingDirectory $workDir -PassThru `
         -WindowStyle Hidden `
-        -RedirectStandardOutput $ServerStdOutPath `
-        -RedirectStandardError $ServerStdErrPath
+        -RedirectStandardOutput $StdOutPath `
+        -RedirectStandardError $StdErrPath
     Write-Host "Started PID $($script:serverProcess.Id)"
-    Write-Host "Server stdout: $ServerStdOutPath"
+    Write-Host "Server stdout: $StdOutPath"
 
     $deadline = (Get-Date).AddSeconds($StartupTimeoutSeconds)
     $ready = $false
@@ -233,18 +255,22 @@ function Install-NewmanIfNeeded {
     return $newmanCmd
 }
 
-function Invoke-NewmanSuite {
+function Invoke-NewmanSuite(
+        [string]$Collection = $CollectionPath,
+        [string]$JUnitReport = $JUnitReportPath,
+        [string]$JsonReport = $JsonReportPath,
+        [string]$Title = "newman suite") {
     $newmanCmd = Install-NewmanIfNeeded
 
-    Write-Step "Running newman suite"
+    Write-Step "Running $Title"
     $baseUrl = "http://localhost:$HttpPort/Puma/graphql"
     $newmanArgs = @(
-        "run", $CollectionPath,
+        "run", $Collection,
         "-e", $EnvironmentPath,
         "--env-var", "base_url=$baseUrl",
         "--reporters", "cli,junit,json",
-        "--reporter-junit-export", $JUnitReportPath,
-        "--reporter-json-export", $JsonReportPath
+        "--reporter-junit-export", $JUnitReport,
+        "--reporter-json-export", $JsonReport
     )
     & $newmanCmd @newmanArgs | Out-Host
     return $LASTEXITCODE
@@ -262,14 +288,14 @@ function Set-ExternalLoginSettings {
     & node (Join-Path $ScriptDir "ws\external-login-settings.js") --file $ServerSettingsPath --callback "http://localhost:$HttpPort/Puma/ExternalLogin/Callback" | Out-Host
 }
 
-function Invoke-WsSuite([string]$ScriptName, [string]$Title, [string]$ReportPath) {
+function Invoke-WsSuite([string]$ScriptName, [string]$Title, [string]$ReportPath, [string[]]$ExtraArguments = @()) {
     # Newman does not execute Postman WebSocket requests, so subscription
     # coverage lives in node runners speaking the same protocol, each writing
     # its own JUnit report (see ws\ws-lib.js).
     $wsScript = Join-Path $ScriptDir "ws\$ScriptName"
     if (-not (Test-Path $wsScript)) {
-        Write-Host "WebSocket suite not found at $wsScript - skipping." -ForegroundColor Yellow
-        return 0
+        # A missing suite is lost coverage, not a pass.
+        throw "WebSocket suite not found at $wsScript"
     }
 
     Write-Step "Running $Title"
@@ -277,7 +303,7 @@ function Invoke-WsSuite([string]$ScriptName, [string]$Title, [string]$ReportPath
     $httpUrl = "http://localhost:$HttpPort/Puma/graphql"
     $wsUrl = "ws://localhost:$WebSocketPort"
 
-    & node $wsScript --http $httpUrl --ws $wsUrl --env $EnvironmentPath --junit $ReportPath | Out-Host
+    & node $wsScript --http $httpUrl --ws $wsUrl --env $EnvironmentPath --junit $ReportPath @ExtraArguments | Out-Host
     return $LASTEXITCODE
 }
 
@@ -300,6 +326,9 @@ try {
     Start-TestServer
     $exitCode = Invoke-NewmanSuite
 
+    $contractExitCode = Invoke-WsSuite "..\contracts-product-isolation\run.js" "Contract product isolation suite" (Join-Path $ScriptDir "junit-report-contract-product-isolation.xml")
+    if ($exitCode -eq 0) { $exitCode = $contractExitCode }
+
     # Runs against the same live server, after newman has seeded users/tenants.
     $wsExitCode = Invoke-WsSuite "ws-subscriptions.js" "WebSocket subscription suite" $WsJUnitReportPath
     if ($exitCode -eq 0) { $exitCode = $wsExitCode }
@@ -307,13 +336,42 @@ try {
     if ($exitCode -eq 0) { $exitCode = $wsExitCode }
     $wsExitCode = Invoke-WsSuite "external-login.js" "External sign-in suite" $ExternalLoginJUnitReportPath
     if ($exitCode -eq 0) { $exitCode = $wsExitCode }
+
+    # The notification center creates its own users and organizations, it needs nothing of the suites before it
+    $centerExitCode = Invoke-NewmanSuite $NotificationCenterCollectionPath $NotificationCenterJUnitReportPath $NotificationCenterJsonReportPath "notification center suite"
+    if ($exitCode -eq 0) { $exitCode = $centerExitCode }
+    $wsExitCode = Invoke-WsSuite "ws-notification-center.js" "WebSocket notification center suite" $WsNotificationCenterJUnitReportPath
+    if ($exitCode -eq 0) { $exitCode = $wsExitCode }
+
+    # Changed permissions apply at once, told to the session too; with the usual lifetimes, a token expiring mid-case would hide it
+    $wsExitCode = Invoke-WsSuite "ws-access-change.js" "Access change suite" $WsAccessChangeJUnitReportPath
+    if ($exitCode -eq 0) { $exitCode = $wsExitCode }
+
+    # Short sessions, read by the server at its start: the token of a subscriber expires within the suite
+    Stop-TestServer
+    $settingsBackup = Set-ServerSettings $SettingsPath (Get-ShortSessionSettings $JwtLifetime $SessionLifetime)
+    $isSettingsChanged = $true
+    Start-TestServer $ShortSessionServerStdOutPath $ShortSessionServerStdErrPath
+    $lifetimeArguments = @("--jwt-lifetime", "$JwtLifetime", "--session-lifetime", "$SessionLifetime")
+    $wsExitCode = Invoke-WsSuite "ws-token-expiry.js" "WebSocket token expiry suite" $WsTokenExpiryJUnitReportPath $lifetimeArguments
+    if ($exitCode -eq 0) { $exitCode = $wsExitCode }
+    $wsExitCode = Invoke-WsSuite "ws-session-security.js" "Session security suite" $WsSessionSecurityJUnitReportPath
+    if ($exitCode -eq 0) { $exitCode = $wsExitCode }
 }
 finally {
     if ($serverProcess -and -not $serverProcess.HasExited) {
         Write-Step "Stopping PumaServerPgTest.exe (PID $($serverProcess.Id))"
         Stop-Process -Id $serverProcess.Id -Force -ErrorAction SilentlyContinue
     }
+    if ($isSettingsChanged) {
+        Start-Sleep -Seconds 1
+        Restore-ServerSettings $SettingsPath $settingsBackup
+    }
 }
+
+$serverLogs = @($ServerStdOutPath, $ServerStdErrPath)
+if ($isSettingsChanged) { $serverLogs += @($ShortSessionServerStdOutPath, $ShortSessionServerStdErrPath) }
+if (-not (Test-ServerLogs $serverLogs) -and $exitCode -eq 0) { $exitCode = 1 }
 
 if ($exitCode -eq 0) {
     Write-Host "`nAll tests passed." -ForegroundColor Green

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Acf>
+    <AcfHeader>
+        <VersionInfos>
+            <Version Id="0" Number="6435" Description="ACF"/>
+            <Version Id="1" Number="2410" Description="ACF-Solutions"/>
+            <Version Id="1023" Number="395264" Description="Qt Framework"/>
+        </VersionInfos>
+    </AcfHeader>
+    <Description>Security settings of the Puma server: second factor of the sign-in and the request limit</Description>
+    <Keywords>Security MFA TOTP Rate Limit</Keywords>
+    <ElementsList>
+        <Element Id="MfaRequiredForAdministrators" PackageId="BasePck" ComponentId="EnableableParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="DefaultMfaRequiredForAdministrators">
+                        <Data IsEnabled="true" Value="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="MfaRequiredForAll" PackageId="BasePck" ComponentId="EnableableParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="">
+                        <Data IsEnabled="true" Value="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="RequestRateLimitEnabled" PackageId="BasePck" ComponentId="EnableableParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="DefaultRequestRateLimitEnabled">
+                        <Data IsEnabled="true" Value="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="Security" PackageId="BasePck" ComponentId="ComposedParamsSet">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Parameters" Type="Reference[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>MfaRequiredForAdministrators</Value>
+                                <Value>MfaRequiredForAll</Value>
+                                <Value>RequestRateLimitEnabled</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Administrators and the superuser sign in with a password and a code of an authenticator app (TOTP); without a second factor they must set one up first</Value>
+                                <Value>Every user signs in with a password and a code of an authenticator app (TOTP)</Value>
+                                <Value>Limit the requests of one client address per minute (600 in all, 10 sign-in and similar requests); more get HTTP 429. Behind a reverse proxy set TrustedProxies, for product servers ExemptClients</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>MfaRequiredForAdministrators</Value>
+                                <Value>MfaRequiredForAll</Value>
+                                <Value>RequestRateLimitEnabled</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Two-factor authentication for administrators</Value>
+                                <Value>Two-factor authentication for all users</Value>
+                                <Value>Limit requests per client</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TypeId" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Default"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+    </ElementsList>
+    <EmbeddedRegistriesList/>
+    <ExportedInterfaces>
+        <Interface InterfaceId="imod::IModel" ComponentId="Security"/>
+        <Interface InterfaceId="iprm::IParamsSet" ComponentId="Security"/>
+        <Interface InterfaceId="iser::ISerializable" ComponentId="Security"/>
+        <Interface InterfaceId="istd::IChangeable" ComponentId="Security"/>
+        <Interface InterfaceId="istd::IPolymorphic" ComponentId="Security"/>
+        <Interface InterfaceId="istd::TIHierarchical&lt;istd::IPolymorphic&gt;" ComponentId="Security"/>
+    </ExportedInterfaces>
+    <ExportedComponents>
+        <Component ExportedId="MfaRequiredForAdministrators" ComponentId="MfaRequiredForAdministrators"/>
+        <Component ExportedId="MfaRequiredForAll" ComponentId="MfaRequiredForAll"/>
+        <Component ExportedId="RequestRateLimitEnabled" ComponentId="RequestRateLimitEnabled"/>
+    </ExportedComponents>
+</Acf>

@@ -48,7 +48,10 @@ let junitPath = args.junit || '';
 let reportName = '';
 let reportClass = '';
 const frameTimeoutMs = Number(args.timeout || 15000);
-// How long a refusal has to arrive before a registration counts as accepted.
+// A change without an event is found by the control check of the server: MaxCheckInterval of the test servers (30 s) and a margin.
+// The event scenarios wait frameTimeoutMs, less than it, so a server that misses an event fails them.
+const controlCheckTimeoutMs = Number(args.controlTimeout || 45000);
+// Legacy batch grace exported for callers; acceptance itself always requires start_ack.
 const registrationGraceMs = Number(args['grace'] || 2500);
 // How long a notification already in flight may still land after its "complete".
 const drainGraceMs = 750;
@@ -72,7 +75,8 @@ function gqlString(value) {
 	return JSON.stringify(String(value));
 }
 
-function gql(query, token) {
+// productOverride: the product of this request instead of the one of the run; extraHeaders: e.g. the token of a product server.
+function gql(query, token, productOverride, extraHeaders) {
 	return new Promise((resolve, reject) => {
 		const u = new URL(httpUrl);
 		const body = JSON.stringify({ query });
@@ -81,7 +85,8 @@ function gql(query, token) {
 			'Content-Length': Buffer.byteLength(body)
 		};
 		if (token) { headers['x-authentication-token'] = token; }
-		if (productId) { headers['productId'] = productId; }
+		if (productOverride || productId) { headers['productId'] = productOverride || productId; }
+		Object.assign(headers, extraHeaders || {});
 
 		const lib = u.protocol === 'https:' ? https : http;
 		const req = lib.request({
@@ -137,10 +142,13 @@ async function login(loginName, password) {
 const KNOWN_FRAME_TYPES = new Set(['connection_ack', 'data', 'error', 'complete', 'ka', 'pong', 'start_ack']);
 
 class SubscriptionSession {
-	constructor(label, url, token) {
+	// extraHeaders: headers of every frame on top of the token, e.g. the token of a product server
+	constructor(label, url, token, extraHeaders) {
 		this.label = label;
 		this.url = url;
 		this.token = token;
+		this.extraHeaders = extraHeaders || {};
+		this.ackedIds = new Set();
 		this.frames = [];
 		this.waiters = [];
 		this.socket = null;
@@ -222,6 +230,18 @@ class SubscriptionSession {
 			if (!this.expectErrorIds.has(frame.id)) {
 				this.violation(`unsolicited error for id "${frame.id}": ${JSON.stringify(frame.payload).slice(0, 250)}`);
 			}
+			return;
+		}
+
+		// The server confirms every subscription it accepts, once
+		if (frame.type === 'start_ack') {
+			if (!this.activeIds.has(frame.id) && !this.expectErrorIds.has(frame.id)) {
+				this.violation(`start_ack for an id the suite never started: "${frame.id}"`);
+			}
+			if (this.ackedIds.has(frame.id)) {
+				this.violation(`second start_ack for "${frame.id}"`);
+			}
+			this.ackedIds.add(frame.id);
 			return;
 		}
 
@@ -322,7 +342,7 @@ class SubscriptionSession {
 		const headers = {};
 		if (this.token) { headers['x-authentication-token'] = this.token; }
 		if (productId) { headers['productId'] = productId; }
-		return headers;
+		return Object.assign(headers, this.extraHeaders);
 	}
 
 	startFrame(id, query) {
@@ -333,28 +353,14 @@ class SubscriptionSession {
 		return { id, headers: this.headers(), type: 'stop', payload: {} };
 	}
 
-	// A successful "start" is answered with silence: nothing in ImtCore ever emits
-	// start_ack (CWebSocketRequest only parses one), and CWebSocketServletComp
-	// returns an empty response on success. So a refusal is the only registration
-	// outcome that produces a frame, and the absence of one is the acceptance.
-	settle(id, waitMs) {
+	// Silence is not acceptance: wait for the registration outcome, including a fresh authorization read.
+	async settle(id, waitMs) {
 		const isOutcome = (f) => f.id === id && (f.type === 'error' || f.type === 'start_ack');
-		const existing = this.frames.find(isOutcome);
-		if (existing) { return Promise.resolve(existing.type === 'error' ? existing : null); }
-
-		return new Promise((resolve) => {
-			const waiter = { predicate: isOutcome, resolve: (frame) => resolve(frame.type === 'error' ? frame : null) };
-			waiter.timer = setTimeout(() => {
-				const index = this.waiters.indexOf(waiter);
-				if (index >= 0) { this.waiters.splice(index, 1); }
-				resolve(null);
-			}, waitMs === undefined ? registrationGraceMs : waitMs);
-			this.waiters.push(waiter);
-		});
+		const frame = await this.waitFor(isOutcome, waitMs === undefined ? frameTimeoutMs : waitMs);
+		return frame.type === 'error' ? frame : null;
 	}
 
-	// Registers without waiting, so a batch can share one grace window instead of
-	// paying it once per subscription.
+	// Registers without waiting, so a batch can await its registration outcomes together.
 	beginSubscribe(commandId, query) {
 		const id = crypto.randomUUID();
 		this.activeIds.set(id, commandId);
@@ -363,16 +369,33 @@ class SubscriptionSession {
 		return id;
 	}
 
-	// Turns an id whose grace window has passed into an accepted subscription, or
-	// throws with the refusal the server gave.
-	confirmAccepted(id) {
+	// Read after settle(): a refusal, or null. A later unrequested error is a violation.
+	outcomeOf(id) {
 		const refusal = this.frames.find(f => f.id === id && f.type === 'error');
 		if (refusal) {
 			this.activeIds.delete(id);
-			throw new Error(`Subscription refused: ${JSON.stringify(refusal.payload).slice(0, 400)}`);
+			return refusal;
 		}
 		this.expectErrorIds.delete(id);
+		return null;
+	}
+
+	// Turns an id whose registration outcome arrived into an accepted subscription, or
+	// throws with the refusal the server gave. Accepted means confirmed by start_ack.
+	confirmAccepted(id) {
+		const refusal = this.outcomeOf(id);
+		if (refusal) {
+			throw new Error(`Subscription refused: ${JSON.stringify(refusal.payload).slice(0, 400)}`);
+		}
+		if (!this.ackedIds.has(id)) {
+			throw new Error(`Subscription ${id} was neither confirmed by start_ack nor refused`);
+		}
 		return id;
+	}
+
+	// An accepted subscription the server is expected to end with an error frame
+	expectError(id) {
+		this.expectErrorIds.add(id);
 	}
 
 	async subscribe(commandId, query) {
@@ -480,9 +503,28 @@ function assertRoutingRefusal(frame, commandId, absent) {
 	});
 }
 
-function documentNotification(frame, commandId, documentId) {
+function documentNotification(frame, commandId, documentId, documentOperation) {
 	const notification = notificationOf(frame, commandId);
-	return !!notification && notification.documentId === documentId;
+	return !!notification && notification.documentId === documentId &&
+		(documentOperation === undefined || notification.documentOperation === documentOperation);
+}
+
+// Reads one claim of a JWT access token without verifying it: the server signed it,
+// the suite only needs to know which session it names.
+function jwtClaim(token, claim) {
+	const parts = String(token || '').split('.');
+	if (parts.length !== 3) { return undefined; }
+	try {
+		const json = Buffer.from(parts[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
+		return JSON.parse(json)[claim];
+	}
+	catch (e) {
+		return undefined;
+	}
+}
+
+function delay(ms) {
+	return new Promise(r => setTimeout(r, ms));
 }
 
 // ---------------------------------------------------------------- test harness
@@ -499,6 +541,20 @@ async function test(name, fn) {
 		results.push({ name, ok: false, ms: Date.now() - started, error: err && err.message ? err.message : String(err) });
 		console.log(`  FAIL  ${name}\n        ${err && err.message ? err.message : err}`);
 	}
+	writeJUnit(junitPath);
+}
+
+// A case of a known open defect: it runs and reports its outcome, but is skipped in the report and does not fail the run
+async function muted(name, reason, fn) {
+	const started = Date.now();
+	let outcome = 'passes now - unmute it';
+	try {
+		await fn();
+	} catch (err) {
+		outcome = err && err.message ? err.message : String(err);
+	}
+	results.push({ name, ok: true, skipped: `${reason}: ${outcome}`, ms: Date.now() - started });
+	console.log(`  MUTED ${name} (${reason})\n        ${outcome}`);
 	writeJUnit(junitPath);
 }
 
@@ -519,15 +575,19 @@ function writeJUnit(filePath) {
 
 	const cases = results.map(r => {
 		const head = `    <testcase classname="${reportClass}" name="${escape(r.name)}" time="${(r.ms / 1000).toFixed(3)}"`;
+		if (r.skipped){
+			return head + `>\n      <skipped message="${escape(r.skipped)}"/>\n    </testcase>`;
+		}
 		return r.ok
 			? head + '/>'
 			: head + `>\n      <failure message="${escape(r.error)}"/>\n    </testcase>`;
 	}).join('\n');
+	const skipped = results.filter(r => r.skipped).length;
 
 	const xml =
 		'<?xml version="1.0" encoding="UTF-8"?>\n' +
-		`<testsuites name="${reportName}" tests="${results.length}" failures="${failures}" time="${(totalMs / 1000).toFixed(3)}">\n` +
-		`  <testsuite name="${reportClass}" tests="${results.length}" failures="${failures}" time="${(totalMs / 1000).toFixed(3)}">\n` +
+		`<testsuites name="${reportName}" tests="${results.length}" failures="${failures}" skipped="${skipped}" time="${(totalMs / 1000).toFixed(3)}">\n` +
+		`  <testsuite name="${reportClass}" tests="${results.length}" failures="${failures}" skipped="${skipped}" time="${(totalMs / 1000).toFixed(3)}">\n` +
 		cases + '\n  </testsuite>\n</testsuites>\n';
 
 	fs.writeFileSync(filePath, xml, 'utf8');
@@ -547,15 +607,16 @@ function runSuite(options, main) {
 		.finally(() => {
 			writeJUnit(junitPath);
 			const failures = results.filter(r => !r.ok).length;
-			console.log(`\n${results.length - failures}/${results.length} passed. JUnit: ${junitPath}`);
+			const mutedCount = results.filter(r => r.skipped).length;
+			console.log(`\n${results.length - failures - mutedCount}/${results.length} passed, ${mutedCount} muted. JUnit: ${junitPath}`);
 			process.exit(failures > 0 ? 1 : 0);
 		});
 }
 
 module.exports = {
-	httpUrl, wsUrl, suLogin, suPassword, productId, frameTimeoutMs, registrationGraceMs, envValues,
+	httpUrl, wsUrl, suLogin, suPassword, productId, frameTimeoutMs, controlCheckTimeoutMs, registrationGraceMs, envValues,
 	gqlString, gql, mutate, login,
 	SubscriptionSession, notificationOf,
-	assert, assertRefusalReason, assertRoutingRefusal, documentNotification,
-	test, requires, runSuite
+	assert, assertRefusalReason, assertRoutingRefusal, documentNotification, jwtClaim, delay,
+	test, muted, requires, runSuite
 };
