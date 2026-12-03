@@ -8,6 +8,8 @@
         </VersionInfos>
     </AcfHeader>
     <PositionMap>
+        <Element ComponentName="Assistant" X="-600" Y="1200" Note="AI assistant with configuration per organization (administration)"/>
+        <Element ComponentName="AssistantSecretProtector" X="-600" Y="1400" Note=""/>
         <Element ComponentName="AccessChangePublisher" X="400" Y="500" Note=""/>
         <Element ComponentName="AccountLockoutController" X="1000" Y="25" Note=""/>
         <Element ComponentName="SecurityAuditLog" X="1000" Y="175" Note=""/>
@@ -32,6 +34,7 @@
         <Element ComponentName="UserSettingsRepository" X="800" Y="50" Note=""/>
         <Element ComponentName="UserVerificationRepository" X="625" Y="600" Note=""/>
         <Element ComponentName="WebSocketServerFramework" X="600" Y="100" Note=""/>
+        <Element ComponentName="OAuthServer" X="0" Y="1900" Note=""/>
     </PositionMap>
     <EmbeddedRegistries>
         <EmbededRegistry Id="Subscriptions">
