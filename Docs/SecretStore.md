@@ -27,7 +27,7 @@ PumaServerConfigurator); the key file alone cannot be restored on other hardware
 
 The page "Security" shows the state of the store below its settings: whether it is usable, the master key, its
 protection and the number of secrets. There a recovery file is exported (passphrase of at least 12 characters, given
-twice), imported on a new machine while there is no usable master key, and the master key is replaced (export a new
+twice), imported on a new machine while there is no master key, and the master key is replaced (export a new
 recovery file afterwards). The configurator uses the store of the service directly, like `SecretStoreTool`: run it
 with an account that can use the master key.
 

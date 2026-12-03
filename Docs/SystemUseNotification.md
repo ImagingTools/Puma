@@ -25,7 +25,7 @@ must send it.
 
 ## Wiring
 
-- `PumaSignInSettings` (element `SignIn` of `PumaSettings`): the text and the acceptance setting.
+- `PumaSignInSettings` (element `SignIn` of `PumaSecuritySettings`, the page "Security"): the text and the acceptance setting.
 - `PumaServerBase` → `PumaHandlers` → `RootDataController` → `Authorization/AuthorizationController`:
   `SystemUseNotificationTextParam`, `SystemUseNotificationAcknowledgmentParam`; `GetSystemUseNotification` in its
   `CommandIds`.

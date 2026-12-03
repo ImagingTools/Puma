@@ -200,9 +200,9 @@ Item {
 			ButtonElementView {
 				width: recoveryGroup.width
 				name: qsTr("Import recovery file")
-				description: qsTr("Restores the master key, e.g. on a new machine; only while there is no usable master key")
+				description: qsTr("Restores the master key, e.g. on a new machine; only while there is no master key")
 				text: qsTr("Import")
-				buttonEnabled: !SecretStoreController.busy && !SecretStoreController.isKeyAvailable && secretStorePanel.passphrase !== ""
+				buttonEnabled: !SecretStoreController.busy && SecretStoreController.isKeyMissing && secretStorePanel.passphrase.length >= secretStorePanel.minPassphraseLength
 				onClicked: {
 					importFileDialog.open()
 				}

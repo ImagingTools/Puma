@@ -35,7 +35,7 @@ Each event also goes to the application log, as before, with the source `Securit
 
 | File | Change |
 | --- | --- |
-| `PumaSettings.acc` | `SecurityAuditEnabled`, `SecurityAuditFile` in the group `SecurityAudit` of `Preferences` |
+| `PumaSecuritySettings.acc` | `SecurityAuditEnabled`, `SecurityAuditFile` in the group `SecurityAudit` ("Security Audit") of the page "Security" |
 | `PumaServerBase.acc` | Element `SecurityAuditLog`, given to `AccountLockoutController`, `PersonalAccessTokenController`, `UserCollectionDocumentService` and `PumaHandlers` |
 | `PumaHandlers.acc`, `RootDataController.acc`, `Authorization.acc` | Pass it on to the sign-in (`AuthorizationController`) and to `UsersPage` (`UserController`) |
 
