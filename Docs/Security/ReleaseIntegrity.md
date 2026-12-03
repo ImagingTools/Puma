@@ -18,14 +18,21 @@ The time stamp keeps a signature valid after the certificate expires.
 
 Requirements on the release machine:
 
-- the code signing certificate of ImagingTools GmbH (organisation validation or better) in the certificate store or on
-  its hardware token; never in the repository or a CI log;
+- signing access of ImagingTools GmbH: Azure Artifact Signing or an OV code signing certificate on a hardware token;
+  how to get it: [CodeSigningCertificate.md](CodeSigningCertificate.md). Never a key file in the repository or a CI log;
 - `signtool.exe` (Windows SDK) and `iscc.exe` (Inno Setup) on the `PATH`;
 - the OpenPGP release key of ImagingTools in `gpg`.
 
 Steps:
 
-1. Set the environment:
+1. Set the environment, for Azure Artifact Signing:
+
+   ```cmd
+   set PUMA_ARTIFACT_SIGNING_DLIB=<path>\x64\Azure.CodeSigning.Dlib.dll
+   set PUMA_ARTIFACT_SIGNING_METADATA=<path>\metadata.json
+   ```
+
+   or for a certificate on a hardware token:
 
    ```cmd
    set PUMA_SIGN_CERT_SHA1=<thumbprint of the code signing certificate>
@@ -34,7 +41,7 @@ Steps:
 
 2. Build the installers as before (`Install\<Server>\install_Release*.bat`). They call `Install\BuildInstaller.bat`,
    which passes the sign tool to Inno Setup. Inno Setup signs the executables of Puma, the installer and the
-   uninstaller. Without `PUMA_SIGN_CERT_SHA1` the installer is built unsigned and a warning is printed: such a build
+   uninstaller. Without these variables the installer is built unsigned and a warning is printed: such a build
    is never published.
 
 3. Put all files of the release into one directory and write the signed checksums:

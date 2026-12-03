@@ -45,7 +45,7 @@ foreach ($file in $files) {
                 Write-Warning "$($file.Name) has no valid Authenticode signature ($($signature.Status))"
             }
             else {
-                throw "$($file.Name) has no valid Authenticode signature ($($signature.Status)). Build it with BuildInstaller.bat and PUMA_SIGN_CERT_SHA1."
+                throw "$($file.Name) has no valid Authenticode signature ($($signature.Status)). Build it with BuildInstaller.bat and signing configured (Docs/Security/CodeSigningCertificate.md)."
             }
         }
     }
