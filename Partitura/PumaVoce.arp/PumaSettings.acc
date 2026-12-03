@@ -10,15 +10,6 @@
     <Description>Settings of the Puma-server</Description>
     <Keywords>Puma.Server</Keywords>
     <ElementsList>
-        <Element Id="AccessTokenLifetime" PackageId="BasePck" ComponentId="TextParam">
-            <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap>
-                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
-                        <Data IsEnabled="true" Value="3600"/>
-                    </AttributeInfo>
-                </AttributeInfoMap>
-            </Data>
-        </Element>
         <Element Id="Backup" PackageId="BasePck" ComponentId="ComposedParamsSet">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
@@ -507,54 +498,9 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="SessionLifetime" PackageId="BasePck" ComponentId="TextParam">
+        <Element Id="Sessions" PackageId="PumaVoce" ComponentId="PumaSessionSettings">
             <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap>
-                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
-                        <Data IsEnabled="true" Value="86400"/>
-                    </AttributeInfo>
-                </AttributeInfoMap>
-            </Data>
-        </Element>
-        <Element Id="Sessions" PackageId="BasePck" ComponentId="ComposedParamsSet">
-            <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap>
-                    <AttributeInfo Id="Parameters" Type="Reference[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>AccessTokenLifetime</Value>
-                                <Value>SessionLifetime</Value>
-                            </Values>
-                        </Data>
-                    </AttributeInfo>
-                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>Seconds an access token is valid; the client refreshes it with its session</Value>
-                                <Value>Seconds a session lives after its last refresh; then the user signs in again</Value>
-                            </Values>
-                        </Data>
-                    </AttributeInfo>
-                    <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>AccessTokenLifetime</Value>
-                                <Value>SessionLifetime</Value>
-                            </Values>
-                        </Data>
-                    </AttributeInfo>
-                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>Access token lifetime (s)</Value>
-                                <Value>Session lifetime (s)</Value>
-                            </Values>
-                        </Data>
-                    </AttributeInfo>
-                    <AttributeInfo Id="TypeId" Type="Id" ExportId="">
-                        <Data IsEnabled="true" Value="Default"/>
-                    </AttributeInfo>
-                </AttributeInfoMap>
+                <AttributeInfoMap/>
             </Data>
         </Element>
         <Element Id="SmtpServerParams" PackageId="ImtHttpServerVoce" ComponentId="SmtpServerParams">
@@ -578,7 +524,7 @@
         <Interface InterfaceId="istd::TIHierarchical&lt;istd::IPolymorphic&gt;" ComponentId="Preferences"/>
     </ExportedInterfaces>
     <ExportedComponents>
-        <Component ExportedId="AccessTokenLifetime" ComponentId="AccessTokenLifetime"/>
+        <Component ExportedId="AccessTokenLifetime" ComponentId="Sessions/AccessTokenLifetime"/>
         <Component ExportedId="AutoPersistence" ComponentId="FileAutoPersistence/AutoPersistence"/>
         <Component ExportedId="Backup" ComponentId="Backup"/>
         <Component ExportedId="DatabaseAccessSettings" ComponentId="DatabaseAccessSettings"/>
@@ -600,7 +546,7 @@
         <Component ExportedId="ServerConnectionInterface" ComponentId="Server/ServerConnectionInterface"/>
         <Component ExportedId="ServerPort" ComponentId="Server/ServerPort"/>
         <Component ExportedId="ServerTokensEnabled" ComponentId="ServerTokensEnabled"/>
-        <Component ExportedId="SessionLifetime" ComponentId="SessionLifetime"/>
+        <Component ExportedId="SessionLifetime" ComponentId="Sessions/SessionLifetime"/>
         <Component ExportedId="SecretStore" ComponentId="Secrets/SecretStore"/>
         <Component ExportedId="SmtpPasswordParam" ComponentId="SmtpServerParams/SmtpPasswordParam"/>
         <Component ExportedId="SmtpPortParam" ComponentId="SmtpServerParams/SmtpPortParam"/>

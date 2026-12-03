@@ -10,6 +10,18 @@
     <Description></Description>
     <Keywords></Keywords>
     <ElementsList>
+        <Element Id="ConstrainedIntegerParamRepresentation" PackageId="ImtServerAppPck" ComponentId="ConstrainedIntegerParamRepresentationController">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="TracingConfiguration">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
         <Element Id="DatabaseAccessSettingsRepresentation" PackageId="ImtServerAppPck" ComponentId="DatabaseAccessSettingsRepresentationController">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
@@ -46,7 +58,7 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="ParamRepresentations" PackageId="PumaVoce" ComponentId="PumaParamRepresentations">
+        <Element Id="PasswordParamRepresentation" PackageId="ImtServerAppPck" ComponentId="PasswordParamRepresentationController">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
@@ -103,43 +115,11 @@
                     <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
-                    <AttributeInfo Id="ParamPathControllers" Type="Reference[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>ParamRepresentations/Password</Value>
-                                <Value>ParamRepresentations/Port</Value>
-                                <Value>ParamRepresentations/MultiLineText</Value>
-                                <Value>ParamRepresentations/MultiLineText</Value>
-                                <Value>ParamRepresentations/MultiLineText</Value>
-                                <Value>ParamRepresentations/PasswordLength</Value>
-                                <Value>ParamRepresentations/PasswordHistory</Value>
-                                <Value>ParamRepresentations/Days</Value>
-                                <Value>ParamRepresentations/Days</Value>
-                                <Value>ParamRepresentations/LifetimeSeconds</Value>
-                                <Value>ParamRepresentations/LifetimeSeconds</Value>
-                            </Values>
-                        </Data>
-                    </AttributeInfo>
-                    <AttributeInfo Id="ParamPaths" Type="Id[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>SmtpServer/Password</Value>
-                                <Value>SmtpServer/Port</Value>
-                                <Value>Security/SignIn/SystemUseNotification</Value>
-                                <Value>Security/RequestLimit/TrustedProxies</Value>
-                                <Value>Security/RequestLimit/ExemptClients</Value>
-                                <Value>Security/PasswordPolicy/MinPasswordLength</Value>
-                                <Value>Security/PasswordPolicy/PasswordHistoryDepth</Value>
-                                <Value>Security/PasswordPolicy/MinPasswordAge</Value>
-                                <Value>Security/PasswordPolicy/MaxPasswordAge</Value>
-                                <Value>Sessions/AccessTokenLifetime</Value>
-                                <Value>Sessions/SessionLifetime</Value>
-                            </Values>
-                        </Data>
-                    </AttributeInfo>
                     <AttributeInfo Id="ParamRepresentationControllers" Type="Reference[]" ExportId="">
                         <Data IsEnabled="true">
                             <Values>
+                                <Value>PasswordParamRepresentation</Value>
+                                <Value>ConstrainedIntegerParamRepresentation</Value>
                                 <Value>ServerConnectionParamRepresentation</Value>
                                 <Value>DatabaseAccessSettingsRepresentation</Value>
                                 <Value>SchedulerParamsRepresentation</Value>

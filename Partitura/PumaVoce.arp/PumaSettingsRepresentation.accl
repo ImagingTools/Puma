@@ -8,10 +8,11 @@
         </VersionInfos>
     </AcfHeader>
     <PositionMap>
+        <Element ComponentName="ConstrainedIntegerParamRepresentation" X="450" Y="425" Note=""/>
         <Element ComponentName="DatabaseAccessSettingsRepresentation" X="450" Y="275" Note=""/>
         <Element ComponentName="EnableableParamRepresentation" X="975" Y="275" Note=""/>
         <Element ComponentName="FileNameParamRepresentation" X="800" Y="275" Note=""/>
-        <Element ComponentName="ParamRepresentations" X="600" Y="425" Note=""/>
+        <Element ComponentName="PasswordParamRepresentation" X="800" Y="425" Note=""/>
         <Element ComponentName="SchedulerParamsRepresentation" X="625" Y="275" Note=""/>
         <Element ComponentName="SelectionParamRepresentation" X="1150" Y="275" Note=""/>
         <Element ComponentName="ServerConnectionParamRepresentation" X="225" Y="275" Note=""/>

@@ -40,8 +40,8 @@
                         <Data IsEnabled="true">
                             <Values>
                                 <Value>Limit the requests of one client address per minute (600 in all, 10 sign-in and similar requests); more get HTTP 429. Behind a reverse proxy enter it as trusted proxy, product servers as exempt clients</Value>
-                                <Value>Addresses of reverse proxies in front of the server, one per line; for their requests the client is taken from X-Forwarded-For</Value>
-                                <Value>Addresses whose requests are not limited, one per line, e.g. product servers that limit their own users</Value>
+                                <Value>Addresses of reverse proxies in front of the server, separated by commas; for their requests the client is taken from X-Forwarded-For</Value>
+                                <Value>Addresses whose requests are not limited, separated by commas, e.g. product servers that limit their own users</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>

@@ -12,8 +12,8 @@ composite (ImtCore PR #1238) and the Puma secret store (Puma PR #122, `Docs/Secr
 | Two-factor authentication for administrators | off | Administrators and `su` need a code of an authenticator app. Without a second factor they set one up at the next sign-in. |
 | Two-factor authentication for all users | off | Every user needs a code. |
 | Limit requests per client | off | Per client address and minute: 600 requests, 10 sign-in and similar requests; more get HTTP 429. See "Request limit" below before switching it on. |
-| Trusted proxies | empty | Addresses of reverse proxies, one per line. |
-| Exempt clients | empty | Addresses whose requests are not limited, one per line. |
+| Trusted proxies | empty | Addresses of reverse proxies, separated by commas. |
+| Exempt clients | empty | Addresses whose requests are not limited, separated by commas. |
 
 The settings are on the page "Security" of the PumaServerConfigurator: the second factor in the group "Sign-in",
 the limit, the proxies and the exempt clients in the group "Request Limit". They are the composite
