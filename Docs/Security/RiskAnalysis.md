@@ -12,7 +12,7 @@ prEN 40000-10 (risks R1–R18). It is evidence for the technical documentation o
 
 ## 1. Classification and benchmark
 
-Puma is delivered as an executable component of the products of the RTVision family, not as a product on its own.
+Puma is delivered as an executable component for products needed authentication, not as a product on its own.
 It is therefore not an important product of class I by itself (CRA Art. 7(1)); the products that contain it carry the
 CRA obligations. Puma is nevertheless measured against **prEN 40000-10**, the harmonised standard planned for identity
 management and privileged access management products, at the security profile **Substantial**:
