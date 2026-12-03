@@ -53,7 +53,7 @@ maximum age, however, makes old passwords expire at the next sign-in.
 
 | File | Change |
 | --- | --- |
-| `PumaPasswordPolicySettings.acc` | Whole-number parameters (`MeasPck/NumericParams` with `NumericConstraints` of precision 0) `MinPasswordLength`, `PasswordHistoryDepth`, `MinPasswordAge`, `MaxPasswordAge` in the group "Password Policy" of the page "Security" (`PumaSecuritySettings`); their constraints are the bounds of the configurator |
+| `PumaPasswordPolicySettings.acc` | Whole-number parameters (`ImtCorePck/TextStoredNumericParam` with `NumericConstraints` of precision 0, stored under the `Text` tag as before) `MinPasswordLength`, `PasswordHistoryDepth`, `MinPasswordAge`, `MaxPasswordAge` in the group "Password Policy" of the page "Security" (`PumaSecuritySettings`); their constraints are the bounds of the configurator |
 | `PumaServerBase.acc` | Passes the settings to `PumaHandlers`. The user editor service gets `PumaHandlers/PasswordPolicy`. |
 | `PumaHandlers.acc`, `RootDataController.acc` | Pass the settings on to `UsersPage`, set the minimum length 12 and the list of frequently used passwords, and export the policy |
 | `Authorization.acc` | `AuthorizationController` and `GqlJwtSessionController` take the policy (`PasswordPolicy`) |

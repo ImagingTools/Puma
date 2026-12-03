@@ -10,7 +10,7 @@
     <Description>Sessions of the Puma server: lifetimes of access tokens and sessions</Description>
     <Keywords>Security Session</Keywords>
     <ElementsList>
-        <Element Id="AccessTokenLifetime" PackageId="MeasPck" ComponentId="NumericParams">
+        <Element Id="AccessTokenLifetime" PackageId="ImtCorePck" ComponentId="TextStoredNumericParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="Constraints" Type="Reference" ExportId="">
@@ -41,7 +41,7 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="SessionLifetime" PackageId="MeasPck" ComponentId="NumericParams">
+        <Element Id="SessionLifetime" PackageId="ImtCorePck" ComponentId="TextStoredNumericParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="Constraints" Type="Reference" ExportId="">
