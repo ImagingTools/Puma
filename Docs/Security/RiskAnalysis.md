@@ -8,7 +8,7 @@ prEN 40000-10 (risks R1–R18). It is evidence for the technical documentation o
 | Version | 1 (December 2026), Puma `main` after 1.0.0 |
 | Status | Draft for review |
 | Owner | Security officer (see [VulnerabilityHandling.md](VulnerabilityHandling.md#roles)) |
-| Review | With every major and minor release, after every security incident and when prEN 40000-10 is published as EN |
+| Review | At least annually, with every major and minor release, after every security incident and when prEN 40000-10 is published as EN |
 
 ## 1. Classification and benchmark
 
