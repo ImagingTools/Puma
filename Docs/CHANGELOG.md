@@ -20,6 +20,10 @@ feasible, free of charge and separate from feature releases. The supported versi
   the permissions declared for them; server tokens can be turned off (#75).
 - The HTTP endpoint for restoring the database was removed (#61).
 - Strict tenant isolation of roles, groups, grants and references, covered by API test suites (#62, #63, #65, #67, #69).
+- The compositions `PumaSettings` and `PumaTestHandler` no longer set the database password `root` (attribute
+  `Pasword`, ignored since ImtCore #1259). **Upgrade:** an installation of `PumaServerPg` whose password was only in the
+  composition must put it into the secret store (`SecretStoreTool set database/password`) before the ImtCore update;
+  tests take it from `~/.pgpass`. See [SecretStore.md](SecretStore.md).
 
 ### Added
 

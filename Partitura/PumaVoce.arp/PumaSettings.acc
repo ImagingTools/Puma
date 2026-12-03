@@ -181,9 +181,6 @@
                     <AttributeInfo Id="PasswordParam" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="Secrets/DatabasePassword"/>
                     </AttributeInfo>
-                    <AttributeInfo Id="Pasword" Type="Id" ExportId="">
-                        <Data IsEnabled="true" Value="root"/>
-                    </AttributeInfo>
                     <AttributeInfo Id="Port" Type="Integer" ExportId="Port">
                         <Data IsEnabled="true" Value="5432"/>
                     </AttributeInfo>
