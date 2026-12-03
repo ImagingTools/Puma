@@ -1,7 +1,7 @@
 # SBOM of the build (Docs/Security/Sbom.md)
 #
 # At configure time: write the exact versions of the components this build uses into
-#   <PUMADIR_BUILD>/Sbom/<CMAKE_BUILD_TYPE>_<TARGETNAME>/components.json
+#   <PUMADIR_BUILD>/Sbom/<config>_<TARGETNAME>/components.json
 # Target PumaSbom (part of ALL when Python 3 is found): writes Puma.spdx.json next to it with Build/Sbom/GenerateSbom.py.
 #
 # Versions that CMake cannot find (e.g. SQLite bundled with Qt) are given as cache variables:
@@ -53,10 +53,15 @@ puma_sbom_add("Qt" "${Qt${QT_VERSION_MAJOR}_VERSION}")
 # OpenSSL
 set(_pumaSbomOpenSsl "${PUMA_SBOM_OPENSSL_VERSION}")
 if(NOT _pumaSbomOpenSsl)
-	find_package(OpenSSL QUIET)
-	if(OPENSSL_FOUND)
-		set(_pumaSbomOpenSsl "${OPENSSL_VERSION}")
+	if(NOT WIN32 OR USE_FIND_PACKAGE)
+		find_package(OpenSSL QUIET)
+		if(OPENSSL_FOUND)
+			set(_pumaSbomOpenSsl "${OPENSSL_VERSION}")
+		endif()
 	endif()
+endif()
+if(WIN32 AND NOT USE_FIND_PACKAGE AND PUMA_SBOM_STRICT AND NOT _pumaSbomOpenSsl)
+	message(FATAL_ERROR "SBOM: set PUMA_SBOM_OPENSSL_VERSION for strict legacy Windows builds")
 endif()
 puma_sbom_add("OpenSSL" "${_pumaSbomOpenSsl}")
 
@@ -95,17 +100,34 @@ endif()
 # Puma itself
 puma_sbom_git_version("${PUMADIR}" PUMA_SBOM_PRODUCT_VERSION)
 if(NOT PUMA_SBOM_PRODUCT_VERSION)
-	set(PUMA_SBOM_PRODUCT_VERSION "unknown")
+	if(PUMA_SBOM_STRICT)
+		message(FATAL_ERROR "SBOM: Puma product version is unavailable; strict mode requires a Git checkout")
+	else()
+		set(PUMA_SBOM_PRODUCT_VERSION "unknown")
+	endif()
 endif()
 
-set(PUMA_SBOM_DIR "${PUMADIR_BUILD}/Sbom/${CMAKE_BUILD_TYPE}_${TARGETNAME}")
 string(REGEX REPLACE ",\n$" "\n" _pumaSbomComponents "${_pumaSbomComponents}")
-file(WRITE "${PUMA_SBOM_DIR}/components.json" "[\n${_pumaSbomComponents}]\n")
+if(CMAKE_CONFIGURATION_TYPES)
+	foreach(_pumaSbomConfig IN LISTS CMAKE_CONFIGURATION_TYPES)
+		file(MAKE_DIRECTORY "${PUMADIR_BUILD}/Sbom/${_pumaSbomConfig}_${TARGETNAME}")
+	endforeach()
+	set(PUMA_SBOM_DIR "${PUMADIR_BUILD}/Sbom/$<CONFIG>_${TARGETNAME}")
+	file(GENERATE OUTPUT "${PUMA_SBOM_DIR}/components.json" CONTENT "[\n${_pumaSbomComponents}]\n")
+else()
+	set(PUMA_SBOM_DIR "${PUMADIR_BUILD}/Sbom/${CMAKE_BUILD_TYPE}_${TARGETNAME}")
+	file(MAKE_DIRECTORY "${PUMA_SBOM_DIR}")
+	file(WRITE "${PUMA_SBOM_DIR}/components.json" "[\n${_pumaSbomComponents}]\n")
+endif()
 
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(NOT Python3_Interpreter_FOUND)
-	message(WARNING "SBOM: Python 3 not found, Puma.spdx.json is not written (components.json is)")
-	return()
+	if(PUMA_SBOM_STRICT)
+		message(FATAL_ERROR "SBOM: Python 3 is required when PUMA_SBOM_STRICT is enabled")
+	else()
+		message(WARNING "SBOM: Python 3 not found, Puma.spdx.json is not written (components.json is)")
+		return()
+	endif()
 endif()
 
 set(_pumaSbomStrict "")

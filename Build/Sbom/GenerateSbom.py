@@ -33,7 +33,8 @@ _RANGE_PATTERN = re.compile(r"[\[\]\*<>~^]|\bor\b|\blater\b|\bhigher\b|\.x\b", r
 
 
 def is_exact_version(version):
-	return bool(version) and not _RANGE_PATTERN.search(str(version))
+	return (bool(version) and str(version).strip().lower() not in ("unknown", "noassertion")
+		and not _RANGE_PATTERN.search(str(version)))
 
 
 def spdx_id(name):

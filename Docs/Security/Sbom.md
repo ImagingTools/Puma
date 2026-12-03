@@ -14,12 +14,12 @@ SPDX 2.3 (JSON), as accepted by BSI TR-03183-2.
 ## How the versions are found
 
 `Config/CMake/PumaSbom.cmake` (included by `Build/CMake/CMakeLists.txt`) collects them at configure time and writes
-`<PUMADIR_BUILD>/Sbom/<CMAKE_BUILD_TYPE>_<TARGETNAME>/components.json`:
+`<PUMADIR_BUILD>/Sbom/<config>_<TARGETNAME>/components.json` (the active configuration for multi-config generators):
 
 | Component | Source |
 | --- | --- |
 | Qt | `Qt6_VERSION` of `find_package(Qt6)` |
-| OpenSSL | `find_package(OpenSSL)`, or `-DPUMA_SBOM_OPENSSL_VERSION=` |
+| OpenSSL | `find_package(OpenSSL)` except in legacy Windows builds; use `-DPUMA_SBOM_OPENSSL_VERSION=` there (required in strict mode) |
 | libpq | `find_package(PostgreSQL)`, or `-DPUMA_SBOM_LIBPQ_VERSION=` |
 | SQLite | bundled with the Qt SQL driver, not visible to CMake: `-DPUMA_SBOM_SQLITE_VERSION=` |
 | ImtCore, ACF | `git describe --tags --always --dirty` of `IMTCOREDIR` and `ACFDIR` |
@@ -40,8 +40,9 @@ cmake -S Build/CMake -B out -G "Visual Studio 17 2022" -DPUMA_SBOM_STRICT=ON ^
 cmake --build out --config Release
 ```
 
-With `PUMA_SBOM_STRICT=ON` the build fails if a runtime component of the curated list has no version or only a range.
-ImtCore and ACF should be checked out at a release tag, so that their version is a tag and not only a commit.
+With `PUMA_SBOM_STRICT=ON` the build fails if a runtime component of the curated list has no exact version, the Puma
+product version is unavailable, or Python 3 is missing. ImtCore and ACF should be checked out at a release tag, so that
+their version is a tag and not only a commit.
 
 1. Publish `Puma.spdx.json` (renamed to `Puma-<version>.spdx.json`) with the release. It is part of `SHA256SUMS` and
    so covered by its signature ([ReleaseIntegrity.md](ReleaseIntegrity.md)).

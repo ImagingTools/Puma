@@ -102,6 +102,12 @@ class GenerateSbomTest(unittest.TestCase):
 		code, _ = run(components, "--strict")
 		self.assertEqual(code, 1)
 
+	def test_strict_fails_on_sentinel_version(self):
+		for version in ("unknown", "NOASSERTION"):
+			code, document = run(without("SQLite"), "--strict", "--component", f"SQLite={version}")
+			self.assertEqual(code, 1)
+			self.assertIsNone(document)
+
 	def test_without_strict_missing_version_is_noassertion(self):
 		code, document = run(without("SQLite"))
 		self.assertEqual(code, 0)
@@ -131,7 +137,8 @@ class GenerateSbomTest(unittest.TestCase):
 	def test_exact_version_rule(self):
 		for version in ("6.8.3", "15.5", "v1.4.2", "eedf5d8", "1.0.0-rc1"):
 			self.assertTrue(GenerateSbom.is_exact_version(version), version)
-		for version in ("6.8 or later", "1.x", "[>=6.8]", "3.26 or higher", "", None, "~1"):
+		for version in ("6.8 or later", "1.x", "[>=6.8]", "3.26 or higher", "unknown", "NOASSERTION",
+			" noassertion ", "", None, "~1"):
 			self.assertFalse(GenerateSbom.is_exact_version(version), version)
 
 
