@@ -26121,7 +26121,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation UpdateTenantFromRepresentation { UpdateTenantFromRepresentation(input: { documentId: \"{{orgXDocId}}\", tenant: { id: \"{{orgXId}}\", name: \"{{orgANameNow}}\", description: \"Organization context probe\", isActive: true, members: [], memberOrganizationPermissions: [] } }) { status message } }",
+                                "query": "mutation SetTenantProperties { SetTenantProperties(input: { documentId: \"{{orgXDocId}}\", properties: { name: \"{{orgANameNow}}\", description: \"Organization context probe\", isActive: true } }) { status message } }",
                                 "variables": ""
                             }
                         }
@@ -26134,7 +26134,7 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const payload = json.data && json.data.UpdateTenantFromRepresentation;",
+                                    "const payload = json.data && json.data.SetTenantProperties;",
                                     "const messages = (json.errors || []).map(function (error) { return error.message; }).concat(payload && payload.message ? [payload.message] : []).join(' ');",
                                     "pm.test('The taken name is refused', function () {",
                                     "  pm.expect(payload && payload.status, JSON.stringify(json)).to.not.eql('Success');",
@@ -29059,7 +29059,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation UpdateTenantFromRepresentation { UpdateTenantFromRepresentation(input: { documentId: \"{{audTransferDocId}}\", tenant: { id: \"{{audTransferTenantId}}\", name: \"{{audTransferName}}\", description: \"Edited after the transfer\", isActive: true } }) { status message } }",
+                                "query": "mutation SetTenantProperties { SetTenantProperties(input: { documentId: \"{{audTransferDocId}}\", properties: { name: \"{{audTransferName}}\", description: \"Edited after the transfer\", isActive: true } }) { status message } }",
                                 "variables": ""
                             }
                         }
@@ -29074,7 +29074,7 @@
                                 "exec": [
                                     "const json = pm.response.json();",
                                     "pm.test('The creator edits the description', function () {",
-                                    "  pm.expect(json.data && json.data.UpdateTenantFromRepresentation && json.data.UpdateTenantFromRepresentation.status, JSON.stringify(json)).to.eql('Success');",
+                                    "  pm.expect(json.data && json.data.SetTenantProperties && json.data.SetTenantProperties.status, JSON.stringify(json)).to.eql('Success');",
                                     "});"
                                 ]
                             }
@@ -46903,7 +46903,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation UserAdd { UserAdd(input: { id: \"{{pbAdmin}}\", typeId: \"User\", productId: \"Puma\", item: { id: \"{{pbAdmin}}\", productId: \"Puma\", name: \"{{pbAdminLogin}}\", username: \"{{pbAdminLogin}}\", password: \"Bound_2026!\", email: \"{{pbAdminLogin}}@qa.test\", roles: [{id: \"{{pbAdminRole}}\", direct: true}], groups: [], permissions: [] } }) { id } }",
+                                "query": "mutation UserAdd { UserAdd(input: { id: \"{{pbAdmin}}\", typeId: \"User\", productId: \"Puma\", item: { id: \"{{pbAdmin}}\", productId: \"Puma\", name: \"{{pbAdminLogin}}\", username: \"{{pbAdminLogin}}\", password: \"Bound_2026!x\", email: \"{{pbAdminLogin}}@qa.test\", roles: [{id: \"{{pbAdminRole}}\", direct: true}], groups: [], permissions: [] } }) { id } }",
                                 "variables": ""
                             }
                         },
@@ -46941,7 +46941,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation UserAdd { UserAdd(input: { id: \"{{pbTarget}}\", typeId: \"User\", productId: \"Lisa\", item: { id: \"{{pbTarget}}\", productId: \"Lisa\", name: \"{{pbTargetLogin}}\", username: \"{{pbTargetLogin}}\", password: \"Bound_2026!\", email: \"{{pbTargetLogin}}@qa.test\", roles: [{id: \"{{pbLisaRole}}\", direct: true}], groups: [], permissions: [] } }) { id } }",
+                                "query": "mutation UserAdd { UserAdd(input: { id: \"{{pbTarget}}\", typeId: \"User\", productId: \"Lisa\", item: { id: \"{{pbTarget}}\", productId: \"Lisa\", name: \"{{pbTargetLogin}}\", username: \"{{pbTargetLogin}}\", password: \"Bound_2026!x\", email: \"{{pbTargetLogin}}@qa.test\", roles: [{id: \"{{pbLisaRole}}\", direct: true}], groups: [], permissions: [] } }) { id } }",
                                 "variables": ""
                             }
                         },
@@ -46975,7 +46975,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query Authorization { Authorization(input: { login: \"{{pbAdminLogin}}\", password: \"Bound_2026!\", productId: \"Puma\" }) { token } }",
+                                "query": "query Authorization { Authorization(input: { login: \"{{pbAdminLogin}}\", password: \"Bound_2026!x\", productId: \"Puma\" }) { token } }",
                                 "variables": ""
                             }
                         },
@@ -47162,7 +47162,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query Authorization { Authorization(input: { login: \"{{pbAdminLogin}}\", password: \"Bound_2026!\", productId: \"Puma\" }) { token } }",
+                                "query": "query Authorization { Authorization(input: { login: \"{{pbAdminLogin}}\", password: \"Bound_2026!x\", productId: \"Puma\" }) { token } }",
                                 "variables": ""
                             }
                         },
@@ -47574,7 +47574,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query Authorization { Authorization(input: { login: \"{{pbAdminLogin}}\", password: \"Bound_2026!\", productId: \"Lisa\" }) { token } }",
+                                "query": "query Authorization { Authorization(input: { login: \"{{pbAdminLogin}}\", password: \"Bound_2026!x\", productId: \"Lisa\" }) { token } }",
                                 "variables": ""
                             }
                         },
@@ -48775,7 +48775,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query Authorization { Authorization(input: { login: \"{{pbAdminLogin}}\", password: \"Bound_2026!\", productId: \"Puma\" }) { token } }",
+                                "query": "query Authorization { Authorization(input: { login: \"{{pbAdminLogin}}\", password: \"Bound_2026!x\", productId: \"Puma\" }) { token } }",
                                 "variables": ""
                             }
                         },

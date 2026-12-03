@@ -9,6 +9,9 @@
 using namespace AuthClientSdk;
 
 
+// Passwords that satisfy the password policy of the server (length, frequently used passwords)
+static const char* const s_superuserPassword = "Su_Test_Pass_8314";
+static const char* const s_userPassword = "User_Test_Pass_5927";
 static const QByteArrayList s_testLogins = {"pattestuser", "patlistuser", "patvalidateuser", "patauthusera", "patauthuserb", "patrevokeuser", "patexpiryuser", "patpermuser"};
 
 
@@ -41,9 +44,9 @@ void CPersonalAccessTokenTest::initTestCase()
 
 	// Idempotent superuser bootstrap: this test class must be runnable on its
 	// own, without depending on CAuthClientSdkTest having run first in the
-	// same process and already created "su"/"1" in the shared backend.
+	// same process and already created "su" in the shared backend.
 	Login loginData;
-	if (m_authorizationController.Login("su", "1", loginData)){
+	if (m_authorizationController.Login("su", s_superuserPassword, loginData)){
 		QVERIFY(m_authorizationController.Logout());
 	}
 	else {
@@ -51,7 +54,7 @@ void CPersonalAccessTokenTest::initTestCase()
 		SuperuserStatus status = m_authorizationController.SuperuserExists(err);
 		QVERIFY2(err.isEmpty(), qPrintable(err));
 		QCOMPARE(status, SuperuserStatus::NotExists);
-		QVERIFY(m_authorizationController.CreateSuperuser("1"));
+		QVERIFY(m_authorizationController.CreateSuperuser(s_superuserPassword));
 	}
 }
 
@@ -61,11 +64,11 @@ void CPersonalAccessTokenTest::CreateTokenTest()
 	qDebug() << "=== [CreateTokenTest] ===";
 
 	Login loginData;
-	QVERIFY(m_authorizationController.Login("su", "1", loginData));
+	QVERIFY(m_authorizationController.Login("su", s_superuserPassword, loginData));
 
 	// Create a user for PAT testing
 	QByteArray userId = m_authorizationController.CreateUser(
-		"PatTestUser", "pattestuser", "1", "pattest@example.com");
+		"PatTestUser", "pattestuser", s_userPassword, "pattest@example.com");
 	QVERIFY(!userId.isEmpty());
 
 	// Create a PAT for the user
@@ -107,7 +110,7 @@ void CPersonalAccessTokenTest::CreateTokenTest()
 	QVERIFY2(anonymousToken.isEmpty(), "PAT was created without authorization");
 
 	// Cleanup
-	QVERIFY(m_authorizationController.Login("su", "1", loginData));
+	QVERIFY(m_authorizationController.Login("su", s_superuserPassword, loginData));
 	QVERIFY(m_authorizationController.RemoveUser(userId));
 	QVERIFY(m_authorizationController.Logout());
 }
@@ -118,10 +121,10 @@ void CPersonalAccessTokenTest::ListTokensTest()
 	qDebug() << "=== [ListTokensTest] ===";
 
 	Login loginData;
-	QVERIFY(m_authorizationController.Login("su", "1", loginData));
+	QVERIFY(m_authorizationController.Login("su", s_superuserPassword, loginData));
 
 	QByteArray userId = m_authorizationController.CreateUser(
-		"PatListUser", "patlistuser", "1", "patlist@example.com");
+		"PatListUser", "patlistuser", s_userPassword, "patlist@example.com");
 	QVERIFY(!userId.isEmpty());
 
 	// No tokens exist yet for a freshly created user.
@@ -186,10 +189,10 @@ void CPersonalAccessTokenTest::ValidateTokenTest()
 	QVERIFY(!unknownResult.isValid);
 
 	Login loginData;
-	QVERIFY(m_authorizationController.Login("su", "1", loginData));
+	QVERIFY(m_authorizationController.Login("su", s_superuserPassword, loginData));
 
 	QByteArray userId = m_authorizationController.CreateUser(
-		"PatValidateUser", "patvalidateuser", "1", "patvalidate@example.com");
+		"PatValidateUser", "patvalidateuser", s_userPassword, "patvalidate@example.com");
 	QVERIFY(!userId.isEmpty());
 
 	QByteArray token = m_authorizationController.CreatePersonalAccessToken(
@@ -227,14 +230,14 @@ void CPersonalAccessTokenTest::PatOwnershipAuthorizationTest()
 	// the token owner (self-service) and admins must still be allowed.
 
 	Login loginData;
-	QVERIFY(m_authorizationController.Login("su", "1", loginData));
+	QVERIFY(m_authorizationController.Login("su", s_superuserPassword, loginData));
 
 	QByteArray userAId = m_authorizationController.CreateUser(
-		"PatAuthUserA", "patauthusera", "1", "patauthusera@example.com");
+		"PatAuthUserA", "patauthusera", s_userPassword, "patauthusera@example.com");
 	QVERIFY(!userAId.isEmpty());
 
 	QByteArray userBId = m_authorizationController.CreateUser(
-		"PatAuthUserB", "patauthuserb", "1", "patauthuserb@example.com");
+		"PatAuthUserB", "patauthuserb", s_userPassword, "patauthuserb@example.com");
 	QVERIFY(!userBId.isEmpty());
 
 	// su (admin) mints a token for User B up front, to later probe cross-user
@@ -259,7 +262,7 @@ void CPersonalAccessTokenTest::PatOwnershipAuthorizationTest()
 	QVERIFY(m_authorizationController.ValidatePersonalAccessToken(userBToken).isValid);
 
 	// User A (non-admin) creates a PAT for themself - self-service must work.
-	QVERIFY(m_authorizationController.Login("patauthusera", "1", loginData));
+	QVERIFY(m_authorizationController.Login("patauthusera", s_userPassword, loginData));
 	QByteArray selfToken = m_authorizationController.CreatePersonalAccessToken(
 		userAId, "Test", "Self Service Token", {"ReadData"}, "");
 	QVERIFY2(!selfToken.isEmpty(), "A regular user could not create a PAT for themself");
@@ -286,7 +289,7 @@ void CPersonalAccessTokenTest::PatOwnershipAuthorizationTest()
 	QVERIFY(m_authorizationController.Logout());
 
 	// Admin (su) can still manage User B's tokens.
-	QVERIFY(m_authorizationController.Login("su", "1", loginData));
+	QVERIFY(m_authorizationController.Login("su", s_superuserPassword, loginData));
 	QVERIFY2(m_authorizationController.RevokePersonalAccessToken(userBTokenId),
 		"An admin could not revoke another user's PAT");
 
@@ -305,10 +308,10 @@ void CPersonalAccessTokenTest::RevokeTokenTest()
 	QVERIFY(!m_authorizationController.RevokePersonalAccessToken("non-existent-id"));
 
 	Login loginData;
-	QVERIFY(m_authorizationController.Login("su", "1", loginData));
+	QVERIFY(m_authorizationController.Login("su", s_superuserPassword, loginData));
 
 	QByteArray userId = m_authorizationController.CreateUser(
-		"PatRevokeUser", "patrevokeuser", "1", "patrevoke@example.com");
+		"PatRevokeUser", "patrevokeuser", s_userPassword, "patrevoke@example.com");
 	QVERIFY(!userId.isEmpty());
 
 	QByteArray token = m_authorizationController.CreatePersonalAccessToken(
@@ -350,10 +353,10 @@ void CPersonalAccessTokenTest::ExpiredTokenTest()
 	qDebug() << "=== [ExpiredTokenTest] ===";
 
 	Login loginData;
-	QVERIFY(m_authorizationController.Login("su", "1", loginData));
+	QVERIFY(m_authorizationController.Login("su", s_superuserPassword, loginData));
 
 	QByteArray userId = m_authorizationController.CreateUser(
-		"PatExpiryUser", "patexpiryuser", "1", "patexpiry@example.com");
+		"PatExpiryUser", "patexpiryuser", s_userPassword, "patexpiry@example.com");
 	QVERIFY(!userId.isEmpty());
 
 	// A PAT with a past expiration date is still created successfully -
@@ -395,10 +398,10 @@ void CPersonalAccessTokenTest::GetPermissionsWithPatTest()
 	qDebug() << "=== [GetPermissionsWithPatTest] ===";
 
 	Login loginData;
-	QVERIFY(m_authorizationController.Login("su", "1", loginData));
+	QVERIFY(m_authorizationController.Login("su", s_superuserPassword, loginData));
 
 	QByteArray userId = m_authorizationController.CreateUser(
-		"PatPermUser", "patpermuser", "1", "patperm@example.com");
+		"PatPermUser", "patpermuser", s_userPassword, "patperm@example.com");
 	QVERIFY(!userId.isEmpty());
 
 	QByteArray roleName = QByteArrayLiteral("PatPermissionRole_") + userId;
@@ -436,7 +439,7 @@ void CPersonalAccessTokenTest::cleanupTestCase()
 	qDebug() << "=== [Cleanup] PersonalAccessToken tests completed ===";
 
 	Login loginData;
-	QVERIFY(m_authorizationController.Login("su", "1", loginData));
+	QVERIFY(m_authorizationController.Login("su", s_superuserPassword, loginData));
 
 	// Clean up any remaining test users (defensive: covers the case where
 	// an earlier assertion failed before a test's own cleanup ran).

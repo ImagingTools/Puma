@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Acf>
+    <AcfHeader>
+        <VersionInfos>
+            <Version Id="0" Number="6435" Description="ACF"/>
+            <Version Id="1" Number="2410" Description="ACF-Solutions"/>
+            <Version Id="1023" Number="395264" Description="Qt Framework"/>
+        </VersionInfos>
+    </AcfHeader>
+    <PositionMap>
+        <Element ComponentName="MfaRequiredForAdministrators" X="300" Y="400" Note=""/>
+        <Element ComponentName="MfaRequiredForAll" X="550" Y="400" Note=""/>
+        <Element ComponentName="RequestRateLimitEnabled" X="800" Y="400" Note=""/>
+        <Element ComponentName="Security" X="550" Y="200" Note=""/>
+    </PositionMap>
+    <EmbeddedRegistries/>
+</Acf>

@@ -127,7 +127,7 @@ Authorization Server
 ## Getting Started
 
 ### Prerequisites
-- Qt 5 or Qt 6
+- Qt 6.8 or later
 - C++ compiler with C++17 support
 - ImtCore framework
 - AuthServerSdk or compatible authorization server
@@ -1667,7 +1667,7 @@ void assignRolesToUsers(
 ### Windows Support
 - Primary platform for AuthClientSdk
 - WIN32 preprocessor conditional compilation
-- Compatible with Visual C++ 2015/2017/2019
+- Compatible with Visual C++ 2019 or later (C++17)
 
 ### Build Systems
 - CMake: `Impl/AuthClientSdk/CMake`
