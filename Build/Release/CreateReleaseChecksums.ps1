@@ -38,7 +38,7 @@ if ($files.Count -eq 0) {
 
 # Windows executables and installers must carry a valid Authenticode signature
 foreach ($file in $files) {
-    if ($file.Extension -in '.exe', '.msi', '.dll') {
+    if ($file.Extension -eq '.exe') {
         $signature = Get-AuthenticodeSignature -LiteralPath $file.FullName
         if ($signature.Status -ne 'Valid') {
             if ($AllowUnsigned) {

@@ -32,7 +32,7 @@ if not "%PUMA_ARTIFACT_SIGNING_DLIB%"=="" (
 if "%PUMA_SIGN_CERT_SHA1%"=="" (
 	echo WARNING: no signing configured ^(PUMA_ARTIFACT_SIGNING_DLIB or PUMA_SIGN_CERT_SHA1^), the installer is NOT signed. Do not publish it as a release.
 	iscc "%~1"
-	exit /b %errorlevel%
+	exit /b !errorlevel!
 )
 
 if "%PUMA_TIMESTAMP_URL%"=="" (

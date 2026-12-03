@@ -50,7 +50,7 @@ Steps:
    Build\Release\CreateReleaseChecksums.ps1 -ReleaseDir <directory> -GpgKey <release key>
    ```
 
-   The script refuses to write the checksums if an `.exe`, `.msi` or `.dll` has no valid Authenticode signature, and
+   The script refuses to write the checksums if an `.exe` has no valid Authenticode signature, and
    refuses to finish without a signature of `SHA256SUMS`.
 
 4. Publish the files with `SHA256SUMS` and `SHA256SUMS.asc` in the GitHub release.
@@ -70,8 +70,9 @@ gpg --verify SHA256SUMS.asc SHA256SUMS   # "Good signature" from the ImagingTool
 sha256sum -c SHA256SUMS                  # every file: OK
 ```
 
-The fingerprint of the release key is published in `SECURITY.md` and on the website. A product that ships Puma checks
-the files this way before it puts them into its own installer.
+Until the OpenPGP release key has been created and its fingerprint published in `SECURITY.md`, the key's identity cannot
+be verified. Do not rely on `gpg --verify` to establish that a release is from ImagingTools until then. A product that
+ships Puma can check the files this way before it puts them into its own installer once the fingerprint is published.
 
 ## Open points
 
