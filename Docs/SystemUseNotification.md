@@ -2,7 +2,7 @@
 
 Puma shows a configurable notification on the sign-in page before anybody signs in. Requires ImtCore #1252.
 
-## Settings (group "Sign-in")
+## Settings (page "Security", group "Sign-in")
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -20,7 +20,8 @@ must send it.
 - Desktop clients that sign in through the client SDK (`AuthClientSdk`, `iauth::ILogin`) show no notification and
   send no acceptance: while the acceptance is required, their sign-in is refused. Require the acceptance only where
   the users sign in through the web sign-in page.
-- The settings page edits the text in one line; on the sign-in page it is wrapped to the width of the page.
+- The settings page edits the text in a field of several lines; on the sign-in page it is wrapped to the width of the
+  page.
 - The text is one text for all languages.
 
 ## Wiring

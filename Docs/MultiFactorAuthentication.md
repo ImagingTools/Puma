@@ -12,8 +12,12 @@ composite (ImtCore PR #1238) and the Puma secret store (Puma PR #122, `Docs/Secr
 | Two-factor authentication for administrators | off | Administrators and `su` need a code of an authenticator app. Without a second factor they set one up at the next sign-in. |
 | Two-factor authentication for all users | off | Every user needs a code. |
 | Limit requests per client | off | Per client address and minute: 600 requests, 10 sign-in and similar requests; more get HTTP 429. See "Request limit" below before switching it on. |
+| Trusted proxies | empty | Addresses of reverse proxies, one per line. |
+| Exempt clients | empty | Addresses whose requests are not limited, one per line. |
 
-The settings are the composite `PumaSecuritySettings` (element `Security` of `PumaSettings`).
+The settings are on the page "Security" of the PumaServerConfigurator: the second factor in the group "Sign-in",
+the limit, the proxies and the exempt clients in the group "Request Limit". They are the composite
+`PumaSecuritySettings` (element `Security` of `PumaSettings`).
 
 With the defaults an update changes nothing for the users: nobody is asked for a code until a user sets up a second
 factor or an administrator switches a requirement on. Before switching the requirement for administrators on, back up
@@ -53,13 +57,12 @@ password. `Login()` stays as it was and fails for an account with a second facto
 
 Before switching "Limit requests per client" on:
 
-- Behind a reverse proxy every request comes from the proxy address, and all clients share one limit. List the proxy
-  addresses in `TrustedProxies` of `PumaServerBase`, so the client address is taken from `X-Forwarded-For`.
-- A product server (ProLife, Lisa, ...) forwards the requests of all its users from one address. List the addresses of
-  the product servers in `RequestRateLimitExemptClients` of `PumaServerBase`, and limit the users on the product
-  server itself.
+- Behind a reverse proxy every request comes from the proxy address, and all clients share one limit. Enter the proxy
+  addresses in "Trusted proxies", so the client address is taken from `X-Forwarded-For`.
+- A product server (ProLife, Lisa, ...) forwards the requests of all its users from one address. Enter the addresses of
+  the product servers in "Exempt clients", and limit the users on the product server itself.
 
-Both are attributes of the executable composition (e.g. `PumaServerPg.acc`, element `PumaServerBase`).
+A changed list applies to the next request; an entry that is no address is skipped.
 
 ## Wiring
 
@@ -70,12 +73,11 @@ Both are attributes of the executable composition (e.g. `PumaServerPg.acc`, elem
 - `Authorization/AuthorizationController.CommandPermissions` gives `ResetUserMfa` the permission
   `/Administration/Users/Edit/Change`, checked by `CheckPermissionOr`.
 - `MfaManager.SecretStore` is `PumaSettings/SecretStore`.
-- `HttpServerFramework` and `WebSocketServerFramework` take the request limit switch from the settings and export
-  `TrustedProxies` and `RequestRateLimitExemptClients`.
+- `HttpServerFramework` and `WebSocketServerFramework` take the request limit switch, the trusted proxies
+  (`TrustedProxiesParam`) and the exempt clients (`RequestRateLimitExemptClientsParam`) from the settings.
 
 ## Known limitations
 
 - Sign-in through an external identity provider, personal access tokens and server tokens do not ask for a code.
 - The setup dialog shows no QR code.
 - The request limit is kept in memory per server instance.
-- `TrustedProxies` and `RequestRateLimitExemptClients` are part of the composition, not of the settings page.

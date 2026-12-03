@@ -8,9 +8,11 @@
         </VersionInfos>
     </AcfHeader>
     <PositionMap>
+        <Element ComponentName="MfaRequiredForAdministrators" X="125" Y="250" Note=""/>
+        <Element ComponentName="MfaRequiredForAll" X="375" Y="250" Note=""/>
+        <Element ComponentName="RequireAcknowledgment" X="875" Y="250" Note=""/>
         <Element ComponentName="Settings" X="500" Y="100" Note=""/>
-        <Element ComponentName="Text" X="375" Y="250" Note=""/>
-        <Element ComponentName="RequireAcknowledgment" X="625" Y="250" Note=""/>
+        <Element ComponentName="Text" X="625" Y="250" Note=""/>
     </PositionMap>
     <EmbeddedRegistries/>
 </Acf>

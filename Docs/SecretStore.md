@@ -20,8 +20,18 @@ file, with a master key protected by the operating system. Requires ImtCore #125
 
 On macOS the master key is in the Keychain; on Linux with systemd use a credential (see the ImtCore document).
 
-**Back up the store together with a recovery file of the master key** (`SecretStoreTool export-recovery`); the key
-file alone cannot be restored on other hardware (DPAPI, TPM).
+**Back up the store together with a recovery file of the master key** (`SecretStoreTool export-recovery`, or the
+PumaServerConfigurator); the key file alone cannot be restored on other hardware (DPAPI, TPM).
+
+## PumaServerConfigurator
+
+The page "Security" shows the state of the store below its settings: whether it is usable, the master key, its
+protection and the number of secrets. There a recovery file is exported (passphrase of at least 12 characters, given
+twice), imported on a new machine while there is no usable master key, and the master key is replaced (export a new
+recovery file afterwards). The configurator uses the store of the service directly, like `SecretStoreTool`: run it
+with an account that can use the master key.
+
+The SMTP password is edited in a hidden field.
 
 ## Upgrade
 

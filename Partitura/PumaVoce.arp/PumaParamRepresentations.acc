@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Acf>
+    <AcfHeader>
+        <VersionInfos>
+            <Version Id="0" Number="6435" Description="ACF"/>
+            <Version Id="1" Number="2410" Description="ACF-Solutions"/>
+            <Version Id="1023" Number="395264" Description="Qt Framework"/>
+        </VersionInfos>
+    </AcfHeader>
+    <Description>Editors of single Puma settings: hidden password, text of several lines, whole numbers with their limits</Description>
+    <Keywords>Puma.Server Settings</Keywords>
+    <ElementsList>
+        <Element Id="Days" PackageId="ImtServerAppPck" ComponentId="IntegerTextParamRepresentationController">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MaxValue" Type="Integer" ExportId="">
+                        <Data IsEnabled="true" Value="3650"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MinValue" Type="Integer" ExportId="">
+                        <Data IsEnabled="true" Value="0"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="TracingConfiguration">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="LifetimeSeconds" PackageId="ImtServerAppPck" ComponentId="IntegerTextParamRepresentationController">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MaxValue" Type="Integer" ExportId="">
+                        <Data IsEnabled="true" Value="31536000"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MinValue" Type="Integer" ExportId="">
+                        <Data IsEnabled="true" Value="1"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="TracingConfiguration">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="MultiLineText" PackageId="ImtServerAppPck" ComponentId="MultiLineTextParamRepresentationController">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="TracingConfiguration">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="Password" PackageId="ImtServerAppPck" ComponentId="PasswordParamRepresentationController">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="TracingConfiguration">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="PasswordHistory" PackageId="ImtServerAppPck" ComponentId="IntegerTextParamRepresentationController">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MaxValue" Type="Integer" ExportId="">
+                        <Data IsEnabled="true" Value="24"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MinValue" Type="Integer" ExportId="">
+                        <Data IsEnabled="true" Value="0"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="TracingConfiguration">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="PasswordLength" PackageId="ImtServerAppPck" ComponentId="IntegerTextParamRepresentationController">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MaxValue" Type="Integer" ExportId="">
+                        <Data IsEnabled="true" Value="128"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MinValue" Type="Integer" ExportId="">
+                        <Data IsEnabled="true" Value="8"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="TracingConfiguration">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="Port" PackageId="ImtServerAppPck" ComponentId="IntegerTextParamRepresentationController">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MaxValue" Type="Integer" ExportId="">
+                        <Data IsEnabled="true" Value="65535"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MinValue" Type="Integer" ExportId="">
+                        <Data IsEnabled="true" Value="1"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="TracingConfiguration">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+    </ElementsList>
+    <EmbeddedRegistriesList/>
+    <ExportedInterfaces/>
+    <ExportedComponents>
+        <Component ExportedId="Days" ComponentId="Days"/>
+        <Component ExportedId="LifetimeSeconds" ComponentId="LifetimeSeconds"/>
+        <Component ExportedId="MultiLineText" ComponentId="MultiLineText"/>
+        <Component ExportedId="Password" ComponentId="Password"/>
+        <Component ExportedId="PasswordHistory" ComponentId="PasswordHistory"/>
+        <Component ExportedId="PasswordLength" ComponentId="PasswordLength"/>
+        <Component ExportedId="Port" ComponentId="Port"/>
+    </ExportedComponents>
+</Acf>

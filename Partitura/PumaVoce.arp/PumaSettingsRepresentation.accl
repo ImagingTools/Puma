@@ -11,11 +11,12 @@
         <Element ComponentName="DatabaseAccessSettingsRepresentation" X="450" Y="275" Note=""/>
         <Element ComponentName="EnableableParamRepresentation" X="975" Y="275" Note=""/>
         <Element ComponentName="FileNameParamRepresentation" X="800" Y="275" Note=""/>
+        <Element ComponentName="ParamRepresentations" X="600" Y="425" Note=""/>
         <Element ComponentName="SchedulerParamsRepresentation" X="625" Y="275" Note=""/>
         <Element ComponentName="SelectionParamRepresentation" X="1150" Y="275" Note=""/>
         <Element ComponentName="ServerConnectionParamRepresentation" X="225" Y="275" Note=""/>
         <Element ComponentName="SettingsRepresentation" X="600" Y="75" Note=""/>
-        <Element ComponentName="TextParamRepresentation" X="1325" Y="275" Note=""/>
+        <Element ComponentName="TextParamRepresentation" X="1150" Y="425" Note=""/>
     </PositionMap>
     <EmbeddedRegistries/>
 </Acf>

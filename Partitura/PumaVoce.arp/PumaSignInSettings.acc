@@ -7,9 +7,27 @@
             <Version Id="1023" Number="395264" Description="Qt Framework"/>
         </VersionInfos>
     </AcfHeader>
-    <Description>Sign-in settings of the Puma-server: the system use notification (IEC 62443-4-2 CR 1.12)</Description>
+    <Description>Sign-in settings of the Puma-server: the second factor and the system use notification (IEC 62443-4-2 CR 1.12)</Description>
     <Keywords>Puma.Server</Keywords>
     <ElementsList>
+        <Element Id="MfaRequiredForAdministrators" PackageId="BasePck" ComponentId="EnableableParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="DefaultMfaRequiredForAdministrators">
+                        <Data IsEnabled="true" Value="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="MfaRequiredForAll" PackageId="BasePck" ComponentId="EnableableParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="">
+                        <Data IsEnabled="true" Value="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
         <Element Id="RequireAcknowledgment" PackageId="BasePck" ComponentId="EnableableParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
@@ -25,6 +43,8 @@
                     <AttributeInfo Id="Parameters" Type="Reference[]" ExportId="">
                         <Data IsEnabled="true">
                             <Values>
+                                <Value>MfaRequiredForAdministrators</Value>
+                                <Value>MfaRequiredForAll</Value>
                                 <Value>Text</Value>
                                 <Value>RequireAcknowledgment</Value>
                             </Values>
@@ -33,6 +53,8 @@
                     <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
                         <Data IsEnabled="true">
                             <Values>
+                                <Value>Administrators and the superuser sign in with a password and a code of an authenticator app (TOTP); without a second factor they must set one up first</Value>
+                                <Value>Every user signs in with a password and a code of an authenticator app (TOTP)</Value>
                                 <Value>Shown on the sign-in page before anybody signs in, e.g. who may use the system and that its use is monitored. Empty: no notification</Value>
                                 <Value>Users must accept the notification before they can sign in; API clients send systemUseNotificationAccepted</Value>
                             </Values>
@@ -41,6 +63,8 @@
                     <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
                         <Data IsEnabled="true">
                             <Values>
+                                <Value>MfaRequiredForAdministrators</Value>
+                                <Value>MfaRequiredForAll</Value>
                                 <Value>SystemUseNotification</Value>
                                 <Value>RequireAcknowledgment</Value>
                             </Values>
@@ -49,6 +73,8 @@
                     <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
                         <Data IsEnabled="true">
                             <Values>
+                                <Value>Two-factor authentication for administrators</Value>
+                                <Value>Two-factor authentication for all users</Value>
                                 <Value>System use notification</Value>
                                 <Value>Require acceptance of the notification</Value>
                             </Values>
@@ -73,6 +99,8 @@
     <EmbeddedRegistriesList/>
     <ExportedInterfaces/>
     <ExportedComponents>
+        <Component ExportedId="MfaRequiredForAdministrators" ComponentId="MfaRequiredForAdministrators"/>
+        <Component ExportedId="MfaRequiredForAll" ComponentId="MfaRequiredForAll"/>
         <Component ExportedId="RequireAcknowledgment" ComponentId="RequireAcknowledgment"/>
         <Component ExportedId="Settings" ComponentId="Settings"/>
         <Component ExportedId="Text" ComponentId="Text"/>

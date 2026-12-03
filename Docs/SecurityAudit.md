@@ -16,7 +16,7 @@ The component is the ImtCore `SecurityAuditLog`. Its events, format and masking 
 
 Passwords, tokens and hashes are never written.
 
-## Settings (PumaServerConfigurator, group "Security Audit")
+## Settings (PumaServerConfigurator, page "Security", group "Security Audit")
 
 | Setting | Default | Description |
 | --- | --- | --- |

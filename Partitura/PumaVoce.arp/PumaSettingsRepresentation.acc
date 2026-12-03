@@ -46,6 +46,18 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
+        <Element Id="ParamRepresentations" PackageId="PumaVoce" ComponentId="PumaParamRepresentations">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="TracingConfiguration">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
         <Element Id="SchedulerParamsRepresentation" PackageId="ImtServerAppPck" ComponentId="SchedulerParamsRepresentationController">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
@@ -90,6 +102,40 @@
                 <AttributeInfoMap>
                     <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
                         <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParamPathControllers" Type="Reference[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>ParamRepresentations/Password</Value>
+                                <Value>ParamRepresentations/Port</Value>
+                                <Value>ParamRepresentations/MultiLineText</Value>
+                                <Value>ParamRepresentations/MultiLineText</Value>
+                                <Value>ParamRepresentations/MultiLineText</Value>
+                                <Value>ParamRepresentations/PasswordLength</Value>
+                                <Value>ParamRepresentations/PasswordHistory</Value>
+                                <Value>ParamRepresentations/Days</Value>
+                                <Value>ParamRepresentations/Days</Value>
+                                <Value>ParamRepresentations/LifetimeSeconds</Value>
+                                <Value>ParamRepresentations/LifetimeSeconds</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParamPaths" Type="Id[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>SmtpServer/Password</Value>
+                                <Value>SmtpServer/Port</Value>
+                                <Value>Security/SignIn/SystemUseNotification</Value>
+                                <Value>Security/RequestLimit/TrustedProxies</Value>
+                                <Value>Security/RequestLimit/ExemptClients</Value>
+                                <Value>Security/PasswordPolicy/MinPasswordLength</Value>
+                                <Value>Security/PasswordPolicy/PasswordHistoryDepth</Value>
+                                <Value>Security/PasswordPolicy/MinPasswordAge</Value>
+                                <Value>Security/PasswordPolicy/MaxPasswordAge</Value>
+                                <Value>Sessions/AccessTokenLifetime</Value>
+                                <Value>Sessions/SessionLifetime</Value>
+                            </Values>
+                        </Data>
                     </AttributeInfo>
                     <AttributeInfo Id="ParamRepresentationControllers" Type="Reference[]" ExportId="">
                         <Data IsEnabled="true">
