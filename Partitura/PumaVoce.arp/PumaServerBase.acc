@@ -504,7 +504,7 @@
                         <Data IsEnabled="true" Value="7788"/>
                     </AttributeInfo>
                     <AttributeInfo Id="DefaultMfaRequiredForAdministrators" Type="Boolean" ExportId="MfaRequiredForAdministrators">
-                        <Data IsEnabled="true" Value="true"/>
+                        <Data IsEnabled="true" Value="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="DefaultRequestRateLimitEnabled" Type="Boolean" ExportId="RequestRateLimitEnabled">
                         <Data IsEnabled="true" Value="false"/>

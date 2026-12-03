@@ -9,11 +9,15 @@ composite (ImtCore PR #1238) and the Puma secret store (Puma PR #122, `Docs/Secr
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| Two-factor authentication for administrators | on | Administrators and `su` need a code of an authenticator app. Without a second factor they set one up at the next sign-in. |
+| Two-factor authentication for administrators | off | Administrators and `su` need a code of an authenticator app. Without a second factor they set one up at the next sign-in. |
 | Two-factor authentication for all users | off | Every user needs a code. |
 | Limit requests per client | off | Per client address and minute: 600 requests, 10 sign-in and similar requests; more get HTTP 429. See "Request limit" below before switching it on. |
 
 The settings are the composite `PumaSecuritySettings` (element `Security` of `PumaSettings`).
+
+With the defaults an update changes nothing for the users: nobody is asked for a code until a user sets up a second
+factor or an administrator switches a requirement on. Before switching the requirement for administrators on, back up
+the key (see "Key") and make sure every integration that signs in with the password of an administrator can send a code.
 
 The test servers (`PumaServerSlTest`, `PumaServerPgTest`) switch the administrator requirement off, so the API and
 WebSocket suites sign in as before.
