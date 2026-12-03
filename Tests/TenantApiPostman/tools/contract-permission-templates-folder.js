@@ -163,7 +163,8 @@ const items = [
 			"['X', 'Y', 'Z'].forEach(function (l) { pm.environment.set('pt' + l + 'Name', 'PT ' + l + ' ' + run); });",
 			"['C1', 'C2', 'C3'].forEach(function (c) { pm.environment.set('pt' + c + 'Name', 'PT contract ' + c + ' ' + run); });",
 			"pm.environment.set('ptSubscriberName', 'Subscriber ' + run);",
-			"pm.environment.set('ptAutoName', 'Auto subscriber ' + run);"
+			"pm.environment.set('ptAutoName', 'Auto subscriber ' + run);",
+			"pm.environment.set('ptBulkName', 'Bulk subscriber ' + run);"
 		],
 		test: accepted('Authorization', [], { ptSuToken: 'payload.token' })
 	}),
@@ -193,12 +194,16 @@ const items = [
 	command('X sends C1', SESSIONS.A, 'SubmitContract', 'C1', 'X'),
 	command('X sends C2', SESSIONS.A, 'SubmitContract', 'C2', 'X'),
 
-	item('X lists the parties it may give the template to', 'query GetContractAllocationTargets { GetContractAllocationTargets(input: { tenantId: "{{ptXId}}", templateRoleId: "{{ptSubscriberId}}" }) { targets { contractId granteeTenantId granteeRoleId isGiven } errorMessage } }', {
+	item('X lists the parties it may give the template to, a page of one', 'query GetContractAllocationTargets { GetContractAllocationTargets(input: { tenantId: "{{ptXId}}", templateRoleId: "{{ptSubscriberId}}", filter: { text: "PT contract C", onlyInRole: true }, offset: 1, count: 1 }) { totalCount notGivenCount targets { contractId granteeTenantId granteeRoleId isGiven } errorMessage } }', {
 		auth: SESSIONS.A,
 		test: accepted('GetContractAllocationTargets', [
-			"const mine = (payload.targets || []).filter(function (t) { return [pm.environment.get('ptC1Id'), pm.environment.get('ptC2Id')].indexOf(t.contractId) >= 0; });",
-			"pm.test('both subscribers, in the role, not given yet', function () { pm.expect(mine, JSON.stringify(payload)).to.have.lengthOf(2); mine.forEach(function (t) { pm.expect(t.granteeRoleId).to.eql(pm.environment.get('ptSubscriberId')); pm.expect(t.isGiven).to.eql(false); }); });"
+			"pm.test('both subscribers match, one is on the page', function () { pm.expect(payload.totalCount, JSON.stringify(payload)).to.eql(2); pm.expect(payload.notGivenCount).to.eql(2); pm.expect(payload.targets).to.have.lengthOf(1); });",
+			"pm.test('in the role, not given yet', function () { pm.expect(payload.targets[0].granteeRoleId).to.eql(pm.environment.get('ptSubscriberId')); pm.expect(payload.targets[0].isGiven).to.eql(false); });"
 		])
+	}),
+	item('A text that matches nothing lists nothing', 'query GetContractAllocationTargets { GetContractAllocationTargets(input: { tenantId: "{{ptXId}}", templateRoleId: "{{ptSubscriberId}}", filter: { text: "no such contract" } }) { totalCount targets { contractId } errorMessage } }', {
+		auth: SESSIONS.A,
+		test: accepted('GetContractAllocationTargets', ["pm.test('nothing', function () { pm.expect(payload.totalCount, JSON.stringify(payload)).to.eql(0); pm.expect(payload.targets).to.have.lengthOf(0); });"])
 	}),
 	item('Y cannot list the parties of X', 'query GetContractAllocationTargets { GetContractAllocationTargets(input: { tenantId: "{{ptXId}}", templateRoleId: "{{ptSubscriberId}}" }) { targets { contractId } errorMessage } }', {
 		auth: SESSIONS.B,
@@ -226,6 +231,24 @@ const items = [
 	]),
 	allocationOf('Y has the changed template in C1', 'C1', 'Y', SESSIONS.B, 'ptSubscriberId', [FIRST, SECOND]),
 	allocationOf('Z has the changed template in C2', 'C2', 'Z', SESSIONS.O, 'ptSubscriberId', [FIRST, SECOND]),
+
+	// Giving to all found sends the filter: only the parties that match it and have not the template get it
+	saveRole('X creates a second role with a template', null, 'ptBulkName', [FIRST], false),
+	item('X gives the second template to all found by the name of C2', `mutation GiveContractPermissionsToMany { GiveContractPermissionsToMany(input: { tenantId: "{{ptXId}}", templateRoleId: "{{ptBulkId}}", allMatching: true, filter: { text: "{{ptC2Name}}" } }) ${MANY_FIELDS} }`, {
+		auth: SESSIONS.A,
+		test: accepted('GiveContractPermissionsToMany', [
+			succeeded('tried'),
+			"pm.test('only the party of C2', function () { pm.expect(payload.results, JSON.stringify(payload)).to.have.lengthOf(1); pm.expect(payload.results[0].contractId).to.eql(pm.environment.get('ptC2Id')); pm.expect(payload.results[0].status).to.eql('Done'); });"
+		])
+	}),
+	item('Given again to all found, nobody is left', `mutation GiveContractPermissionsToMany { GiveContractPermissionsToMany(input: { tenantId: "{{ptXId}}", templateRoleId: "{{ptBulkId}}", allMatching: true, filter: { text: "{{ptC2Name}}" } }) ${MANY_FIELDS} }`, {
+		auth: SESSIONS.A,
+		test: [
+			'const json = pm.response.json();',
+			'const payload = json.data ? json.data.GiveContractPermissionsToMany : null;',
+			"pm.test('nothing to give', function () { pm.expect(payload && payload.success === true && (payload.results || []).length > 0, JSON.stringify(json)).to.eql(false); });"
+		]
+	}),
 	item('The journal of C1 tells the change', 'query GetContractEvents { GetContractEvents(input: { tenantId: "{{ptXId}}", contractId: "{{ptC1Id}}" }) { events { eventType } errorMessage } }', {
 		auth: SESSIONS.A,
 		test: accepted('GetContractEvents', ["pm.test('given once, changed once', function () { const types = (payload.events || []).map(function (e) { return e.eventType; }); pm.expect(types.filter(function (t) { return t === 'PermissionsGiven'; })).to.have.lengthOf(1); pm.expect(types.filter(function (t) { return t === 'PermissionsChanged'; })).to.have.lengthOf(1); });"])
