@@ -31,6 +31,7 @@
         <Element ComponentName="RelativeFileNameParam" X="250" Y="550" Note=""/>
         <Element ComponentName="SchedulerParams" X="250" Y="450" Note=""/>
         <Element ComponentName="Secrets" X="50" Y="550" Note=""/>
+        <Element ComponentName="Security" X="1250" Y="550" Note=""/>
         <Element ComponentName="SecurityAudit" X="450" Y="325" Note=""/>
         <Element ComponentName="SecurityAuditEnabled" X="450" Y="450" Note=""/>
         <Element ComponentName="SecurityAuditFile" X="450" Y="550" Note=""/>

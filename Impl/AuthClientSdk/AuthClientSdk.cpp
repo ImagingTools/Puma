@@ -47,6 +47,7 @@
 // ImtCore includes
 #include <imtbase/IApplicationInfoController.h>
 #include <imtauth/IAccessTokenProvider.h>
+#include <imtauth/ISecondFactorLogin.h>
 #include <imtauth/IUserPermissionsController.h>
 #include <imtauth/ISuperuserController.h>
 #include <imtauth/ISuperuserProvider.h>
@@ -86,12 +87,17 @@ public:
 
 	bool Login(const QString& login, const QString& password, Login& out)
 	{
+		return LoginWithSecondFactor(login, password, QString(), out) == LoginStatus::Ok;
+	}
+
+	LoginStatus LoginWithSecondFactor(const QString& login, const QString& password, const QString& secondFactorCode, struct Login& out)
+	{
 		out.Clear();
 
 		iauth::ILogin* loginPtr = m_sdk.GetInterface<iauth::ILogin>();
 		if (loginPtr == nullptr){
 			qWarning() << "[Login] Failed: iauth::ILogin interface not found";
-			return false;
+			return LoginStatus::Failed;
 		}
 
 		// Automatically logout any previously active session before attempting a new
@@ -99,10 +105,26 @@ public:
 		// terminated (e.g. after a crash or missing Logout() call).
 		loginPtr->Logout();
 
-		bool ok = loginPtr->Login(login, password);
-		if (!ok){
-			qWarning() << "[Login] Failed: iauth::ILogin::Login() returned false";
-			return false;
+		imtauth::ISecondFactorLogin* secondFactorLoginPtr = m_sdk.GetInterface<imtauth::ISecondFactorLogin>();
+		imtauth::ISecondFactorLogin::LoginResult result = imtauth::ISecondFactorLogin::LR_FAILED;
+		if (secondFactorLoginPtr != nullptr){
+			result = secondFactorLoginPtr->LoginWithSecondFactor(login, password, secondFactorCode);
+		}
+		else if (loginPtr->Login(login, password)){
+			result = imtauth::ISecondFactorLogin::LR_OK;
+		}
+
+		if (result == imtauth::ISecondFactorLogin::LR_SECOND_FACTOR_REQUIRED){
+			return LoginStatus::SecondFactorRequired;
+		}
+
+		if (result == imtauth::ISecondFactorLogin::LR_SECOND_FACTOR_SETUP_REQUIRED){
+			return LoginStatus::SecondFactorSetupRequired;
+		}
+
+		if (result != imtauth::ISecondFactorLogin::LR_OK){
+			qWarning() << "[Login] Failed: the server refused the sign-in";
+			return LoginStatus::Failed;
 		}
 
 		// Detect and resolve LDAP vs. local user conflict.
@@ -156,25 +178,25 @@ public:
 		iauth::CUser* userPtr = loginPtr->GetLoggedUser();
 		if (userPtr == nullptr){
 			qWarning() << "[Login] Failed: GetLoggedUser() returned nullptr";
-			return false;
+			return LoginStatus::Failed;
 		}
 
 		imtauth::IAccessTokenProvider* tokenProviderPtr = m_sdk.GetInterface<imtauth::IAccessTokenProvider>();
 		if (tokenProviderPtr == nullptr){
 			qWarning() << "[Login] Failed: imtauth::IAccessTokenProvider interface not found";
-			return false;
+			return LoginStatus::Failed;
 		}
 
 		ibase::IApplicationInfo* applicationInfoPtr = m_sdk.GetInterface<ibase::IApplicationInfo>();
 		if (applicationInfoPtr == nullptr){
 			qWarning() << "[Login] Failed: ibase::IApplicationInfo interface not found";
-			return false;
+			return LoginStatus::Failed;
 		}
 
 		imtauth::IUserPermissionsController* userPermissionsControllerPtr = m_sdk.GetInterface<imtauth::IUserPermissionsController>();
 		if (userPermissionsControllerPtr == nullptr){
 			qWarning() << "[Login] Failed: imtauth::IUserPermissionsController interface not found";
-			return false;
+			return LoginStatus::Failed;
 		}
 
 		out.productId = applicationInfoPtr->GetApplicationAttribute(ibase::IApplicationInfo::AA_APPLICATION_ID).toUtf8();
@@ -182,7 +204,7 @@ public:
 		out.accessToken = tokenProviderPtr->GetToken(QByteArray());
 		out.permissions = userPermissionsControllerPtr->GetPermissions(QByteArray());
 
-		return true;
+		return LoginStatus::Ok;
 	}
 
 	bool Logout()
@@ -917,6 +939,16 @@ bool CAuthorizationController::Login(const QString& login, const QString& passwo
 	}
 
 	return false;
+}
+
+
+LoginStatus CAuthorizationController::LoginWithSecondFactor(const QString& login, const QString& password, const QString& secondFactorCode, struct Login& out) const
+{
+	if (m_implPtr != nullptr){
+		return m_implPtr->LoginWithSecondFactor(login, password, secondFactorCode, out);
+	}
+
+	return LoginStatus::Failed;
 }
 
 

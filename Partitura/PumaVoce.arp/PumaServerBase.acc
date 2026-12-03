@@ -146,6 +146,12 @@
                     <AttributeInfo Id="RequestHandler" Type="Factory" ExportId="">
                         <Data IsEnabled="true" Value="PumaHandlers"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="RequestRateLimitEnabledParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/RequestRateLimitEnabled"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="RequestRateLimitExemptClients" Type="String[]" ExportId="RequestRateLimitExemptClients">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="RuntimeStatus" Type="Reference" ExportId="RuntimeStatus">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
@@ -160,6 +166,9 @@
                     </AttributeInfo>
                     <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/TracingConfiguration"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TrustedProxies" Type="String[]" ExportId="TrustedProxies">
+                        <Data IsEnabled="false"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -222,6 +231,33 @@
                     </AttributeInfo>
                     <AttributeInfo Id="UserCollection" Type="Reference" ExportId="UserRepository">
                         <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="VersionInfo" Type="Reference" ExportId="VersionInfo">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="MfaManager" PackageId="ImtAuthVoce" ComponentId="MfaManager">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DatabaseEngine" Type="Reference" ExportId="DatabaseEngine">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MfaIssuer" Type="String" ExportId="">
+                        <Data IsEnabled="true" Value="Puma"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MfaRequiredForAdministratorsParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/MfaRequiredForAdministrators"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MfaRequiredForAllParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/MfaRequiredForAll"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="SecretStore" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/SecretStore"/>
                     </AttributeInfo>
                     <AttributeInfo Id="VersionInfo" Type="Reference" ExportId="VersionInfo">
                         <Data IsEnabled="false"/>
@@ -352,6 +388,9 @@
                     <AttributeInfo Id="MembershipManager" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="TenantController/TenantMembershipManager"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="MfaManager" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="MfaManager"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="MinPasswordAgeParam" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/MinPasswordAge"/>
                     </AttributeInfo>
@@ -463,6 +502,12 @@
                     </AttributeInfo>
                     <AttributeInfo Id="DefaultHttpPort" Type="Integer" ExportId="HttpPort">
                         <Data IsEnabled="true" Value="7788"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="DefaultMfaRequiredForAdministrators" Type="Boolean" ExportId="MfaRequiredForAdministrators">
+                        <Data IsEnabled="true" Value="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="DefaultRequestRateLimitEnabled" Type="Boolean" ExportId="RequestRateLimitEnabled">
+                        <Data IsEnabled="true" Value="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="DefaultServerTokensEnabled" Type="Boolean" ExportId="ServerTokensEnabled">
                         <Data IsEnabled="true" Value="false"/>
@@ -801,6 +846,12 @@
                     <AttributeInfo Id="RequestHandler" Type="Factory" ExportId="">
                         <Data IsEnabled="true" Value="PumaHandlers"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="RequestRateLimitEnabledParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/RequestRateLimitEnabled"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="RequestRateLimitExemptClients" Type="String[]" ExportId="RequestRateLimitExemptClients">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="SslConfiguration" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/FileBasedSslConfiguration"/>
                     </AttributeInfo>
@@ -818,6 +869,9 @@
                     </AttributeInfo>
                     <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/TracingConfiguration"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TrustedProxies" Type="String[]" ExportId="TrustedProxies">
+                        <Data IsEnabled="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="WebServerConnectionInterface" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/ServerConnectionInterface"/>

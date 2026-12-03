@@ -423,6 +423,7 @@
                                 <Value>ServerTokens</Value>
                                 <Value>Sessions</Value>
                                 <Value>PasswordPolicy</Value>
+                                <Value>Security</Value>
                                 <Value>SecurityAudit</Value>
                                 <Value>SignIn/Settings</Value>
                             </Values>
@@ -431,6 +432,7 @@
                     <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
                         <Data IsEnabled="true">
                             <Values>
+                                <Value></Value>
                                 <Value></Value>
                                 <Value></Value>
                                 <Value></Value>
@@ -459,6 +461,7 @@
                                 <Value>ServerTokens</Value>
                                 <Value>Sessions</Value>
                                 <Value>PasswordPolicy</Value>
+                                <Value>Security</Value>
                                 <Value>SecurityAudit</Value>
                                 <Value>SignIn</Value>
                             </Values>
@@ -477,6 +480,7 @@
                                 <Value>Server Tokens</Value>
                                 <Value>Sessions</Value>
                                 <Value>Password Policy</Value>
+                                <Value>Security</Value>
                                 <Value>Security Audit</Value>
                                 <Value>Sign-in</Value>
                             </Values>
@@ -522,6 +526,18 @@
                         <Data IsEnabled="true" Value="CompanyDataLocation"/>
                     </AttributeInfo>
                     <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="Security" PackageId="PumaVoce" ComponentId="PumaSecuritySettings">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultMfaRequiredForAdministrators" Type="Boolean" ExportId="DefaultMfaRequiredForAdministrators">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="DefaultRequestRateLimitEnabled" Type="Boolean" ExportId="DefaultRequestRateLimitEnabled">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
@@ -739,6 +755,9 @@
         <Component ExportedId="MinPasswordAge" ComponentId="MinPasswordAge"/>
         <Component ExportedId="MinPasswordLength" ComponentId="MinPasswordLength"/>
         <Component ExportedId="PasswordHistoryDepth" ComponentId="PasswordHistoryDepth"/>
+        <Component ExportedId="MfaRequiredForAdministrators" ComponentId="Security/MfaRequiredForAdministrators"/>
+        <Component ExportedId="MfaRequiredForAll" ComponentId="Security/MfaRequiredForAll"/>
+        <Component ExportedId="RequestRateLimitEnabled" ComponentId="Security/RequestRateLimitEnabled"/>
         <Component ExportedId="SecurityAuditEnabled" ComponentId="SecurityAuditEnabled"/>
         <Component ExportedId="SecurityAuditFile" ComponentId="SecurityAuditFile"/>
         <Component ExportedId="ServerConnectionInterface" ComponentId="Server/ServerConnectionInterface"/>
