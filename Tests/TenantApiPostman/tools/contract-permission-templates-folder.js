@@ -1,7 +1,8 @@
 // Builds the folder "33 Contract permission templates": run "node tools/contract-permission-templates-folder.js" after editing it.
-// An organization gives the same permissions to the parties of many contracts by the template of one of its roles:
-// once to all of them, again without a second allocation, and a change of the template changes every allocation.
-// A role whose template is given by itself gives it when the organization signs.
+// An organization gives the same permissions to the parties of many contracts by the template of one of its roles
+// of the parties: the roles of the organization it grants. Once to all of them, again without a second allocation;
+// a change of a granted role changes every allocation by itself. A role whose template is given by itself gives it
+// when the organization signs.
 const fs = require('fs');
 const path = require('path');
 
@@ -104,9 +105,22 @@ function connect(letter, token){
 
 // ---------------------------------------------------------------- roles and contracts
 
-function saveRole(name, roleVar, nameVar, permissions, isAutoGiven, checks){
+// A role of X in the product: a new one gets its id here
+function organizationRole(name, idVar, title, permissions, isUpdate){
+	const mutation = isUpdate ? 'RoleUpdate' : 'RoleAdd';
+	const list = permissions.map((p) => `{id: "${p}", direct: true}`).join(', ');
+	return item(name, `mutation ${mutation} { ${mutation}(input: { id: "{{${idVar}}}", typeId: "Role", productId: "{{product_id}}", item: { id: "{{${idVar}}}", name: "${title} {{ptRun}}", roleId: "PT${title}{{ptRun}}", productId: "{{product_id}}", parentRoles: [], permissions: [${list}] } }) { id } }`, {
+		auth: SESSIONS.A,
+		pre: isUpdate ? [] : [`pm.environment.set(${js(idVar)}, pm.variables.replaceIn('{{$guid}}'));`],
+		test: accepted(mutation, [`pm.test('saved', function () { pm.expect(payload.id, JSON.stringify(payload)).to.eql(pm.environment.get(${js(idVar)})); });`])
+	});
+}
+
+// A role of the parties of X whose template grants the roles of X
+function saveRole(name, roleVar, nameVar, grantedRoleVars, isAutoGiven, checks){
 	const roleId = roleVar ? `roleId: "{{${roleVar}}}", ` : '';
-	return item(name, `mutation SavePartyRole { SavePartyRole(input: { tenantId: "{{ptXId}}", role: { ${roleId}name: "{{${nameVar}}}", isPartyRole: true, isLinkRole: true, templatePermissionIds: ${js(permissions)}, isTemplateAutoGiven: ${isAutoGiven} } }) ${CATALOG_FIELDS} }`, {
+	const granted = grantedRoleVars.map((v) => `"{{${v}}}"`).join(', ');
+	return item(name, `mutation SavePartyRole { SavePartyRole(input: { tenantId: "{{ptXId}}", role: { ${roleId}name: "{{${nameVar}}}", isPartyRole: true, isLinkRole: true, grantedRoleIds: [${granted}], isTemplateAutoGiven: ${isAutoGiven} } }) ${CATALOG_FIELDS} }`, {
 		auth: SESSIONS.A,
 		test: accepted('SavePartyRole', [succeeded('saved'), ...(checks || [])], roleVar ? {} : { [nameVar.replace('Name', 'Id')]: 'payload.itemId' })
 	});
@@ -164,7 +178,8 @@ const items = [
 			"['C1', 'C2', 'C3', 'C4'].forEach(function (c) { pm.environment.set('pt' + c + 'Name', 'PT contract ' + c + ' ' + run); });",
 			"pm.environment.set('ptSubscriberName', 'Subscriber ' + run);",
 			"pm.environment.set('ptAutoName', 'Auto subscriber ' + run);",
-			"pm.environment.set('ptBulkName', 'Bulk subscriber ' + run);"
+			"pm.environment.set('ptBulkName', 'Bulk subscriber ' + run);",
+			"pm.environment.set('ptRun', run);"
 		],
 		test: accepted('Authorization', [], { ptSuToken: 'payload.token' })
 	}),
@@ -184,11 +199,19 @@ const items = [
 	...connect('Y', SESSIONS.B),
 	...connect('Z', SESSIONS.O),
 
-	item('X cannot put a permission it does not hold into a template', `mutation SavePartyRole { SavePartyRole(input: { tenantId: "{{ptXId}}", role: { name: "Too wide", isPartyRole: true, isLinkRole: true, templatePermissionIds: ["/Administration/Roles/Edit/Add"] } }) ${CATALOG_FIELDS} }`, {
+	// The template grants a role of X; X holds the permission of it
+	organizationRole('X creates its role Operator', 'ptOperatorId', 'Operator', [FIRST], false),
+	item('X lists the roles a template may grant', 'query GetPartyRoleGrantableRoles { GetPartyRoleGrantableRoles(input: { tenantId: "{{ptXId}}" }) { roles { roleId permissionIds excludedPermissionIds } errorMessage } }', {
 		auth: SESSIONS.A,
-		test: accepted('SavePartyRole', ["pm.test('refused', function () { pm.expect(payload.success, JSON.stringify(payload)).to.not.eql(true); pm.expect(payload.errorMessage).to.match(/not available to your organization/); });"])
+		test: accepted('GetPartyRoleGrantableRoles', [
+			`pm.test('the Operator gives its permission', function () { const role = (payload.roles || []).find(function (r) { return r.roleId === pm.environment.get('ptOperatorId'); }); pm.expect(role, JSON.stringify(payload)).to.be.an('object'); pm.expect(role.permissionIds).to.eql(${js([FIRST])}); pm.expect(role.excludedPermissionIds || []).to.eql([]); });`
+		])
 	}),
-	saveRole('X creates the role Subscriber with a template', null, 'ptSubscriberName', [FIRST], false),
+	item('X cannot grant a role that is not one of its roles', `mutation SavePartyRole { SavePartyRole(input: { tenantId: "{{ptXId}}", role: { name: "Foreign", isPartyRole: true, isLinkRole: true, grantedRoleIds: ["{{$guid}}"] } }) ${CATALOG_FIELDS} }`, {
+		auth: SESSIONS.A,
+		test: accepted('SavePartyRole', ["pm.test('refused', function () { pm.expect(payload.success, JSON.stringify(payload)).to.not.eql(true); pm.expect(payload.errorMessage).to.match(/not a role of your organization/); });"])
+	}),
+	saveRole('X creates the role Subscriber granting the Operator', null, 'ptSubscriberName', ['ptOperatorId'], false),
 	createContract('C1', 'Y', 'ptSubscriberId'),
 	createContract('C2', 'Z', 'ptSubscriberId'),
 	command('X sends C1', SESSIONS.A, 'SubmitContract', 'C1', 'X'),
@@ -226,15 +249,14 @@ const items = [
 		]
 	}),
 
-	saveRole('X adds a permission to the template', 'ptSubscriberId', 'ptSubscriberName', [FIRST, SECOND], false, [
-		"pm.test('both allocations follow', function () { pm.expect(payload.changedAllocationCount, JSON.stringify(payload)).to.eql(2); pm.expect(payload.failedAllocationMessages || []).to.eql([]); });"
-	]),
+	// The role of X changes: the allocations follow it, the role of the parties is not saved again
+	organizationRole('X adds a permission to its role Operator', 'ptOperatorId', 'Operator', [FIRST, SECOND], true),
 	allocationOf('Y has the changed template in C1', 'C1', 'Y', SESSIONS.B, 'ptSubscriberId', [FIRST, SECOND]),
 	allocationOf('Z has the changed template in C2', 'C2', 'Z', SESSIONS.O, 'ptSubscriberId', [FIRST, SECOND]),
 
 	// The template of a role is given to the parties in this role only; giving to all found sends the filter:
 	// only the parties in the role that match it and have not the template get it
-	saveRole('X creates a second role with a template', null, 'ptBulkName', [FIRST], false),
+	saveRole('X creates a second role with a template', null, 'ptBulkName', ['ptOperatorId'], false),
 	createContract('C4', 'Z', 'ptBulkId'),
 	command('X sends C4', SESSIONS.A, 'SubmitContract', 'C4', 'X'),
 	item('The template of the subscribers lists the subscribers only', 'query GetContractAllocationTargets { GetContractAllocationTargets(input: { tenantId: "{{ptXId}}", templateRoleId: "{{ptSubscriberId}}", filter: { text: "PT contract C" } }) { totalCount targets { contractId granteeRoleId } errorMessage } }', {
@@ -252,7 +274,7 @@ const items = [
 			"pm.test('only the party of C4, in the role', function () { pm.expect(payload.results, JSON.stringify(payload)).to.have.lengthOf(1); pm.expect(payload.results[0].contractId).to.eql(pm.environment.get('ptC4Id')); pm.expect(payload.results[0].status).to.eql('Done'); });"
 		])
 	}),
-	allocationOf('Z has the second template in C4', 'C4', 'Z', SESSIONS.O, 'ptBulkId', [FIRST]),
+	allocationOf('Z has the second template in C4', 'C4', 'Z', SESSIONS.O, 'ptBulkId', [FIRST, SECOND]),
 	item('Given again to all found, nobody is left', `mutation GiveContractPermissionsToMany { GiveContractPermissionsToMany(input: { tenantId: "{{ptXId}}", templateRoleId: "{{ptBulkId}}", allMatching: true, filter: { text: "PT contract C" } }) ${MANY_FIELDS} }`, {
 		auth: SESSIONS.A,
 		test: [
@@ -265,17 +287,17 @@ const items = [
 		auth: SESSIONS.A,
 		test: accepted('GetContractEvents', ["pm.test('given once, changed once', function () { const types = (payload.events || []).map(function (e) { return e.eventType; }); pm.expect(types.filter(function (t) { return t === 'PermissionsGiven'; })).to.have.lengthOf(1); pm.expect(types.filter(function (t) { return t === 'PermissionsChanged'; })).to.have.lengthOf(1); });"])
 	}),
-	saveRole('Saved unchanged, nothing changes', 'ptSubscriberId', 'ptSubscriberName', [FIRST, SECOND], false, [
+	saveRole('Saved unchanged, nothing changes', 'ptSubscriberId', 'ptSubscriberName', ['ptOperatorId'], false, [
 		"pm.test('no allocation changed', function () { pm.expect(payload.changedAllocationCount, JSON.stringify(payload)).to.eql(0); });"
 	]),
 
 	// A template given by itself when X signs
-	saveRole('X creates a role whose template is given by itself', null, 'ptAutoName', [FIRST], true),
+	saveRole('X creates a role whose template is given by itself', null, 'ptAutoName', ['ptOperatorId'], true),
 	createContract('C3', 'Y', 'ptAutoId'),
 	command('X sends C3', SESSIONS.A, 'SubmitContract', 'C3', 'X'),
 	command('Y signs C3', SESSIONS.B, 'SignContract', 'C3', 'Y'),
 	command('X signs C3: the template is given', SESSIONS.A, 'SignContract', 'C3', 'X'),
-	allocationOf('Y has the template of X in C3 without a command', 'C3', 'Y', SESSIONS.B, 'ptAutoId', [FIRST]),
+	allocationOf('Y has the template of X in C3 without a command', 'C3', 'Y', SESSIONS.B, 'ptAutoId', [FIRST, SECOND]),
 
 	item('SU removes the organizations of this folder', 'mutation RemoveElements { RemoveElements(input: { collectionId: "Tenants", elementIds: ["{{ptXId}}", "{{ptYId}}", "{{ptZId}}"] }) { success } }', {
 		auth: '{{ptSuToken}}',

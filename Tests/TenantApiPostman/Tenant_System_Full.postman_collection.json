@@ -63342,7 +63342,8 @@
                                     "['C1', 'C2', 'C3', 'C4'].forEach(function (c) { pm.environment.set('pt' + c + 'Name', 'PT contract ' + c + ' ' + run); });",
                                     "pm.environment.set('ptSubscriberName', 'Subscriber ' + run);",
                                     "pm.environment.set('ptAutoName', 'Auto subscriber ' + run);",
-                                    "pm.environment.set('ptBulkName', 'Bulk subscriber ' + run);"
+                                    "pm.environment.set('ptBulkName', 'Bulk subscriber ' + run);",
+                                    "pm.environment.set('ptRun', run);"
                                 ]
                             }
                         },
@@ -64015,17 +64016,26 @@
                     "response": []
                 },
                 {
-                    "name": "PT X cannot put a permission it does not hold into a template",
+                    "name": "PT X creates its role Operator",
                     "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.environment.set(\"ptOperatorId\", pm.variables.replaceIn('{{$guid}}'));"
+                                ]
+                            }
+                        },
                         {
                             "listen": "test",
                             "script": {
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.SavePartyRole : null;",
-                                    "pm.test(\"SavePartyRole answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
-                                    "pm.test('refused', function () { pm.expect(payload.success, JSON.stringify(payload)).to.not.eql(true); pm.expect(payload.errorMessage).to.match(/not available to your organization/); });"
+                                    "const payload = json.data ? json.data.RoleAdd : null;",
+                                    "pm.test(\"RoleAdd answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('saved', function () { pm.expect(payload.id, JSON.stringify(payload)).to.eql(pm.environment.get(\"ptOperatorId\")); });"
                                 ]
                             }
                         }
@@ -64041,7 +64051,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation SavePartyRole { SavePartyRole(input: { tenantId: \"{{ptXId}}\", role: { name: \"Too wide\", isPartyRole: true, isLinkRole: true, templatePermissionIds: [\"/Administration/Roles/Edit/Add\"] } }) { success itemId errorMessage changedAllocationCount failedAllocationMessages } }",
+                                "query": "mutation RoleAdd { RoleAdd(input: { id: \"{{ptOperatorId}}\", typeId: \"Role\", productId: \"{{product_id}}\", item: { id: \"{{ptOperatorId}}\", name: \"Operator {{ptRun}}\", roleId: \"PTOperator{{ptRun}}\", productId: \"{{product_id}}\", parentRoles: [], permissions: [{id: \"/Administration/Users/View\", direct: true}] } }) { id } }",
                                 "variables": ""
                             }
                         },
@@ -64055,7 +64065,87 @@
                     "response": []
                 },
                 {
-                    "name": "PT X creates the role Subscriber with a template",
+                    "name": "PT X lists the roles a template may grant",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPartyRoleGrantableRoles : null;",
+                                    "pm.test(\"GetPartyRoleGrantableRoles answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('the Operator gives its permission', function () { const role = (payload.roles || []).find(function (r) { return r.roleId === pm.environment.get('ptOperatorId'); }); pm.expect(role, JSON.stringify(payload)).to.be.an('object'); pm.expect(role.permissionIds).to.eql([\"/Administration/Users/View\"]); pm.expect(role.excludedPermissionIds || []).to.eql([]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPartyRoleGrantableRoles { GetPartyRoleGrantableRoles(input: { tenantId: \"{{ptXId}}\" }) { roles { roleId permissionIds excludedPermissionIds } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT X cannot grant a role that is not one of its roles",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SavePartyRole : null;",
+                                    "pm.test(\"SavePartyRole answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('refused', function () { pm.expect(payload.success, JSON.stringify(payload)).to.not.eql(true); pm.expect(payload.errorMessage).to.match(/not a role of your organization/); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{ptAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SavePartyRole { SavePartyRole(input: { tenantId: \"{{ptXId}}\", role: { name: \"Foreign\", isPartyRole: true, isLinkRole: true, grantedRoleIds: [\"{{$guid}}\"] } }) { success itemId errorMessage changedAllocationCount failedAllocationMessages } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "PT X creates the role Subscriber granting the Operator",
                     "event": [
                         {
                             "listen": "test",
@@ -64082,7 +64172,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation SavePartyRole { SavePartyRole(input: { tenantId: \"{{ptXId}}\", role: { name: \"{{ptSubscriberName}}\", isPartyRole: true, isLinkRole: true, templatePermissionIds: [\"/Administration/Users/View\"], isTemplateAutoGiven: false } }) { success itemId errorMessage changedAllocationCount failedAllocationMessages } }",
+                                "query": "mutation SavePartyRole { SavePartyRole(input: { tenantId: \"{{ptXId}}\", role: { name: \"{{ptSubscriberName}}\", isPartyRole: true, isLinkRole: true, grantedRoleIds: [\"{{ptOperatorId}}\"], isTemplateAutoGiven: false } }) { success itemId errorMessage changedAllocationCount failedAllocationMessages } }",
                                 "variables": ""
                             }
                         },
@@ -64591,18 +64681,24 @@
                     "response": []
                 },
                 {
-                    "name": "PT X adds a permission to the template",
+                    "name": "PT X adds a permission to its role Operator",
                     "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": []
+                            }
+                        },
                         {
                             "listen": "test",
                             "script": {
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.SavePartyRole : null;",
-                                    "pm.test(\"SavePartyRole answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
-                                    "pm.test(\"saved\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });",
-                                    "pm.test('both allocations follow', function () { pm.expect(payload.changedAllocationCount, JSON.stringify(payload)).to.eql(2); pm.expect(payload.failedAllocationMessages || []).to.eql([]); });"
+                                    "const payload = json.data ? json.data.RoleUpdate : null;",
+                                    "pm.test(\"RoleUpdate answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('saved', function () { pm.expect(payload.id, JSON.stringify(payload)).to.eql(pm.environment.get(\"ptOperatorId\")); });"
                                 ]
                             }
                         }
@@ -64618,7 +64714,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation SavePartyRole { SavePartyRole(input: { tenantId: \"{{ptXId}}\", role: { roleId: \"{{ptSubscriberId}}\", name: \"{{ptSubscriberName}}\", isPartyRole: true, isLinkRole: true, templatePermissionIds: [\"/Administration/Users/View\",\"/Administration/Groups/View\"], isTemplateAutoGiven: false } }) { success itemId errorMessage changedAllocationCount failedAllocationMessages } }",
+                                "query": "mutation RoleUpdate { RoleUpdate(input: { id: \"{{ptOperatorId}}\", typeId: \"Role\", productId: \"{{product_id}}\", item: { id: \"{{ptOperatorId}}\", name: \"Operator {{ptRun}}\", roleId: \"PTOperator{{ptRun}}\", productId: \"{{product_id}}\", parentRoles: [], permissions: [{id: \"/Administration/Users/View\", direct: true}, {id: \"/Administration/Groups/View\", direct: true}] } }) { id } }",
                                 "variables": ""
                             }
                         },
@@ -64745,7 +64841,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation SavePartyRole { SavePartyRole(input: { tenantId: \"{{ptXId}}\", role: { name: \"{{ptBulkName}}\", isPartyRole: true, isLinkRole: true, templatePermissionIds: [\"/Administration/Users/View\"], isTemplateAutoGiven: false } }) { success itemId errorMessage changedAllocationCount failedAllocationMessages } }",
+                                "query": "mutation SavePartyRole { SavePartyRole(input: { tenantId: \"{{ptXId}}\", role: { name: \"{{ptBulkName}}\", isPartyRole: true, isLinkRole: true, grantedRoleIds: [\"{{ptOperatorId}}\"], isTemplateAutoGiven: false } }) { success itemId errorMessage changedAllocationCount failedAllocationMessages } }",
                                 "variables": ""
                             }
                         },
@@ -64979,7 +65075,7 @@
                                     "const given = ((payload.contract && payload.contract.allocations) || []).filter(function (a) { return a.grantorTenantId === pm.environment.get('ptXId'); });",
                                     "pm.test('one allocation of X', function () { pm.expect(given, JSON.stringify(payload)).to.have.lengthOf(1); });",
                                     "pm.test('by the template', function () { pm.expect(given[0].templateRoleId).to.eql(pm.environment.get(\"ptBulkId\")); pm.expect(given[0].templateRoleName).to.be.a('string').and.not.empty; });",
-                                    "pm.test('with the permissions of the template', function () { pm.expect(given[0].permissionIds.slice().sort()).to.eql([\"/Administration/Users/View\"]); });"
+                                    "pm.test('with the permissions of the template', function () { pm.expect(given[0].permissionIds.slice().sort()).to.eql([\"/Administration/Groups/View\",\"/Administration/Users/View\"]); });"
                                 ]
                             }
                         }
@@ -65115,7 +65211,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation SavePartyRole { SavePartyRole(input: { tenantId: \"{{ptXId}}\", role: { roleId: \"{{ptSubscriberId}}\", name: \"{{ptSubscriberName}}\", isPartyRole: true, isLinkRole: true, templatePermissionIds: [\"/Administration/Users/View\",\"/Administration/Groups/View\"], isTemplateAutoGiven: false } }) { success itemId errorMessage changedAllocationCount failedAllocationMessages } }",
+                                "query": "mutation SavePartyRole { SavePartyRole(input: { tenantId: \"{{ptXId}}\", role: { roleId: \"{{ptSubscriberId}}\", name: \"{{ptSubscriberName}}\", isPartyRole: true, isLinkRole: true, grantedRoleIds: [\"{{ptOperatorId}}\"], isTemplateAutoGiven: false } }) { success itemId errorMessage changedAllocationCount failedAllocationMessages } }",
                                 "variables": ""
                             }
                         },
@@ -65156,7 +65252,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation SavePartyRole { SavePartyRole(input: { tenantId: \"{{ptXId}}\", role: { name: \"{{ptAutoName}}\", isPartyRole: true, isLinkRole: true, templatePermissionIds: [\"/Administration/Users/View\"], isTemplateAutoGiven: true } }) { success itemId errorMessage changedAllocationCount failedAllocationMessages } }",
+                                "query": "mutation SavePartyRole { SavePartyRole(input: { tenantId: \"{{ptXId}}\", role: { name: \"{{ptAutoName}}\", isPartyRole: true, isLinkRole: true, grantedRoleIds: [\"{{ptOperatorId}}\"], isTemplateAutoGiven: true } }) { success itemId errorMessage changedAllocationCount failedAllocationMessages } }",
                                 "variables": ""
                             }
                         },
@@ -65348,7 +65444,7 @@
                                     "const given = ((payload.contract && payload.contract.allocations) || []).filter(function (a) { return a.grantorTenantId === pm.environment.get('ptXId'); });",
                                     "pm.test('one allocation of X', function () { pm.expect(given, JSON.stringify(payload)).to.have.lengthOf(1); });",
                                     "pm.test('by the template', function () { pm.expect(given[0].templateRoleId).to.eql(pm.environment.get(\"ptAutoId\")); pm.expect(given[0].templateRoleName).to.be.a('string').and.not.empty; });",
-                                    "pm.test('with the permissions of the template', function () { pm.expect(given[0].permissionIds.slice().sort()).to.eql([\"/Administration/Users/View\"]); });"
+                                    "pm.test('with the permissions of the template', function () { pm.expect(given[0].permissionIds.slice().sort()).to.eql([\"/Administration/Groups/View\",\"/Administration/Users/View\"]); });"
                                 ]
                             }
                         }
