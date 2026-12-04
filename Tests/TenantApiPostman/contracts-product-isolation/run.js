@@ -192,6 +192,25 @@ lib.runSuite({ name: 'Contract product isolation', className: 'ContractProductIs
 				assert.equal(selected.ok, product === p);
 			}
 		});
+		const receive = (actor, contractId, allocation, inherit, groupIds) => act('SetContractAllocationGroups', `mutation { SetContractAllocationGroups(input: { tenantId: ${str(b.tenantId)}, contractId: ${str(contractId)}, allocationId: ${str(allocation)}, inherit: ${inherit}, groupIds: ${JSON.stringify(groupIds)} }) { success errorMessage } }`, actor);
+		const receivedIds = async actor => (await act('GetContracts', `query { GetContracts(input: { tenantId: ${str(b.tenantId)} }) { receivedGroupIds errorMessage } }`, actor)).receivedGroupIds || [];
+		const entersA = async () => {
+			const actor = await signIn(b, p);
+			return (await act('SelectTenant', `mutation { SelectTenant(input: { tenantId: ${str(a.tenantId)} }) { ok errorMessage } }`, actor)).ok;
+		};
+		await test('Groups chosen for the whole organization hold only in their product', async () => {
+			const inherited = await receive(bP, id, allocationId, true, []);
+			assert.ok(inherited.success, inherited.errorMessage);
+			assert.equal(await entersA(), false, 'Without a choice nobody receives the permissions');
+			const chosenQ = await receive(bQ, '', '', false, [groupId]);
+			assert.ok(chosenQ.success, chosenQ.errorMessage);
+			assert.deepEqual([await receivedIds(bP), await receivedIds(bQ)], [[], [groupId]]);
+			assert.equal(await entersA(), false, 'The choice of another product must not give access');
+			const chosenP = await receive(bP, '', '', false, [groupId]);
+			assert.ok(chosenP.success, chosenP.errorMessage);
+			assert.deepEqual(await receivedIds(bP), [groupId]);
+			assert.equal(await entersA(), true, 'The choice of the contract product gives access');
+		});
 		await test('Document exchange relationships stay in their contract product', async () => {
 			const related = actor => act('GetRelatedTenants', `query { GetRelatedTenants(input: { tenantId: ${str(a.tenantId)} }) { relatedTenants { tenantId sharingContractIds } errorMessage } }`, actor);
 			const rows = await Promise.all([related(aP), related(aQ), related(aPuma)]);
