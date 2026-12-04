@@ -143,6 +143,8 @@ For the current state, see:
 To stay informed about security updates:
 - Watch this repository for security advisories (*Watch* → *Custom* → *Security alerts*)
 - Check the [CHANGELOG](Docs/CHANGELOG.md) for security-related updates, listed under *Security*
+- Check the signature of every download before installing it: see
+  [Release Integrity](Docs/Security/ReleaseIntegrity.md#checking-a-release)
 
 ## Contact
 
