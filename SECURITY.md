@@ -134,6 +134,7 @@ authentication and authorization systems; where personal data is processed, the 
 
 For the current state, see:
 - [Vulnerability Handling and Reporting](Docs/Security/VulnerabilityHandling.md)
+- [Cybersecurity Risk Analysis](Docs/Security/RiskAnalysis.md)
 - [Software Bill of Materials (SBOM)](Docs/SBOM.json)
 - [Dependencies Documentation](Docs/Dependencies.md)
 - [Changelog](Docs/CHANGELOG.md)
