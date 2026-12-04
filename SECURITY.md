@@ -134,7 +134,8 @@ authentication and authorization systems; where personal data is processed, the 
 
 For the current state, see:
 - [Vulnerability Handling and Reporting](Docs/Security/VulnerabilityHandling.md)
-- [Software Bill of Materials (SBOM)](Docs/SBOM.json)
+- [Software Bill of Materials (SBOM)](Docs/Security/Sbom.md): curated list [Docs/SBOM.json](Docs/SBOM.json), the SBOM of each
+  release with exact versions is published with the release
 - [Dependencies Documentation](Docs/Dependencies.md)
 - [Changelog](Docs/CHANGELOG.md)
 

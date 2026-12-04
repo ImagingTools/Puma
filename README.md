@@ -65,8 +65,7 @@ All versions are listed in [Docs/Dependencies.md](Docs/Dependencies.md).
 
 ### Build Instructions
 
-The project uses CMake as the primary build system. The CMake root is `Build/CMake`; the Conan recipe
-(`conanfile.py`) builds from the same directory and resolves the dependencies.
+The project uses CMake as the primary build system. The CMake root is `Build/CMake`.
 
 #### Windows
 ```cmd
@@ -156,7 +155,7 @@ The project includes a comprehensive testing framework (`pumatest`) with test ca
 ## License
 
 Puma is proprietary software of ImagingTools GmbH, licensed under the Enterprise License Agreement in
-[LICENSE](LICENSE) (SPDX: `LicenseRef-Puma-Commercial`, as in `conanfile.py` and [Docs/SBOM.json](Docs/SBOM.json)).
+[LICENSE](LICENSE) (SPDX: `LicenseRef-Puma-Commercial`, as in [Docs/SBOM.json](Docs/SBOM.json)).
 
 For information about third-party dependencies and their licenses, see [Docs/Dependencies.md](Docs/Dependencies.md).
 

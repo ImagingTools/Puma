@@ -27,6 +27,9 @@ feasible, free of charge and separate from feature releases. The supported versi
 
 ### Added
 
+- Every build writes its SBOM (SPDX 2.3) with the exact versions of all components, ImtCore and ACF included;
+  the CMake build collects them, release builds (`PUMA_SBOM_STRICT=ON`) fail if a version is missing. See
+  [Security/Sbom.md](Security/Sbom.md).
 - This changelog and the vulnerability handling process ([Security/VulnerabilityHandling.md](Security/VulnerabilityHandling.md)) (#97).
 
 ### Changed
