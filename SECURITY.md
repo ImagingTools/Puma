@@ -61,8 +61,9 @@ When using Puma, we recommend following these security best practices:
 
 ### SSL/TLS Configuration
 
-- Always use SSL/TLS for production deployments
-- Use strong cipher suites and disable weak protocols (SSLv3, TLS 1.0, TLS 1.1)
+- Always use SSL/TLS for production deployments. Without SSL the server accepts connections from the local host only;
+  see [Docs/TransportSecurity.md](Docs/TransportSecurity.md)
+- TLS 1.2 is the minimum; settings with TLS 1.0 or 1.1 are raised to TLS 1.2 or later
 - Keep OpenSSL libraries up to date
 - Validate and use proper certificate management
 
