@@ -2,7 +2,7 @@
 
 Puma shows a configurable notification on the sign-in page before anybody signs in. Requires ImtCore #1252.
 
-## Settings (group "Sign-in")
+## Settings (page "Security", group "Sign-in")
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ must send it.
 
 ## Wiring
 
-- `PumaSignInSettings` (element `SignIn` of `PumaSettings`): the text and the acceptance setting.
+- `PumaSignInSettings` (element `SignIn` of `PumaSecuritySettings`, the page "Security"): the text and the acceptance setting.
 - `PumaServerBase` → `PumaHandlers` → `RootDataController` → `Authorization/AuthorizationController`:
   `SystemUseNotificationTextParam`, `SystemUseNotificationAcknowledgmentParam`; `GetSystemUseNotification` in its
   `CommandIds`.

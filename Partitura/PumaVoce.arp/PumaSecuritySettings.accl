@@ -8,10 +8,16 @@
         </VersionInfos>
     </AcfHeader>
     <PositionMap>
-        <Element ComponentName="MfaRequiredForAdministrators" X="300" Y="400" Note=""/>
-        <Element ComponentName="MfaRequiredForAll" X="550" Y="400" Note=""/>
-        <Element ComponentName="RequestRateLimitEnabled" X="800" Y="400" Note=""/>
-        <Element ComponentName="Security" X="550" Y="200" Note=""/>
+        <Element ComponentName="ExemptClients" X="925" Y="375" Note=""/>
+        <Element ComponentName="PasswordPolicy" X="425" Y="225" Note=""/>
+        <Element ComponentName="RequestLimit" X="675" Y="225" Note=""/>
+        <Element ComponentName="RequestRateLimitEnabled" X="425" Y="375" Note=""/>
+        <Element ComponentName="Security" X="675" Y="75" Note=""/>
+        <Element ComponentName="SecurityAudit" X="925" Y="225" Note=""/>
+        <Element ComponentName="SecurityAuditEnabled" X="925" Y="500" Note=""/>
+        <Element ComponentName="SecurityAuditFile" X="1175" Y="500" Note=""/>
+        <Element ComponentName="SignIn" X="175" Y="225" Note=""/>
+        <Element ComponentName="TrustedProxies" X="675" Y="375" Note=""/>
     </PositionMap>
     <EmbeddedRegistries/>
 </Acf>

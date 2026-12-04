@@ -44,7 +44,7 @@ takes effect without a restart:
 | Minimum password age (days) | 0 | 0 = off |
 | Maximum password age (days) | 0 | 0 = never |
 
-An empty value or a value that is not a whole number falls back to the composite: minimum length 12, history 5, ages off.
+A value without a setting falls back to the composite: minimum length 12, history 5, ages off. The configurator accepts only whole numbers in the bounds above; the server bounds a value from elsewhere again.
 
 Existing passwords stay valid when a rule becomes stricter. The rules apply to the next password a user sets. A shorter
 maximum age, however, makes old passwords expire at the next sign-in.
@@ -53,7 +53,7 @@ maximum age, however, makes old passwords expire at the next sign-in.
 
 | File | Change |
 | --- | --- |
-| `PumaSettings.acc` | Text parameters `MinPasswordLength`, `PasswordHistoryDepth`, `MinPasswordAge`, `MaxPasswordAge` in the group `PasswordPolicy` of `Preferences` |
+| `PumaPasswordPolicySettings.acc` | Whole-number parameters (`ImtCorePck/TextStoredNumericParam` with `NumericConstraints` of precision 0, stored under the `Text` tag as before) `MinPasswordLength`, `PasswordHistoryDepth`, `MinPasswordAge`, `MaxPasswordAge` in the group "Password Policy" of the page "Security" (`PumaSecuritySettings`); their constraints are the bounds of the configurator |
 | `PumaServerBase.acc` | Passes the settings to `PumaHandlers`. The user editor service gets `PumaHandlers/PasswordPolicy`. |
 | `PumaHandlers.acc`, `RootDataController.acc` | Pass the settings on to `UsersPage`, set the minimum length 12 and the list of frequently used passwords, and export the policy |
 | `Authorization.acc` | `AuthorizationController` and `GqlJwtSessionController` take the policy (`PasswordPolicy`) |

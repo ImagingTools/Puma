@@ -32,6 +32,7 @@
                                 <Value>ImtCoreQmlInitializer/StaticQmlBaseTypeRegistrator</Value>
                                 <Value>ImtCoreQmlInitializer/StaticQmlModuleRegistrator</Value>
                                 <Value>ImtCoreQmlInitializer/StaticQmlTypeRegistrator</Value>
+                                <Value>SecretStoreController</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -96,6 +97,18 @@
                     </AttributeInfo>
                     <AttributeInfo Id="TranslationManager" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="Application/ApplicationLocalization"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="SecretStoreController" PackageId="ImtServerAppPck" ComponentId="SecretStoreQmlController">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="Application/TextFileLog"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="SecretStore" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/SecretStore"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
