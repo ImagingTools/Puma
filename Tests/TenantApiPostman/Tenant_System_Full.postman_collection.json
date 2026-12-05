@@ -48796,7 +48796,9 @@
                                     "pm.environment.set('stRemovedInstanceId', require('uuid').v4());",
                                     "pm.environment.set('stRemovedSecret', Array.from({ length: 64 }, function () { return '0123456789abcdef'[Math.floor(Math.random() * 16)]; }).join(''));",
                                     "pm.environment.set('stOtherInstanceId', require('uuid').v4());",
-                                    "pm.environment.set('stOtherSecret', Array.from({ length: 64 }, function () { return '0123456789abcdef'[Math.floor(Math.random() * 16)]; }).join(''));"
+                                    "pm.environment.set('stOtherSecret', Array.from({ length: 64 }, function () { return '0123456789abcdef'[Math.floor(Math.random() * 16)]; }).join(''));",
+                                    "pm.environment.set('stCyrInstanceId', require('uuid').v4());",
+                                    "pm.environment.set('stCyrSecret', Array.from({ length: 64 }, function () { return '0123456789abcdef'[Math.floor(Math.random() * 16)]; }).join(''));"
                                 ]
                             }
                         },
@@ -53448,6 +53450,132 @@
                             "mode": "graphql",
                             "graphql": {
                                 "query": "query ServerInstancesList { ServerInstancesList(input: { viewParams: { offset: 0, count: -1, filterModel: { textFilter: { text: \"st%\", fieldIds: [\"instanceName\"] } } } }) { items { id typeId instanceName status clientProductId lastSeenAt firstSeenAt verificationCode } notification { totalCount } } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "ST: a server with a Cyrillic name registers itself",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data && json.data.RequestServerEnrollment;",
+                                    "pm.test('RequestServerEnrollment answered', function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('waits for the authorization, without a token', function () { pm.expect(payload.status).to.eql('Pending'); pm.expect(payload.token).to.not.exist; pm.expect(payload.serverTokensEnabled).to.eql(true); pm.expect(payload.verificationCode).to.match(/^[0-9A-F]{4}-[0-9A-F]{4}$/); });",
+                                    "pm.environment.set('stCyrCode', payload.verificationCode);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation RequestServerEnrollment { RequestServerEnrollment(input: { productId: \"StCyr{{stRun}}\", instanceId: \"{{stCyrInstanceId}}\", instanceName: \"Сервер Москва\", productName: \"StCyr server\", productVersion: \"1\", hostName: \"postman\", secret: \"{{stCyrSecret}}\" }) { status clientProductId verificationCode token serverTokensEnabled } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "ST: the collection finds a Cyrillic name as typed",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.request.headers.upsert({ key: 'clientProductId', value: pm.variables.replaceIn('StCyr{{stRun}}') });"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data && json.data.ServerInstancesList;",
+                                    "pm.test('ServerInstancesList answered', function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "const names = (payload.items || []).map(function (i) { return i.instanceName; });",
+                                    "pm.test('found by a part of the name', function () { pm.expect(names, JSON.stringify(payload.items)).to.eql([\"Сервер Москва\"]); pm.expect(payload.notification.totalCount).to.eql(1); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{su_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query ServerInstancesList { ServerInstancesList(input: { viewParams: { offset: 0, count: -1, filterModel: { textFilter: { text: \"Москва\", fieldIds: [\"instanceName\"] } } } }) { items { id typeId instanceName status clientProductId lastSeenAt firstSeenAt verificationCode } notification { totalCount } } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "ST cleanup: su removes the server with the Cyrillic name",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data && json.data.RemoveServerInstance;",
+                                    "pm.test('RemoveServerInstance answered', function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('removed', function () { pm.expect(payload.success).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{su_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation RemoveServerInstance { RemoveServerInstance(input: { id: \"{{stCyrInstanceId}}\" }) { success } }",
                                 "variables": ""
                             }
                         },

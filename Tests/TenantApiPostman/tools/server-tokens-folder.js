@@ -6,11 +6,11 @@ const path = require('path');
 const collectionPath = path.join(__dirname, '..', 'Tenant_System_Full.postman_collection.json');
 
 // Shared clients stay registered; only these probe products belong to this run.
-const probeProducts = ['StProbe', 'StAdded', 'StOther'];
+const probeProducts = ['StProbe', 'StAdded', 'StOther', 'StCyr'];
 const clientProductId = (id) => probeProducts.includes(id) ? `${id}{{stRun}}` : id;
 
 function item(name, query, options = {}){
-	query = query.replace(/"(StProbe|StAdded|StOther)"/g, (_, id) => `"${clientProductId(id)}"`);
+	query = query.replace(/"(StProbe|StAdded|StOther|StCyr)"/g, (_, id) => `"${clientProductId(id)}"`);
 	const headers = [];
 	if (options.auth){
 		headers.push({ key: 'x-authentication-token', value: options.auth });
@@ -161,7 +161,7 @@ const st = [];
 // The actors
 st.push(item('ST seed: auth su', 'query Authorization { Authorization(input: { login: "{{su_login}}", password: "{{su_password}}", productId: "Puma" }) { token userId } }', {
 	pre: ["pm.environment.set('product_id', 'Puma');", "pm.environment.set('stRun', pm.variables.replaceIn('{{$guid}}').replace(/-/g, ''));", "pm.environment.set('stCard', pm.variables.replaceIn('{{$guid}}'));", "pm.environment.set('stCard2', pm.variables.replaceIn('{{$guid}}'));", "['stAddedCard', 'stToken', 'stSecondToken', 'stRemovedToken', 'stAgainToken'].forEach(function (key) { pm.environment.unset(key); });",
-		...['stProbe', 'stSecond', 'stEdit', 'stAdded', 'stAdded2', 'stRemoved', 'stOther'].flatMap(newServer)],
+		...['stProbe', 'stSecond', 'stEdit', 'stAdded', 'stAdded2', 'stRemoved', 'stOther', 'stCyr'].flatMap(newServer)],
 	test: [
 		'const auth = pm.response.json().data.Authorization;',
 		"pm.test('su authorized', function () { pm.expect(auth.token).to.be.a('string').and.not.empty; });",
@@ -467,6 +467,13 @@ st.push(item('ST: the collection takes the search text literally', instancesList
 	auth: '{{su_token}}', pre: ofProduct('StProbe'),
 	test: onlyNames('a wildcard finds nothing', [])
 }));
+// A name in other letters than Latin is found as typed, on PostgreSQL and on SQLite
+st.push(item('ST: a server with a Cyrillic name registers itself', enroll('stCyr', 'StCyr').replace('instanceName: "stCyr"', 'instanceName: "Сервер Москва"'), { test: accepted('RequestServerEnrollment', pending('stCyr')) }));
+st.push(item('ST: the collection finds a Cyrillic name as typed', instancesList('{ textFilter: { text: "Москва", fieldIds: ["instanceName"] } }'), {
+	auth: '{{su_token}}', pre: ofProduct('StCyr'),
+	test: onlyNames('found by a part of the name', ['Сервер Москва'])
+}));
+st.push(item('ST cleanup: su removes the server with the Cyrillic name', byId('RemoveServerInstance', 'stCyr'), { auth: '{{su_token}}', test: success('RemoveServerInstance', 'removed') }));
 st.push(item('ST: the collection finds nothing by a field that is no column', instancesList(fieldFilter('verificationCode', 'x')), {
 	auth: '{{su_token}}', pre: ofProduct('StProbe'),
 	test: onlyNames('no rows', [])
