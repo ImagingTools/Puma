@@ -16,10 +16,9 @@
 
 'use strict';
 
-const crypto = require('crypto');
 const {
 	wsUrl, suLogin, suPassword, productId,
-	gqlString, gql, login,
+	gqlString, gql, login, enrollServer, removeServer,
 	SubscriptionSession, notificationOf,
 	assert, test, requires, runSuite
 } = require('./ws-lib');
@@ -143,13 +142,8 @@ runSuite({ name: 'Notification center WebSocket suite', className: 'Notification
 	const su = await login(suLogin, suPassword);
 
 	for (const product of [sender, otherSender]) {
-		const card = crypto.randomUUID();
-		await act('ConnectedProductAdd',
-			`mutation ConnectedProductAdd { ConnectedProductAdd(input: { id: ${gqlString(card)}, typeId: "ConnectedProduct",` +
-			` item: { id: ${gqlString(card)}, productId: ${gqlString(product.product)}, name: ${gqlString(product.product)} } }) { id } }`, su.token);
-		product.token = (await act('CreateServerToken',
-			`mutation CreateServerToken { CreateServerToken(input: { clientProductId: ${gqlString(product.product)}, name: "ws notification center",` +
-			' scopes: [] }) { token } }', su.token)).token;
+		product.server = await enrollServer(product.product, [], su.token);
+		product.token = product.server.token;
 	}
 
 	const createUser = async (role) => {
@@ -287,5 +281,8 @@ runSuite({ name: 'Notification center WebSocket suite', className: 'Notification
 
 	for (const s of sessions) {
 		s.session.close();
+	}
+	for (const product of [sender, otherSender]) {
+		await removeServer(product.server, su.token);
 	}
 });

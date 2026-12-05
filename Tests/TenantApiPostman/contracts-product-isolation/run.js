@@ -57,11 +57,8 @@ lib.runSuite({ name: 'Contract product isolation', className: 'ContractProductIs
 	const su = { product: 'Puma', token: auth.token };
 	try {
 		for (const product of products) {
-			await act('AddServerTokenClient', `mutation { AddServerTokenClient(input: { clientProductId: ${str(product.product)}, name: "Contracts isolation" }) { success } }`, su);
-			const credential = await act('CreateServerToken', `mutation { CreateServerToken(input: { clientProductId: ${str(product.product)}, name: "Contracts isolation", scopes: [] }) { id token success } }`, su);
-			assert.ok(credential.success && credential.token, 'The product server credential must be issued');
-			product.server = credential.token;
-			product.credentialId = credential.id;
+			product.instance = await lib.enrollServer(product.product, [], su.token);
+			product.server = product.instance.token;
 			const published = await act('PublishProductPermissions', `mutation { PublishProductPermissions(input: { productId: ${str(product.product)}, tree: { groups: [{ groupId: "Administration", groupName: "Administration", entries: [{ permissionId: ${str(right)}, displayName: "View users" }] }] } }) { success } }`, { ...product, token: product.server });
 			assert.ok(published.success, 'The product tree must be published');
 		}
@@ -247,9 +244,8 @@ lib.runSuite({ name: 'Contract product isolation', className: 'ContractProductIs
 	} finally {
 		for (const socket of sockets) { socket.close(); }
 		for (const product of products) {
-			if (product.credentialId) {
-				await act('RevokeServerToken', `mutation { RevokeServerToken(input: { id: ${str(product.credentialId)} }) { success } }`, su);
-				await act('DeleteServerToken', `mutation { DeleteServerToken(input: { id: ${str(product.credentialId)} }) { success } }`, su);
+			if (product.instance) {
+				await lib.removeServer(product.instance, su.token);
 			}
 		}
 		if (tenants.length) {
