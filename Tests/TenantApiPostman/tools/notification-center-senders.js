@@ -87,6 +87,33 @@ function readThroughServer(item, token = '{{nc_server_token}}', product = '{{nc_
 
 // ---------------------------------------------------------------- 00 Bootstrap: the senders
 
+// A server of each sender registers itself, su authorizes it without permissions, its next request brings the token
+const senderServers = [
+	{ key: 'nc_sender', product: '{{nc_product}}', name: 'the server of the sender', token: 'nc_server_token', check: 'own-product notifications need no product permissions' },
+	{ key: 'nc_wrong', product: '{{nc_other}}', name: 'a server of a different sender', token: 'nc_wrong_sender_token', check: 'the other sender holds no product permissions' },
+	{ key: 'nc_other', product: '{{nc_other}}', name: 'the server of the second product', token: 'nc_other_token', check: 'the second sender needs no product permissions' }
+];
+const enrollQuery = (server) => `mutation RequestServerEnrollment { RequestServerEnrollment(input: { productId: "${server.product}", instanceId: "{{${server.key}_instance}}", instanceName: "${server.key}", productName: "Notification sender", productVersion: "1", hostName: "postman", secret: "{{${server.key}_secret}}" }) { status token } }`;
+const suHeader = () => [{ key: 'x-authentication-token', value: '{{nc_su_token}}' }];
+
+function enrollment(server){
+	const register = newItem(`Registration of ${server.name}`, enrollQuery(server), [],
+		["const p = payload('RequestServerEnrollment');", "pm.test('waits for the authorization', function () { pm.expect(p.status).to.eql('Pending'); pm.expect(p.token).to.not.exist; });"]);
+	register.event.unshift({ listen: 'prerequest', script: { type: 'text/javascript', exec: [
+		`pm.environment.set('${server.key}_instance', require('uuid').v4());`,
+		`pm.environment.set('${server.key}_secret', Array.from({ length: 64 }, function () { return '0123456789abcdef'[Math.floor(Math.random() * 16)]; }).join(''));`
+	] } });
+	return [
+		register,
+		newItem(`Authorization of ${server.name}`,
+			`mutation AuthorizeServerInstance { AuthorizeServerInstance(input: { id: "{{${server.key}_instance}}", scopes: [] }) { success scopes } }`, suHeader(),
+			["const p = payload('AuthorizeServerInstance');", `pm.test('${server.check}', function () { pm.expect(p.success).to.eql(true); pm.expect(p.scopes).to.eql([]); });`]),
+		newItem(`The token of ${server.name}`, enrollQuery(server), [],
+			["const p = payload('RequestServerEnrollment');", "pm.test('authorized, the token is given', function () { pm.expect(p.status).to.eql('Authorized'); pm.expect(p.token).to.match(/^imt_srv_/); });",
+				`pm.environment.set('${server.token}', p.token);`])
+	];
+}
+
 const bootstrap = folder('00');
 bootstrap.item = bootstrap.item.filter((i) => i.name !== 'Authorization alice in product ProLife');
 const senderItems = [
@@ -98,23 +125,9 @@ const senderItems = [
 		'mutation ConnectedProductAdd { ConnectedProductAdd(input: { id: "{{nc_other_card}}", typeId: "ConnectedProduct", item: { id: "{{nc_other_card}}", productId: "{{nc_other}}", name: "Second sender" } }) { id } }',
 		[{ key: 'x-authentication-token', value: '{{nc_su_token}}' }],
 		["const p = payload('ConnectedProductAdd');", "pm.test('connected', function () { pm.expect(p.id).to.eql(env('nc_other_card')); });"]),
-	newItem('The token of the server of the sender',
-		'mutation CreateServerToken { CreateServerToken(input: { clientProductId: "{{nc_product}}", name: "nc sender", scopes: [] }) { id token scopes } }',
-		[{ key: 'x-authentication-token', value: '{{nc_su_token}}' }],
-		["const p = payload('CreateServerToken');", "pm.test('own-product notifications need no product permissions', function () { pm.expect(p.scopes).to.eql([]); pm.expect(p.token).to.match(/^imt_srv_/); });",
-			"pm.environment.set('nc_server_token', p.token);", "pm.environment.set('nc_server_token_id', p.id);"]),
-	newItem('A token of a different sender',
-		'mutation CreateServerToken { CreateServerToken(input: { clientProductId: "{{nc_other}}", name: "nc different sender", scopes: [] }) { id token scopes } }',
-		[{ key: 'x-authentication-token', value: '{{nc_su_token}}' }],
-		["const p = payload('CreateServerToken');", "pm.test('the other sender holds no product permissions', function () { pm.expect(p.scopes).to.eql([]); pm.expect(p.token).to.match(/^imt_srv_/); });",
-			"pm.environment.set('nc_wrong_sender_token', p.token);"]),
-	newItem('The token of the server of the second product',
-		'mutation CreateServerToken { CreateServerToken(input: { clientProductId: "{{nc_other}}", name: "nc second sender", scopes: [] }) { id token scopes } }',
-		[{ key: 'x-authentication-token', value: '{{nc_su_token}}' }],
-		["const p = payload('CreateServerToken');", "pm.test('the second sender needs no product permissions', function () { pm.expect(p.scopes).to.eql([]); pm.expect(p.token).to.match(/^imt_srv_/); });",
-			"pm.environment.set('nc_other_token', p.token);"])
+	...senderServers.flatMap(enrollment)
 ];
-const senderNames = new Set(senderItems.map((i) => i.name).concat('A token of the sender that may not send'));
+const senderNames = new Set(senderItems.map((i) => i.name).concat('A token of the sender that may not send', 'The token of the server of the sender', 'A token of a different sender', 'The token of the server of the second product'));
 bootstrap.item = bootstrap.item.filter((i) => !senderNames.has(i.name));
 const suIndex = bootstrap.item.findIndex((i) => i.name === 'Authorization SU');
 bootstrap.item.splice(suIndex + 1, 0, ...senderItems);
@@ -231,14 +244,18 @@ for (const name of ['Carol in A has it', 'A removed member lost the notification
 	}
 }
 
-// ---------------------------------------------------------------- the tokens of the senders are revoked at the end
+// ---------------------------------------------------------------- the senders and their servers are removed at the end
 
 const cleanupName = 'The tokens of the senders are revoked';
-if (!organizations.item.some((i) => i.name === cleanupName)){
-	organizations.item.push(newItem(cleanupName,
-		'mutation RemoveElements { RemoveElements(input: { collectionId: "ConnectedProducts", elementIds: ["{{nc_product_card}}", "{{nc_other_card}}"] }) { success } }',
-		[{ key: 'x-authentication-token', value: '{{nc_su_token}}' }],
-		["const p = payload('RemoveElements');", "pm.test('both senders removed with their tokens', function () { pm.expect(p.success).to.eql(true); });"]));
+organizations.item = organizations.item.filter((i) => i.name !== cleanupName && !i.name.startsWith('Removal of '));
+organizations.item.push(newItem(cleanupName,
+	'mutation RemoveElements { RemoveElements(input: { collectionId: "ConnectedProducts", elementIds: ["{{nc_product_card}}", "{{nc_other_card}}"] }) { success } }',
+	suHeader(),
+	["const p = payload('RemoveElements');", "pm.test('both senders removed with their tokens', function () { pm.expect(p.success).to.eql(true); });"]));
+for (const server of senderServers){
+	organizations.item.push(newItem(`Removal of ${server.name}`,
+		`mutation RemoveServerInstance { RemoveServerInstance(input: { id: "{{${server.key}_instance}}" }) { success } }`, suHeader(),
+		["const p = payload('RemoveServerInstance');", "pm.test('removed', function () { pm.expect(p.success).to.eql(true); });"]));
 }
 
 // Keep local Puma sessions for organization operations and open separate sessions through each sender.
