@@ -36700,6 +36700,94 @@
                     ]
                 },
                 {
+                    "name": "SC The superuser changes the scope of a sub-organization it did not create",
+                    "request": {
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "method": "POST",
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation UpdateTenant { UpdateTenant(input: { tenantId: \"{{scDsId}}\", name: \"{{scDsName}}\", tenantPermissions: [\"/Administration/Roles/View\"] }) { success errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{su_token}}"
+                            }
+                        ]
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const errors = json.errors || [];",
+                                    "const payload = json.data ? json.data.UpdateTenant : null;",
+                                    "pm.test('SC The superuser changes the scope of a sub-organization it did not create', function(){",
+                                    "  pm.expect(errors, 'unexpected GraphQL error: ' + JSON.stringify(errors)).to.have.length(0);",
+                                    "  pm.expect(payload ? payload.success : null, JSON.stringify(json)).to.eql(true);",
+                                    "  pm.expect(payload.errorMessage || '').to.eql('');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "SC The superuser change is the scope of the sub-organization",
+                    "request": {
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "method": "POST",
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetTenantPermissions { GetTenantPermissions(input: { tenantId: \"{{scDsId}}\" }) { permissionIds errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{su_token}}"
+                            }
+                        ]
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const errors = json.errors || [];",
+                                    "const payload = json.data ? json.data.GetTenantPermissions : null;",
+                                    "pm.test('SC The superuser change is the scope of the sub-organization', function(){",
+                                    "  pm.expect(errors, 'unexpected GraphQL error: ' + JSON.stringify(errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '').to.eql('');",
+                                    "  pm.expect((payload && payload.permissionIds ? payload.permissionIds : []).slice().sort()).to.eql([\"/Administration/Roles/View\"]);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
                     "name": "SC The creator of S drops the right to create organizations",
                     "request": {
                         "url": {
