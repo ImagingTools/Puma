@@ -34535,7 +34535,7 @@
                                     "pm.test('SC The owner cannot change the scope of S', function(){",
                                     "  pm.expect(errors, 'unexpected GraphQL error: ' + JSON.stringify(errors)).to.have.length(0);",
                                     "  pm.expect(payload ? payload.success : null, JSON.stringify(json)).to.eql(false);",
-                                    "  pm.expect(payload ? payload.errorMessage : null).to.eql(\"Only the creator of the organization can change its permissions\");",
+                                    "  pm.expect(payload ? payload.errorMessage : null).to.eql(\"Only the creator of the organization, the owner of a sub-organization or the superuser can change its permissions\");",
                                     "});"
                                 ]
                             }
@@ -36441,7 +36441,7 @@
                     ]
                 },
                 {
-                    "name": "SC The owner reads the scope read-only with the names of the owner and the creator",
+                    "name": "SC The owner of the sub-organization reads the scope editable with the parent scope and the names",
                     "request": {
                         "url": {
                             "host": [
@@ -36474,11 +36474,11 @@
                                     "const json = pm.response.json();",
                                     "const errors = json.errors || [];",
                                     "const payload = json.data ? json.data.GetTenantRepresentation : null;",
-                                    "pm.test('Only the creator gets the parent scope to edit', function(){",
+                                    "pm.test('The owner of a sub-organization gets the parent scope to edit', function(){",
                                     "  pm.expect(errors, 'unexpected GraphQL error: ' + JSON.stringify(errors)).to.have.length(0);",
                                     "  pm.expect(!!payload, JSON.stringify(json)).to.eql(true);",
-                                    "  pm.expect(payload.canEditTenantPermissions).to.eql(false);",
-                                    "  pm.expect(payload.parentTenantPermissions || []).to.eql([]);",
+                                    "  pm.expect(payload.canEditTenantPermissions).to.eql(true);",
+                                    "  pm.expect((payload.parentTenantPermissions || []).slice().sort()).to.eql([\"/Administration/Groups/View\", \"/Administration/Roles/View\", \"/Administration/Roles/ViewPage\", \"/Administration/Users/View\", \"/OrganizationManagement/Add\"]);",
                                     "  pm.expect(payload.tenantPermissions || []).to.eql(['/Administration/Roles/View']);",
                                     "  pm.expect(payload.ownerName, 'ownerName').to.be.a('string').and.not.empty;",
                                     "  pm.expect(payload.creatorName, 'creatorName').to.be.a('string').and.not.empty;",
@@ -36490,7 +36490,7 @@
                     ]
                 },
                 {
-                    "name": "SC The document refuses a scope change by the owner",
+                    "name": "SC The document refuses the owner of the sub-organization a scope beyond S",
                     "request": {
                         "url": {
                             "host": [
@@ -36503,7 +36503,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation UpdateTenantFromRepresentation { UpdateTenantFromRepresentation(input: { documentId: \"{{scDsOwnerDocId}}\", tenant: { name: \"{{scDsName}}\", isActive: true, tenantPermissions: [] } }) { status message } }",
+                                "query": "mutation UpdateTenantFromRepresentation { UpdateTenantFromRepresentation(input: { documentId: \"{{scDsOwnerDocId}}\", tenant: { name: \"{{scDsName}}\", isActive: true, tenantPermissions: [\"/Administration/Roles/View\", \"/Administration/Users/Edit/Add\"] } }) { status message } }",
                                 "variables": ""
                             }
                         },
@@ -36523,7 +36523,93 @@
                                     "const json = pm.response.json();",
                                     "const errors = json.errors || [];",
                                     "const messages = errors.map(e => e && e.message).concat(json.data && json.data.UpdateTenantFromRepresentation && json.data.UpdateTenantFromRepresentation.message ? [json.data.UpdateTenantFromRepresentation.message] : []);",
-                                    "pm.test('SC The document refuses a scope change by the owner', function(){ pm.expect(messages, JSON.stringify(json)).to.include(\"Only the creator of the organization can change its permissions\"); });"
+                                    "pm.test('The parent scope bounds the owner of the sub-organization', function(){ pm.expect(messages, JSON.stringify(json)).to.include(\"Permission '/Administration/Users/Edit/Add' is not available to the parent organization\"); });"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "SC The owner of the sub-organization changes the scope in the document",
+                    "request": {
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "method": "POST",
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation UpdateTenantFromRepresentation { UpdateTenantFromRepresentation(input: { documentId: \"{{scDsOwnerDocId}}\", tenant: { name: \"{{scDsName}}\", isActive: true, tenantPermissions: [\"/Administration/Roles/View\", \"/Administration/Users/View\"] } }) { status message } }",
+                                "variables": ""
+                            }
+                        },
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{scDsOwnerToken}}"
+                            }
+                        ]
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const errors = json.errors || [];",
+                                    "const payload = json.data ? json.data.UpdateTenantFromRepresentation : null;",
+                                    "pm.test('SC The owner of the sub-organization changes the scope in the document', function(){",
+                                    "  pm.expect(errors, 'unexpected GraphQL error: ' + JSON.stringify(errors)).to.have.length(0);",
+                                    "  pm.expect(payload ? payload.status : '', JSON.stringify(json)).to.eql('Success');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "SC The owner saves the sub-organization document",
+                    "request": {
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "method": "POST",
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SaveDocument { SaveDocument(input: { collectionId: \"Tenants\", documentId: \"{{scDsOwnerDocId}}\", documentName: \"{{scDsName}}\" }) { status message } }",
+                                "variables": ""
+                            }
+                        },
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{scDsOwnerToken}}"
+                            }
+                        ]
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const errors = json.errors || [];",
+                                    "const payload = json.data ? json.data.SaveDocument : null;",
+                                    "pm.test('SC The owner saves the sub-organization document succeeds', function(){",
+                                    "  pm.expect(errors, 'unexpected GraphQL error: ' + JSON.stringify(errors)).to.have.length(0);",
+                                    "  pm.expect(payload ? payload.status : '', JSON.stringify(json)).to.eql('Success');",
+                                    "});"
                                 ]
                             }
                         }
@@ -36570,7 +36656,7 @@
                     ]
                 },
                 {
-                    "name": "SC The refused owner change left the document organization as it was",
+                    "name": "SC The saved owner change is the scope of the sub-organization",
                     "request": {
                         "url": {
                             "host": [
@@ -36603,10 +36689,10 @@
                                     "const json = pm.response.json();",
                                     "const errors = json.errors || [];",
                                     "const payload = json.data ? json.data.GetTenantPermissions : null;",
-                                    "pm.test('SC The refused owner change left the document organization as it was', function(){",
+                                    "pm.test('SC The saved owner change is the scope of the sub-organization', function(){",
                                     "  pm.expect(errors, 'unexpected GraphQL error: ' + JSON.stringify(errors)).to.have.length(0);",
                                     "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '').to.eql('');",
-                                    "  pm.expect((payload && payload.permissionIds ? payload.permissionIds : []).slice().sort()).to.eql([\"/Administration/Roles/View\"]);",
+                                    "  pm.expect((payload && payload.permissionIds ? payload.permissionIds : []).slice().sort()).to.eql([\"/Administration/Roles/View\", \"/Administration/Users/View\"]);",
                                     "});"
                                 ]
                             }
