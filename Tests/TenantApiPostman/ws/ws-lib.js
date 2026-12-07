@@ -123,6 +123,30 @@ async function mutate(label, query, token) {
 	return payload;
 }
 
+// A server of a product registers itself, su authorizes it, its next request brings the token
+async function enrollServer(product, scopes, suToken) {
+	const instanceId = crypto.randomUUID();
+	const secret = crypto.randomBytes(32).toString('hex');
+	const enroll = () => mutate('RequestServerEnrollment',
+		`mutation RequestServerEnrollment { RequestServerEnrollment(input: { productId: ${gqlString(product)}, instanceId: ${gqlString(instanceId)},` +
+		` instanceName: "ws", productName: ${gqlString(product)}, productVersion: "1", hostName: "ws", secret: ${gqlString(secret)} }) { status token } }`);
+	const registered = await enroll();
+	if (registered.status !== 'Pending') {
+		throw new Error(`The server of ${product} does not wait for the authorization: ${JSON.stringify(registered)}`);
+	}
+	await mutate('AuthorizeServerInstance',
+		`mutation AuthorizeServerInstance { AuthorizeServerInstance(input: { id: ${gqlString(instanceId)}, scopes: ${JSON.stringify(scopes)} }) { success } }`, suToken);
+	const issued = await enroll();
+	if (issued.status !== 'Authorized' || !issued.token) {
+		throw new Error(`The server of ${product} got no token: ${JSON.stringify(issued)}`);
+	}
+	return { id: instanceId, token: issued.token };
+}
+
+async function removeServer(server, suToken) {
+	return mutate('RemoveServerInstance', `mutation RemoveServerInstance { RemoveServerInstance(input: { id: ${gqlString(server.id)} }) { success } }`, suToken);
+}
+
 async function login(loginName, password) {
 	const res = await gql(
 		`query Authorization { Authorization(input: { login: ${gqlString(loginName)}, password: ${gqlString(password)},` +
@@ -615,7 +639,7 @@ function runSuite(options, main) {
 
 module.exports = {
 	httpUrl, wsUrl, suLogin, suPassword, productId, frameTimeoutMs, controlCheckTimeoutMs, registrationGraceMs, envValues,
-	gqlString, gql, mutate, login,
+	gqlString, gql, mutate, login, enrollServer, removeServer,
 	SubscriptionSession, notificationOf,
 	assert, assertRefusalReason, assertRoutingRefusal, documentNotification, jwtClaim, delay,
 	test, muted, requires, runSuite

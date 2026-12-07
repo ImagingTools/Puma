@@ -258,30 +258,35 @@
 					"response": []
 				},
 				{
-					"name": "The token of the server of the sender",
+					"name": "Registration of the server of the sender",
 					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.environment.set('nc_sender_instance', require('uuid').v4());",
+									"pm.environment.set('nc_sender_secret', Array.from({ length: 64 }, function () { return '0123456789abcdef'[Math.floor(Math.random() * 16)]; }).join(''));"
+								]
+							}
+						},
 						{
 							"listen": "test",
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"const __json = (function () { try { return pm.response.json(); } catch (e) { return {}; } })();\nconst __data = (__json && __json.data) || {};\nconst __errors = (__json && __json.errors) || [];\nfunction payload(command) {\n  pm.test(command + ': no GraphQL errors', function () { pm.expect(__errors, JSON.stringify(__errors)).to.eql([]); });\n  pm.test(command + ': has a payload', function () { pm.expect(__data[command], JSON.stringify(__json).slice(0, 300)).to.be.an('object'); });\n  return __data[command] || {};\n}\nfunction refused(command, reason) {\n  pm.test(command + ' is refused: ' + reason, function () {\n    pm.expect(__errors.length, 'expected a refusal, got ' + JSON.stringify(__json).slice(0, 300)).to.be.above(0);\n    pm.expect(__errors[0].message).to.match(reason);\n  });\n}\nfunction env(key) { return pm.environment.get(key); }\nfunction ofType(items, typeId) { return (items || []).filter(function (i) { return i.typeId === typeId; }); }\nfunction argumentOf(item, id) { return ((item && item.arguments) || []).filter(function (a) { return a.id === id; })[0]; }\nconst p = payload('CreateServerToken');\npm.test('own-product notifications need no product permissions', function () { pm.expect(p.scopes).to.eql([]); pm.expect(p.token).to.match(/^imt_srv_/); });\npm.environment.set('nc_server_token', p.token);\npm.environment.set('nc_server_token_id', p.id);"
+									"const __json = (function () { try { return pm.response.json(); } catch (e) { return {}; } })();\nconst __data = (__json && __json.data) || {};\nconst __errors = (__json && __json.errors) || [];\nfunction payload(command) {\n  pm.test(command + ': no GraphQL errors', function () { pm.expect(__errors, JSON.stringify(__errors)).to.eql([]); });\n  pm.test(command + ': has a payload', function () { pm.expect(__data[command], JSON.stringify(__json).slice(0, 300)).to.be.an('object'); });\n  return __data[command] || {};\n}\nfunction refused(command, reason) {\n  pm.test(command + ' is refused: ' + reason, function () {\n    pm.expect(__errors.length, 'expected a refusal, got ' + JSON.stringify(__json).slice(0, 300)).to.be.above(0);\n    pm.expect(__errors[0].message).to.match(reason);\n  });\n}\nfunction env(key) { return pm.environment.get(key); }\nfunction ofType(items, typeId) { return (items || []).filter(function (i) { return i.typeId === typeId; }); }\nfunction argumentOf(item, id) { return ((item && item.arguments) || []).filter(function (a) { return a.id === id; })[0]; }\nconst p = payload('RequestServerEnrollment');\npm.test('waits for the authorization', function () { pm.expect(p.status).to.eql('Pending'); pm.expect(p.token).to.not.exist; });"
 								]
 							}
 						}
 					],
 					"request": {
 						"method": "POST",
-						"header": [
-							{
-								"key": "x-authentication-token",
-								"value": "{{nc_su_token}}"
-							}
-						],
+						"header": [],
 						"body": {
 							"mode": "graphql",
 							"graphql": {
-								"query": "mutation CreateServerToken { CreateServerToken(input: { clientProductId: \"{{nc_product}}\", name: \"nc sender\", scopes: [] }) { id token scopes } }",
+								"query": "mutation RequestServerEnrollment { RequestServerEnrollment(input: { productId: \"{{nc_product}}\", instanceId: \"{{nc_sender_instance}}\", instanceName: \"nc_sender\", productName: \"Notification sender\", productVersion: \"1\", hostName: \"postman\", secret: \"{{nc_sender_secret}}\" }) { status token } }",
 								"variables": ""
 							}
 						},
@@ -295,14 +300,14 @@
 					"response": []
 				},
 				{
-					"name": "A token of a different sender",
+					"name": "Authorization of the server of the sender",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"const __json = (function () { try { return pm.response.json(); } catch (e) { return {}; } })();\nconst __data = (__json && __json.data) || {};\nconst __errors = (__json && __json.errors) || [];\nfunction payload(command) {\n  pm.test(command + ': no GraphQL errors', function () { pm.expect(__errors, JSON.stringify(__errors)).to.eql([]); });\n  pm.test(command + ': has a payload', function () { pm.expect(__data[command], JSON.stringify(__json).slice(0, 300)).to.be.an('object'); });\n  return __data[command] || {};\n}\nfunction refused(command, reason) {\n  pm.test(command + ' is refused: ' + reason, function () {\n    pm.expect(__errors.length, 'expected a refusal, got ' + JSON.stringify(__json).slice(0, 300)).to.be.above(0);\n    pm.expect(__errors[0].message).to.match(reason);\n  });\n}\nfunction env(key) { return pm.environment.get(key); }\nfunction ofType(items, typeId) { return (items || []).filter(function (i) { return i.typeId === typeId; }); }\nfunction argumentOf(item, id) { return ((item && item.arguments) || []).filter(function (a) { return a.id === id; })[0]; }\nconst p = payload('CreateServerToken');\npm.test('the other sender holds no product permissions', function () { pm.expect(p.scopes).to.eql([]); pm.expect(p.token).to.match(/^imt_srv_/); });\npm.environment.set('nc_wrong_sender_token', p.token);"
+									"const __json = (function () { try { return pm.response.json(); } catch (e) { return {}; } })();\nconst __data = (__json && __json.data) || {};\nconst __errors = (__json && __json.errors) || [];\nfunction payload(command) {\n  pm.test(command + ': no GraphQL errors', function () { pm.expect(__errors, JSON.stringify(__errors)).to.eql([]); });\n  pm.test(command + ': has a payload', function () { pm.expect(__data[command], JSON.stringify(__json).slice(0, 300)).to.be.an('object'); });\n  return __data[command] || {};\n}\nfunction refused(command, reason) {\n  pm.test(command + ' is refused: ' + reason, function () {\n    pm.expect(__errors.length, 'expected a refusal, got ' + JSON.stringify(__json).slice(0, 300)).to.be.above(0);\n    pm.expect(__errors[0].message).to.match(reason);\n  });\n}\nfunction env(key) { return pm.environment.get(key); }\nfunction ofType(items, typeId) { return (items || []).filter(function (i) { return i.typeId === typeId; }); }\nfunction argumentOf(item, id) { return ((item && item.arguments) || []).filter(function (a) { return a.id === id; })[0]; }\nconst p = payload('AuthorizeServerInstance');\npm.test('own-product notifications need no product permissions', function () { pm.expect(p.success).to.eql(true); pm.expect(p.scopes).to.eql([]); });"
 								]
 							}
 						}
@@ -318,7 +323,229 @@
 						"body": {
 							"mode": "graphql",
 							"graphql": {
-								"query": "mutation CreateServerToken { CreateServerToken(input: { clientProductId: \"{{nc_other}}\", name: \"nc different sender\", scopes: [] }) { id token scopes } }",
+								"query": "mutation AuthorizeServerInstance { AuthorizeServerInstance(input: { id: \"{{nc_sender_instance}}\", scopes: [] }) { success scopes } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}",
+							"host": [
+								"{{base_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "The token of the server of the sender",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const __json = (function () { try { return pm.response.json(); } catch (e) { return {}; } })();\nconst __data = (__json && __json.data) || {};\nconst __errors = (__json && __json.errors) || [];\nfunction payload(command) {\n  pm.test(command + ': no GraphQL errors', function () { pm.expect(__errors, JSON.stringify(__errors)).to.eql([]); });\n  pm.test(command + ': has a payload', function () { pm.expect(__data[command], JSON.stringify(__json).slice(0, 300)).to.be.an('object'); });\n  return __data[command] || {};\n}\nfunction refused(command, reason) {\n  pm.test(command + ' is refused: ' + reason, function () {\n    pm.expect(__errors.length, 'expected a refusal, got ' + JSON.stringify(__json).slice(0, 300)).to.be.above(0);\n    pm.expect(__errors[0].message).to.match(reason);\n  });\n}\nfunction env(key) { return pm.environment.get(key); }\nfunction ofType(items, typeId) { return (items || []).filter(function (i) { return i.typeId === typeId; }); }\nfunction argumentOf(item, id) { return ((item && item.arguments) || []).filter(function (a) { return a.id === id; })[0]; }\nconst p = payload('RequestServerEnrollment');\npm.test('authorized, the token is given', function () { pm.expect(p.status).to.eql('Authorized'); pm.expect(p.token).to.match(/^imt_srv_/); });\npm.environment.set('nc_server_token', p.token);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation RequestServerEnrollment { RequestServerEnrollment(input: { productId: \"{{nc_product}}\", instanceId: \"{{nc_sender_instance}}\", instanceName: \"nc_sender\", productName: \"Notification sender\", productVersion: \"1\", hostName: \"postman\", secret: \"{{nc_sender_secret}}\" }) { status token } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}",
+							"host": [
+								"{{base_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Registration of a server of a different sender",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.environment.set('nc_wrong_instance', require('uuid').v4());",
+									"pm.environment.set('nc_wrong_secret', Array.from({ length: 64 }, function () { return '0123456789abcdef'[Math.floor(Math.random() * 16)]; }).join(''));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const __json = (function () { try { return pm.response.json(); } catch (e) { return {}; } })();\nconst __data = (__json && __json.data) || {};\nconst __errors = (__json && __json.errors) || [];\nfunction payload(command) {\n  pm.test(command + ': no GraphQL errors', function () { pm.expect(__errors, JSON.stringify(__errors)).to.eql([]); });\n  pm.test(command + ': has a payload', function () { pm.expect(__data[command], JSON.stringify(__json).slice(0, 300)).to.be.an('object'); });\n  return __data[command] || {};\n}\nfunction refused(command, reason) {\n  pm.test(command + ' is refused: ' + reason, function () {\n    pm.expect(__errors.length, 'expected a refusal, got ' + JSON.stringify(__json).slice(0, 300)).to.be.above(0);\n    pm.expect(__errors[0].message).to.match(reason);\n  });\n}\nfunction env(key) { return pm.environment.get(key); }\nfunction ofType(items, typeId) { return (items || []).filter(function (i) { return i.typeId === typeId; }); }\nfunction argumentOf(item, id) { return ((item && item.arguments) || []).filter(function (a) { return a.id === id; })[0]; }\nconst p = payload('RequestServerEnrollment');\npm.test('waits for the authorization', function () { pm.expect(p.status).to.eql('Pending'); pm.expect(p.token).to.not.exist; });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation RequestServerEnrollment { RequestServerEnrollment(input: { productId: \"{{nc_other}}\", instanceId: \"{{nc_wrong_instance}}\", instanceName: \"nc_wrong\", productName: \"Notification sender\", productVersion: \"1\", hostName: \"postman\", secret: \"{{nc_wrong_secret}}\" }) { status token } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}",
+							"host": [
+								"{{base_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Authorization of a server of a different sender",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const __json = (function () { try { return pm.response.json(); } catch (e) { return {}; } })();\nconst __data = (__json && __json.data) || {};\nconst __errors = (__json && __json.errors) || [];\nfunction payload(command) {\n  pm.test(command + ': no GraphQL errors', function () { pm.expect(__errors, JSON.stringify(__errors)).to.eql([]); });\n  pm.test(command + ': has a payload', function () { pm.expect(__data[command], JSON.stringify(__json).slice(0, 300)).to.be.an('object'); });\n  return __data[command] || {};\n}\nfunction refused(command, reason) {\n  pm.test(command + ' is refused: ' + reason, function () {\n    pm.expect(__errors.length, 'expected a refusal, got ' + JSON.stringify(__json).slice(0, 300)).to.be.above(0);\n    pm.expect(__errors[0].message).to.match(reason);\n  });\n}\nfunction env(key) { return pm.environment.get(key); }\nfunction ofType(items, typeId) { return (items || []).filter(function (i) { return i.typeId === typeId; }); }\nfunction argumentOf(item, id) { return ((item && item.arguments) || []).filter(function (a) { return a.id === id; })[0]; }\nconst p = payload('AuthorizeServerInstance');\npm.test('the other sender holds no product permissions', function () { pm.expect(p.success).to.eql(true); pm.expect(p.scopes).to.eql([]); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "x-authentication-token",
+								"value": "{{nc_su_token}}"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation AuthorizeServerInstance { AuthorizeServerInstance(input: { id: \"{{nc_wrong_instance}}\", scopes: [] }) { success scopes } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}",
+							"host": [
+								"{{base_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "The token of a server of a different sender",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const __json = (function () { try { return pm.response.json(); } catch (e) { return {}; } })();\nconst __data = (__json && __json.data) || {};\nconst __errors = (__json && __json.errors) || [];\nfunction payload(command) {\n  pm.test(command + ': no GraphQL errors', function () { pm.expect(__errors, JSON.stringify(__errors)).to.eql([]); });\n  pm.test(command + ': has a payload', function () { pm.expect(__data[command], JSON.stringify(__json).slice(0, 300)).to.be.an('object'); });\n  return __data[command] || {};\n}\nfunction refused(command, reason) {\n  pm.test(command + ' is refused: ' + reason, function () {\n    pm.expect(__errors.length, 'expected a refusal, got ' + JSON.stringify(__json).slice(0, 300)).to.be.above(0);\n    pm.expect(__errors[0].message).to.match(reason);\n  });\n}\nfunction env(key) { return pm.environment.get(key); }\nfunction ofType(items, typeId) { return (items || []).filter(function (i) { return i.typeId === typeId; }); }\nfunction argumentOf(item, id) { return ((item && item.arguments) || []).filter(function (a) { return a.id === id; })[0]; }\nconst p = payload('RequestServerEnrollment');\npm.test('authorized, the token is given', function () { pm.expect(p.status).to.eql('Authorized'); pm.expect(p.token).to.match(/^imt_srv_/); });\npm.environment.set('nc_wrong_sender_token', p.token);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation RequestServerEnrollment { RequestServerEnrollment(input: { productId: \"{{nc_other}}\", instanceId: \"{{nc_wrong_instance}}\", instanceName: \"nc_wrong\", productName: \"Notification sender\", productVersion: \"1\", hostName: \"postman\", secret: \"{{nc_wrong_secret}}\" }) { status token } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}",
+							"host": [
+								"{{base_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Registration of the server of the second product",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.environment.set('nc_other_instance', require('uuid').v4());",
+									"pm.environment.set('nc_other_secret', Array.from({ length: 64 }, function () { return '0123456789abcdef'[Math.floor(Math.random() * 16)]; }).join(''));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const __json = (function () { try { return pm.response.json(); } catch (e) { return {}; } })();\nconst __data = (__json && __json.data) || {};\nconst __errors = (__json && __json.errors) || [];\nfunction payload(command) {\n  pm.test(command + ': no GraphQL errors', function () { pm.expect(__errors, JSON.stringify(__errors)).to.eql([]); });\n  pm.test(command + ': has a payload', function () { pm.expect(__data[command], JSON.stringify(__json).slice(0, 300)).to.be.an('object'); });\n  return __data[command] || {};\n}\nfunction refused(command, reason) {\n  pm.test(command + ' is refused: ' + reason, function () {\n    pm.expect(__errors.length, 'expected a refusal, got ' + JSON.stringify(__json).slice(0, 300)).to.be.above(0);\n    pm.expect(__errors[0].message).to.match(reason);\n  });\n}\nfunction env(key) { return pm.environment.get(key); }\nfunction ofType(items, typeId) { return (items || []).filter(function (i) { return i.typeId === typeId; }); }\nfunction argumentOf(item, id) { return ((item && item.arguments) || []).filter(function (a) { return a.id === id; })[0]; }\nconst p = payload('RequestServerEnrollment');\npm.test('waits for the authorization', function () { pm.expect(p.status).to.eql('Pending'); pm.expect(p.token).to.not.exist; });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation RequestServerEnrollment { RequestServerEnrollment(input: { productId: \"{{nc_other}}\", instanceId: \"{{nc_other_instance}}\", instanceName: \"nc_other\", productName: \"Notification sender\", productVersion: \"1\", hostName: \"postman\", secret: \"{{nc_other_secret}}\" }) { status token } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}",
+							"host": [
+								"{{base_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Authorization of the server of the second product",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const __json = (function () { try { return pm.response.json(); } catch (e) { return {}; } })();\nconst __data = (__json && __json.data) || {};\nconst __errors = (__json && __json.errors) || [];\nfunction payload(command) {\n  pm.test(command + ': no GraphQL errors', function () { pm.expect(__errors, JSON.stringify(__errors)).to.eql([]); });\n  pm.test(command + ': has a payload', function () { pm.expect(__data[command], JSON.stringify(__json).slice(0, 300)).to.be.an('object'); });\n  return __data[command] || {};\n}\nfunction refused(command, reason) {\n  pm.test(command + ' is refused: ' + reason, function () {\n    pm.expect(__errors.length, 'expected a refusal, got ' + JSON.stringify(__json).slice(0, 300)).to.be.above(0);\n    pm.expect(__errors[0].message).to.match(reason);\n  });\n}\nfunction env(key) { return pm.environment.get(key); }\nfunction ofType(items, typeId) { return (items || []).filter(function (i) { return i.typeId === typeId; }); }\nfunction argumentOf(item, id) { return ((item && item.arguments) || []).filter(function (a) { return a.id === id; })[0]; }\nconst p = payload('AuthorizeServerInstance');\npm.test('the second sender needs no product permissions', function () { pm.expect(p.success).to.eql(true); pm.expect(p.scopes).to.eql([]); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "x-authentication-token",
+								"value": "{{nc_su_token}}"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation AuthorizeServerInstance { AuthorizeServerInstance(input: { id: \"{{nc_other_instance}}\", scopes: [] }) { success scopes } }",
 								"variables": ""
 							}
 						},
@@ -339,23 +566,18 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"const __json = (function () { try { return pm.response.json(); } catch (e) { return {}; } })();\nconst __data = (__json && __json.data) || {};\nconst __errors = (__json && __json.errors) || [];\nfunction payload(command) {\n  pm.test(command + ': no GraphQL errors', function () { pm.expect(__errors, JSON.stringify(__errors)).to.eql([]); });\n  pm.test(command + ': has a payload', function () { pm.expect(__data[command], JSON.stringify(__json).slice(0, 300)).to.be.an('object'); });\n  return __data[command] || {};\n}\nfunction refused(command, reason) {\n  pm.test(command + ' is refused: ' + reason, function () {\n    pm.expect(__errors.length, 'expected a refusal, got ' + JSON.stringify(__json).slice(0, 300)).to.be.above(0);\n    pm.expect(__errors[0].message).to.match(reason);\n  });\n}\nfunction env(key) { return pm.environment.get(key); }\nfunction ofType(items, typeId) { return (items || []).filter(function (i) { return i.typeId === typeId; }); }\nfunction argumentOf(item, id) { return ((item && item.arguments) || []).filter(function (a) { return a.id === id; })[0]; }\nconst p = payload('CreateServerToken');\npm.test('the second sender needs no product permissions', function () { pm.expect(p.scopes).to.eql([]); pm.expect(p.token).to.match(/^imt_srv_/); });\npm.environment.set('nc_other_token', p.token);"
+									"const __json = (function () { try { return pm.response.json(); } catch (e) { return {}; } })();\nconst __data = (__json && __json.data) || {};\nconst __errors = (__json && __json.errors) || [];\nfunction payload(command) {\n  pm.test(command + ': no GraphQL errors', function () { pm.expect(__errors, JSON.stringify(__errors)).to.eql([]); });\n  pm.test(command + ': has a payload', function () { pm.expect(__data[command], JSON.stringify(__json).slice(0, 300)).to.be.an('object'); });\n  return __data[command] || {};\n}\nfunction refused(command, reason) {\n  pm.test(command + ' is refused: ' + reason, function () {\n    pm.expect(__errors.length, 'expected a refusal, got ' + JSON.stringify(__json).slice(0, 300)).to.be.above(0);\n    pm.expect(__errors[0].message).to.match(reason);\n  });\n}\nfunction env(key) { return pm.environment.get(key); }\nfunction ofType(items, typeId) { return (items || []).filter(function (i) { return i.typeId === typeId; }); }\nfunction argumentOf(item, id) { return ((item && item.arguments) || []).filter(function (a) { return a.id === id; })[0]; }\nconst p = payload('RequestServerEnrollment');\npm.test('authorized, the token is given', function () { pm.expect(p.status).to.eql('Authorized'); pm.expect(p.token).to.match(/^imt_srv_/); });\npm.environment.set('nc_other_token', p.token);"
 								]
 							}
 						}
 					],
 					"request": {
 						"method": "POST",
-						"header": [
-							{
-								"key": "x-authentication-token",
-								"value": "{{nc_su_token}}"
-							}
-						],
+						"header": [],
 						"body": {
 							"mode": "graphql",
 							"graphql": {
-								"query": "mutation CreateServerToken { CreateServerToken(input: { clientProductId: \"{{nc_other}}\", name: \"nc second sender\", scopes: [] }) { id token scopes } }",
+								"query": "mutation RequestServerEnrollment { RequestServerEnrollment(input: { productId: \"{{nc_other}}\", instanceId: \"{{nc_other_instance}}\", instanceName: \"nc_other\", productName: \"Notification sender\", productVersion: \"1\", hostName: \"postman\", secret: \"{{nc_other_secret}}\" }) { status token } }",
 								"variables": ""
 							}
 						},
@@ -12902,6 +13124,117 @@
 							"mode": "graphql",
 							"graphql": {
 								"query": "mutation RemoveElements { RemoveElements(input: { collectionId: \"ConnectedProducts\", elementIds: [\"{{nc_product_card}}\", \"{{nc_other_card}}\"] }) { success } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}",
+							"host": [
+								"{{base_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Removal of the server of the sender",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const __json = (function () { try { return pm.response.json(); } catch (e) { return {}; } })();\nconst __data = (__json && __json.data) || {};\nconst __errors = (__json && __json.errors) || [];\nfunction payload(command) {\n  pm.test(command + ': no GraphQL errors', function () { pm.expect(__errors, JSON.stringify(__errors)).to.eql([]); });\n  pm.test(command + ': has a payload', function () { pm.expect(__data[command], JSON.stringify(__json).slice(0, 300)).to.be.an('object'); });\n  return __data[command] || {};\n}\nfunction refused(command, reason) {\n  pm.test(command + ' is refused: ' + reason, function () {\n    pm.expect(__errors.length, 'expected a refusal, got ' + JSON.stringify(__json).slice(0, 300)).to.be.above(0);\n    pm.expect(__errors[0].message).to.match(reason);\n  });\n}\nfunction env(key) { return pm.environment.get(key); }\nfunction ofType(items, typeId) { return (items || []).filter(function (i) { return i.typeId === typeId; }); }\nfunction argumentOf(item, id) { return ((item && item.arguments) || []).filter(function (a) { return a.id === id; })[0]; }\nconst p = payload('RemoveServerInstance');\npm.test('removed', function () { pm.expect(p.success).to.eql(true); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "x-authentication-token",
+								"value": "{{nc_su_token}}"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation RemoveServerInstance { RemoveServerInstance(input: { id: \"{{nc_sender_instance}}\" }) { success } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}",
+							"host": [
+								"{{base_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Removal of a server of a different sender",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const __json = (function () { try { return pm.response.json(); } catch (e) { return {}; } })();\nconst __data = (__json && __json.data) || {};\nconst __errors = (__json && __json.errors) || [];\nfunction payload(command) {\n  pm.test(command + ': no GraphQL errors', function () { pm.expect(__errors, JSON.stringify(__errors)).to.eql([]); });\n  pm.test(command + ': has a payload', function () { pm.expect(__data[command], JSON.stringify(__json).slice(0, 300)).to.be.an('object'); });\n  return __data[command] || {};\n}\nfunction refused(command, reason) {\n  pm.test(command + ' is refused: ' + reason, function () {\n    pm.expect(__errors.length, 'expected a refusal, got ' + JSON.stringify(__json).slice(0, 300)).to.be.above(0);\n    pm.expect(__errors[0].message).to.match(reason);\n  });\n}\nfunction env(key) { return pm.environment.get(key); }\nfunction ofType(items, typeId) { return (items || []).filter(function (i) { return i.typeId === typeId; }); }\nfunction argumentOf(item, id) { return ((item && item.arguments) || []).filter(function (a) { return a.id === id; })[0]; }\nconst p = payload('RemoveServerInstance');\npm.test('removed', function () { pm.expect(p.success).to.eql(true); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "x-authentication-token",
+								"value": "{{nc_su_token}}"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation RemoveServerInstance { RemoveServerInstance(input: { id: \"{{nc_wrong_instance}}\" }) { success } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}",
+							"host": [
+								"{{base_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Removal of the server of the second product",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const __json = (function () { try { return pm.response.json(); } catch (e) { return {}; } })();\nconst __data = (__json && __json.data) || {};\nconst __errors = (__json && __json.errors) || [];\nfunction payload(command) {\n  pm.test(command + ': no GraphQL errors', function () { pm.expect(__errors, JSON.stringify(__errors)).to.eql([]); });\n  pm.test(command + ': has a payload', function () { pm.expect(__data[command], JSON.stringify(__json).slice(0, 300)).to.be.an('object'); });\n  return __data[command] || {};\n}\nfunction refused(command, reason) {\n  pm.test(command + ' is refused: ' + reason, function () {\n    pm.expect(__errors.length, 'expected a refusal, got ' + JSON.stringify(__json).slice(0, 300)).to.be.above(0);\n    pm.expect(__errors[0].message).to.match(reason);\n  });\n}\nfunction env(key) { return pm.environment.get(key); }\nfunction ofType(items, typeId) { return (items || []).filter(function (i) { return i.typeId === typeId; }); }\nfunction argumentOf(item, id) { return ((item && item.arguments) || []).filter(function (a) { return a.id === id; })[0]; }\nconst p = payload('RemoveServerInstance');\npm.test('removed', function () { pm.expect(p.success).to.eql(true); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "x-authentication-token",
+								"value": "{{nc_su_token}}"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation RemoveServerInstance { RemoveServerInstance(input: { id: \"{{nc_other_instance}}\" }) { success } }",
 								"variables": ""
 							}
 						},

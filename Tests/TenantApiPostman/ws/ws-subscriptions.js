@@ -26,7 +26,7 @@
 const crypto = require('crypto');
 const {
 	httpUrl, wsUrl, suLogin, suPassword, productId, frameTimeoutMs, controlCheckTimeoutMs,
-	gqlString, gql, mutate, login,
+	gqlString, gql, mutate, login, enrollServer, removeServer,
 	SubscriptionSession, notificationOf,
 	assert, assertRefusalReason, assertRoutingRefusal, documentNotification, jwtClaim, delay,
 	test, muted, requires, runSuite
@@ -318,7 +318,7 @@ async function main() {
 	//
 	// The tenant notification channels (OnMembershipNotification,
 	// OnConnectionCodesNotification) are proven per recipient in ws-notifications.js. Not here either: PumaWsConnection is the
-	// ProLife/Lisa engines' probe *towards* Puma (ProLife suite), and
+	// ProLife engine's probe *towards* Puma (ProLife suite), and
 	// OnConnectionNotification is declared in Tenants.sdl but published by nothing.
 	const collectionSubscriptions = [
 		'OnUsersCollectionChanged',
@@ -682,16 +682,15 @@ async function main() {
 	const tokenServers = [];
 	// The session token of the start may have expired by now
 	const suNow = await login(suLogin, suPassword);
-	const catalogId = crypto.randomUUID();
-	await mutate('ConnectedProductAdd',
-		`mutation ConnectedProductAdd { ConnectedProductAdd(input: { id: ${gqlString(catalogId)}, typeId: "ConnectedProduct",` +
-		` item: { id: ${gqlString(catalogId)}, productId: "WsProbe${runTag}", name: "WsProbe" } }) { id } }`, suNow.token);
-	const issueToken = async (name, scopes) => mutate('CreateServerToken',
-		`mutation CreateServerToken { CreateServerToken(input: { clientProductId: "WsProbe${runTag}", name: ${gqlString(name)},` +
-		` scopes: ${JSON.stringify(scopes)} }) { id token } }`, suNow.token);
-	const narrowed = await issueToken('ws narrowed', ['/Administration/Users/View']);
-	const revoked = await issueToken('ws revoked', ['/Administration/Users/View']);
-	const plain = await issueToken('ws plain', []);
+	const probeServers = [];
+	const issueToken = async (scopes) => {
+		const server = await enrollServer(`WsProbe${runTag}`, scopes, suNow.token);
+		probeServers.push(server);
+		return server;
+	};
+	const narrowed = await issueToken(['/Administration/Users/View']);
+	const revoked = await issueToken(['/Administration/Users/View']);
+	const plain = await issueToken([]);
 	const serverSession = async (label, token, extraHeaders) => {
 		const server = new SubscriptionSession(label, wsUrl, token, extraHeaders);
 		await server.connect();
@@ -748,18 +747,18 @@ async function main() {
 		requires(narrowedSubId, 'the subscription of the server');
 		narrowedServer.expectError(narrowedSubId);
 		const mark = narrowedServer.mark();
-		await mutate('UpdateServerTokenScopes',
-			`mutation UpdateServerTokenScopes { UpdateServerTokenScopes(input: { id: ${gqlString(narrowed.id)}, scopes: [] }) { success } }`, suNow.token);
+		await mutate('UpdateServerInstanceScopes',
+			`mutation UpdateServerInstanceScopes { UpdateServerInstanceScopes(input: { id: ${gqlString(narrowed.id)}, scopes: [] }) { success } }`, suNow.token);
 		const frame = await narrowedServer.waitFor(f => f.id === narrowedSubId && f.type === 'error', 15000, mark);
 		assertRefusalReason(frame, { absent: 'no end of the subscription', mustMatch: /^Forbidden: The permissions have changed$/ });
 	});
 
-	await test('revoking the token ends the subscription', async () => {
+	await test('rejecting the server ends the subscription', async () => {
 		requires(revokedSubId, 'the subscription of the server');
 		revokedServer.expectError(revokedSubId);
 		const mark = revokedServer.mark();
-		await mutate('RevokeServerToken',
-			`mutation RevokeServerToken { RevokeServerToken(input: { id: ${gqlString(revoked.id)} }) { success } }`, suNow.token);
+		await mutate('RejectServerInstance',
+			`mutation RejectServerInstance { RejectServerInstance(input: { id: ${gqlString(revoked.id)} }) { success } }`, suNow.token);
 		const frame = await revokedServer.waitFor(f => f.id === revokedSubId && f.type === 'error', 15000, mark);
 		assertRefusalReason(frame, { absent: 'no end of the subscription', mustMatch: /^Forbidden: The token is revoked, expired or unknown\.$/ });
 	});
@@ -795,7 +794,7 @@ async function main() {
 	await addUser(ownerId, ownerLogin, orgPassword, suNow.token);
 	const ownTenantId = await createTenant(`ws_org_own_${runTag}`, ownerId);
 	const owner = await login(ownerLogin, orgPassword);
-	const orgToken = await issueToken('ws organizations', ['/OrganizationManagement/View']);
+	const orgToken = await issueToken(['/OrganizationManagement/View']);
 	const productHeaders = (token) => ({ 'x-server-token': token, productId: `WsProbe${runTag}` });
 	const loginThroughServer = async (username, password) => {
 		const response = await gql(
@@ -908,6 +907,9 @@ async function main() {
 	});
 
 	tokenServers.forEach(s => s.close());
+	for (const server of probeServers) {
+		await removeServer(server, suNow.token);
+	}
 	rogue.close();
 	if (observer) {
 		observer.close();
