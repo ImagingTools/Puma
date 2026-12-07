@@ -265,6 +265,9 @@
                     <AttributeInfo Id="User" Type="Id" ExportId="">
                         <Data IsEnabled="true" Value="puma@puma.test"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="VerifyServerCertificate" Type="Boolean" ExportId="">
+                        <Data IsEnabled="true" Value="false"/>
+                    </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
         </Element>

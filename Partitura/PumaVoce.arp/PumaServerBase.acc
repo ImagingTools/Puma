@@ -749,6 +749,9 @@
                     <AttributeInfo Id="SecurityAuditLog" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="SecurityAuditLog"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="SessionCollection" Type="Reference" ExportId="SessionCollection">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/TracingConfiguration"/>
                     </AttributeInfo>
