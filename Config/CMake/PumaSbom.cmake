@@ -2,7 +2,8 @@
 #
 # At configure time: write the exact versions of the components this build uses into
 #   <PUMADIR_BUILD>/Sbom/<config>_<TARGETNAME>/components.json
-# Target PumaSbom (part of ALL when Python 3 is found): writes Puma.spdx.json next to it with Build/Sbom/GenerateSbom.py.
+# Target PumaSbom (part of ALL when PowerShell is found): writes Puma.spdx.json next to it with Build/Sbom/GenerateSbom.ps1
+# (PowerShell 7 "pwsh" on Linux and Windows, or Windows PowerShell 5.1).
 #
 # Versions that CMake cannot find (e.g. SQLite bundled with Qt) are given as cache variables:
 #   -DPUMA_SBOM_SQLITE_VERSION=3.45.1 -DPUMA_SBOM_OPENSSL_VERSION=3.0.15
@@ -120,27 +121,28 @@ else()
 	file(WRITE "${PUMA_SBOM_DIR}/components.json" "[\n${_pumaSbomComponents}]\n")
 endif()
 
-find_package(Python3 COMPONENTS Interpreter QUIET)
-if(NOT Python3_Interpreter_FOUND)
+find_program(PUMA_SBOM_POWERSHELL NAMES pwsh powershell DOC "PowerShell used to write the SBOM")
+if(NOT PUMA_SBOM_POWERSHELL)
 	if(PUMA_SBOM_STRICT)
-		message(FATAL_ERROR "SBOM: Python 3 is required when PUMA_SBOM_STRICT is enabled")
+		message(FATAL_ERROR "SBOM: PowerShell (pwsh or powershell) is required when PUMA_SBOM_STRICT is enabled")
 	else()
-		message(WARNING "SBOM: Python 3 not found, Puma.spdx.json is not written (components.json is)")
+		message(WARNING "SBOM: PowerShell (pwsh or powershell) not found, Puma.spdx.json is not written (components.json is)")
 		return()
 	endif()
 endif()
 
 set(_pumaSbomStrict "")
 if(PUMA_SBOM_STRICT)
-	set(_pumaSbomStrict "--strict")
+	set(_pumaSbomStrict "-Strict")
 endif()
 
 add_custom_target(PumaSbom ALL
-	COMMAND "${Python3_EXECUTABLE}" "${PUMADIR}/Build/Sbom/GenerateSbom.py"
-		--components "${PUMA_SBOM_DIR}/components.json"
-		--curated "${PUMADIR}/Docs/SBOM.json"
-		--product-version "${PUMA_SBOM_PRODUCT_VERSION}"
-		--output "${PUMA_SBOM_DIR}/Puma.spdx.json"
+	COMMAND "${PUMA_SBOM_POWERSHELL}" -NoProfile -NonInteractive -ExecutionPolicy Bypass
+		-File "${PUMADIR}/Build/Sbom/GenerateSbom.ps1"
+		-Components "${PUMA_SBOM_DIR}/components.json"
+		-Curated "${PUMADIR}/Docs/SBOM.json"
+		-ProductVersion "${PUMA_SBOM_PRODUCT_VERSION}"
+		-Output "${PUMA_SBOM_DIR}/Puma.spdx.json"
 		${_pumaSbomStrict}
 	BYPRODUCTS "${PUMA_SBOM_DIR}/Puma.spdx.json"
 	COMMENT "Writing the SBOM ${PUMA_SBOM_DIR}/Puma.spdx.json"

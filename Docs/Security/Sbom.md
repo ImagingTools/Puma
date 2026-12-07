@@ -26,8 +26,11 @@ SPDX 2.3 (JSON), as accepted by BSI TR-03183-2.
 | Puma | `git describe` of the Puma tree |
 | CMake, Node.js | `CMAKE_VERSION`, `node --version` (build tools) |
 
-The target `PumaSbom` (part of `ALL` when Python 3 is found) then runs `Build/Sbom/GenerateSbom.py`, which takes the
-metadata from the curated list and writes `Puma.spdx.json`. The configure log lists every version (`SBOM: ...`).
+The target `PumaSbom` (part of `ALL` when PowerShell is found) then runs `Build/Sbom/GenerateSbom.ps1`, which takes the
+metadata from the curated list and writes `Puma.spdx.json`. The script runs with PowerShell 7 (`pwsh`, Windows and Linux)
+and with Windows PowerShell 5.1; CMake uses the first of `pwsh` and `powershell` it finds (`-DPUMA_SBOM_POWERSHELL=`
+selects another one). On Linux, install PowerShell 7 (`pwsh`), see
+[Installing PowerShell on Linux](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-linux). The configure log lists every version (`SBOM: ...`).
 
 Check the OpenSSL version: Qt loads OpenSSL at run time, so the version that `find_package(OpenSSL)` finds on the
 build machine must be the one that is deployed with Puma. If not, give it with `-DPUMA_SBOM_OPENSSL_VERSION=`.
@@ -41,7 +44,7 @@ cmake --build out --config Release
 ```
 
 With `PUMA_SBOM_STRICT=ON` the build fails if a runtime component of the curated list has no exact version, the Puma
-product version is unavailable, or Python 3 is missing. ImtCore and ACF should be checked out at a release tag, so that
+product version is unavailable, or PowerShell is missing. ImtCore and ACF should be checked out at a release tag, so that
 their version is a tag and not only a commit.
 
 1. Publish `Puma.spdx.json` (renamed to `Puma-<version>.spdx.json`) with the release. It is part of `SHA256SUMS` and
@@ -54,14 +57,14 @@ The products of the RTVision family take the SBOM of Puma into their own SBOM.
 Without CMake, the generator also runs on its own:
 
 ```sh
-python Build/Sbom/GenerateSbom.py --component Qt=6.8.3 --component OpenSSL=3.0.15 --component libpq=15.5 \
-    --component SQLite=3.45.1 --component ImtCore=v1.4.2 --component ACF=v1.9.0 \
-    --product-version 1.0.1 --strict --output Puma-1.0.1.spdx.json
+pwsh -NoProfile -File Build/Sbom/GenerateSbom.ps1 \
+    -Component Qt=6.8.3,OpenSSL=3.0.15,libpq=15.5,SQLite=3.45.1,ImtCore=v1.4.2,ACF=v1.9.0 \
+    -ProductVersion 1.0.1 -Strict -Output Puma-1.0.1.spdx.json
 ```
 
 Optional validation: `pip install spdx-tools`, then `pyspdxtools -i Puma-1.0.1.spdx.json`.
 
 ## Tests
 
-`python -m unittest discover -s Tests/Sbom`: versions of the build, curated metadata, purl and CPE with the version,
+Pester 5, `pwsh -NoProfile -Command "Invoke-Pester Tests/Sbom"`: versions of the build, curated metadata, purl and CPE with the version,
 dependencies, build tools, strict mode, unknown components, declared license references.
