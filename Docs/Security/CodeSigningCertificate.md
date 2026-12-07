@@ -1,7 +1,7 @@
 # Code Signing Certificate of ImagingTools GmbH
 
 How ImagingTools GmbH gets, keeps and renews the certificate that signs the releases of Puma
-([ReleaseIntegrity.md](ReleaseIntegrity.md)). The same certificate can sign the products of the RTVision family.
+([ReleaseIntegrity.md](ReleaseIntegrity.md)). The same certificate can sign the products using Puma.
 
 Status of the rules: December 2026 (CA/Browser Forum Code Signing Baseline Requirements 3.11).
 
