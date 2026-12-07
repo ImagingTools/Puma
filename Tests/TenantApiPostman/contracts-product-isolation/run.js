@@ -57,11 +57,8 @@ lib.runSuite({ name: 'Contract product isolation', className: 'ContractProductIs
 	const su = { product: 'Puma', token: auth.token };
 	try {
 		for (const product of products) {
-			await act('AddServerTokenClient', `mutation { AddServerTokenClient(input: { clientProductId: ${str(product.product)}, name: "Contracts isolation" }) { success } }`, su);
-			const credential = await act('CreateServerToken', `mutation { CreateServerToken(input: { clientProductId: ${str(product.product)}, name: "Contracts isolation", scopes: [] }) { id token success } }`, su);
-			assert.ok(credential.success && credential.token, 'The product server credential must be issued');
-			product.server = credential.token;
-			product.credentialId = credential.id;
+			product.instance = await lib.enrollServer(product.product, [], su.token);
+			product.server = product.instance.token;
 			const published = await act('PublishProductPermissions', `mutation { PublishProductPermissions(input: { productId: ${str(product.product)}, tree: { groups: [{ groupId: "Administration", groupName: "Administration", entries: [{ permissionId: ${str(right)}, displayName: "View users" }] }] } }) { success } }`, { ...product, token: product.server });
 			assert.ok(published.success, 'The product tree must be published');
 		}
@@ -192,6 +189,25 @@ lib.runSuite({ name: 'Contract product isolation', className: 'ContractProductIs
 				assert.equal(selected.ok, product === p);
 			}
 		});
+		const receive = (actor, contractId, allocation, inherit, groupIds) => act('SetContractAllocationGroups', `mutation { SetContractAllocationGroups(input: { tenantId: ${str(b.tenantId)}, contractId: ${str(contractId)}, allocationId: ${str(allocation)}, inherit: ${inherit}, groupIds: ${JSON.stringify(groupIds)} }) { success errorMessage } }`, actor);
+		const receivedIds = async actor => (await act('GetContracts', `query { GetContracts(input: { tenantId: ${str(b.tenantId)} }) { receivedGroupIds errorMessage } }`, actor)).receivedGroupIds || [];
+		const entersA = async () => {
+			const actor = await signIn(b, p);
+			return (await act('SelectTenant', `mutation { SelectTenant(input: { tenantId: ${str(a.tenantId)} }) { ok errorMessage } }`, actor)).ok;
+		};
+		await test('Groups chosen for the whole organization hold only in their product', async () => {
+			const inherited = await receive(bP, id, allocationId, true, []);
+			assert.ok(inherited.success, inherited.errorMessage);
+			assert.equal(await entersA(), false, 'Without a choice nobody receives the permissions');
+			const chosenQ = await receive(bQ, '', '', false, [groupId]);
+			assert.ok(chosenQ.success, chosenQ.errorMessage);
+			assert.deepEqual([await receivedIds(bP), await receivedIds(bQ)], [[], [groupId]]);
+			assert.equal(await entersA(), false, 'The choice of another product must not give access');
+			const chosenP = await receive(bP, '', '', false, [groupId]);
+			assert.ok(chosenP.success, chosenP.errorMessage);
+			assert.deepEqual(await receivedIds(bP), [groupId]);
+			assert.equal(await entersA(), true, 'The choice of the contract product gives access');
+		});
 		await test('Document exchange relationships stay in their contract product', async () => {
 			const related = actor => act('GetRelatedTenants', `query { GetRelatedTenants(input: { tenantId: ${str(a.tenantId)} }) { relatedTenants { tenantId sharingContractIds } errorMessage } }`, actor);
 			const rows = await Promise.all([related(aP), related(aQ), related(aPuma)]);
@@ -228,9 +244,8 @@ lib.runSuite({ name: 'Contract product isolation', className: 'ContractProductIs
 	} finally {
 		for (const socket of sockets) { socket.close(); }
 		for (const product of products) {
-			if (product.credentialId) {
-				await act('RevokeServerToken', `mutation { RevokeServerToken(input: { id: ${str(product.credentialId)} }) { success } }`, su);
-				await act('DeleteServerToken', `mutation { DeleteServerToken(input: { id: ${str(product.credentialId)} }) { success } }`, su);
+			if (product.instance) {
+				await lib.removeServer(product.instance, su.token);
 			}
 		}
 		if (tenants.length) {

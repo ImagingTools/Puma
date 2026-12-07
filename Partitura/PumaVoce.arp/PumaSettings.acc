@@ -10,15 +10,6 @@
     <Description>Settings of the Puma-server</Description>
     <Keywords>Puma.Server</Keywords>
     <ElementsList>
-        <Element Id="AccessTokenLifetime" PackageId="BasePck" ComponentId="TextParam">
-            <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap>
-                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
-                        <Data IsEnabled="true" Value="3600"/>
-                    </AttributeInfo>
-                </AttributeInfoMap>
-            </Data>
-        </Element>
         <Element Id="Backup" PackageId="BasePck" ComponentId="ComposedParamsSet">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
@@ -121,13 +112,6 @@
                     </AttributeInfo>
                     <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="LoggingParams/TracingConfiguration"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="ServerTokenConnectionIds" Type="Id[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>Puma</Value>
-                            </Values>
-                        </Data>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -319,91 +303,6 @@
                 <AttributeInfoMap/>
             </Data>
         </Element>
-        <Element Id="MaxPasswordAge" PackageId="BasePck" ComponentId="TextParam">
-            <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap>
-                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
-                        <Data IsEnabled="true" Value="0"/>
-                    </AttributeInfo>
-                </AttributeInfoMap>
-            </Data>
-        </Element>
-        <Element Id="MinPasswordAge" PackageId="BasePck" ComponentId="TextParam">
-            <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap>
-                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
-                        <Data IsEnabled="true" Value="0"/>
-                    </AttributeInfo>
-                </AttributeInfoMap>
-            </Data>
-        </Element>
-        <Element Id="MinPasswordLength" PackageId="BasePck" ComponentId="TextParam">
-            <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap>
-                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
-                        <Data IsEnabled="true" Value="12"/>
-                    </AttributeInfo>
-                </AttributeInfoMap>
-            </Data>
-        </Element>
-        <Element Id="PasswordHistoryDepth" PackageId="BasePck" ComponentId="TextParam">
-            <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap>
-                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
-                        <Data IsEnabled="true" Value="5"/>
-                    </AttributeInfo>
-                </AttributeInfoMap>
-            </Data>
-        </Element>
-        <Element Id="PasswordPolicy" PackageId="BasePck" ComponentId="ComposedParamsSet">
-            <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap>
-                    <AttributeInfo Id="Parameters" Type="Reference[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>MinPasswordLength</Value>
-                                <Value>PasswordHistoryDepth</Value>
-                                <Value>MinPasswordAge</Value>
-                                <Value>MaxPasswordAge</Value>
-                            </Values>
-                        </Data>
-                    </AttributeInfo>
-                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>Fewest characters of a new password; at least 8, 12 or more recommended (NIST SP 800-63B)</Value>
-                                <Value>Number of previous passwords a user may not use again (0-24, 0 = off)</Value>
-                                <Value>Days before a user may change his password again (0 = off); keeps the history from being cycled through</Value>
-                                <Value>Days after which a password expires and must be changed (0 = never; NIST SP 800-63B advises against forced expiry)</Value>
-                            </Values>
-                        </Data>
-                    </AttributeInfo>
-                    <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>MinPasswordLength</Value>
-                                <Value>PasswordHistoryDepth</Value>
-                                <Value>MinPasswordAge</Value>
-                                <Value>MaxPasswordAge</Value>
-                            </Values>
-                        </Data>
-                    </AttributeInfo>
-                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>Minimum password length</Value>
-                                <Value>Password history</Value>
-                                <Value>Minimum password age (days)</Value>
-                                <Value>Maximum password age (days)</Value>
-                            </Values>
-                        </Data>
-                    </AttributeInfo>
-                    <AttributeInfo Id="TypeId" Type="Id" ExportId="">
-                        <Data IsEnabled="true" Value="Default"/>
-                    </AttributeInfo>
-                </AttributeInfoMap>
-            </Data>
-        </Element>
         <Element Id="Preferences" PackageId="BasePck" ComponentId="ComposedParamsSet">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
@@ -419,19 +318,13 @@
                                 <Value>FileBasedSslConfiguration</Value>
                                 <Value>ServerTokens</Value>
                                 <Value>Sessions</Value>
-                                <Value>PasswordPolicy</Value>
                                 <Value>Security</Value>
-                                <Value>SecurityAudit</Value>
-                                <Value>SignIn/Settings</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
                     <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
                         <Data IsEnabled="true">
                             <Values>
-                                <Value></Value>
-                                <Value></Value>
-                                <Value></Value>
                                 <Value></Value>
                                 <Value></Value>
                                 <Value></Value>
@@ -457,10 +350,7 @@
                                 <Value>SslConfiguration</Value>
                                 <Value>ServerTokens</Value>
                                 <Value>Sessions</Value>
-                                <Value>PasswordPolicy</Value>
                                 <Value>Security</Value>
-                                <Value>SecurityAudit</Value>
-                                <Value>SignIn</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -476,10 +366,7 @@
                                 <Value>SSL Configuration</Value>
                                 <Value>Server Tokens</Value>
                                 <Value>Sessions</Value>
-                                <Value>Password Policy</Value>
                                 <Value>Security</Value>
-                                <Value>Security Audit</Value>
-                                <Value>Sign-in</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -531,76 +418,14 @@
         <Element Id="Security" PackageId="PumaVoce" ComponentId="PumaSecuritySettings">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
+                    <AttributeInfo Id="CompanyDataLocation" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="CompanyDataLocation"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="DefaultMfaRequiredForAdministrators" Type="Boolean" ExportId="DefaultMfaRequiredForAdministrators">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="DefaultRequestRateLimitEnabled" Type="Boolean" ExportId="DefaultRequestRateLimitEnabled">
                         <Data IsEnabled="false"/>
-                    </AttributeInfo>
-                </AttributeInfoMap>
-            </Data>
-        </Element>
-        <Element Id="SecurityAudit" PackageId="BasePck" ComponentId="ComposedParamsSet">
-            <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap>
-                    <AttributeInfo Id="Parameters" Type="Reference[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>SecurityAuditEnabled</Value>
-                                <Value>SecurityAuditFile</Value>
-                            </Values>
-                        </Data>
-                    </AttributeInfo>
-                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>Record sign-ins, lockouts, tokens, password and rights changes in an own audit file (CRA); switch off only if another audit is in place</Value>
-                                <Value>Audit file; rotated at 10 MiB, 10 files kept</Value>
-                            </Values>
-                        </Data>
-                    </AttributeInfo>
-                    <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>SecurityAuditEnabled</Value>
-                                <Value>SecurityAuditFile</Value>
-                            </Values>
-                        </Data>
-                    </AttributeInfo>
-                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>Security audit enabled</Value>
-                                <Value>Security audit file</Value>
-                            </Values>
-                        </Data>
-                    </AttributeInfo>
-                    <AttributeInfo Id="TypeId" Type="Id" ExportId="">
-                        <Data IsEnabled="true" Value="Default"/>
-                    </AttributeInfo>
-                </AttributeInfoMap>
-            </Data>
-        </Element>
-        <Element Id="SecurityAuditEnabled" PackageId="BasePck" ComponentId="EnableableParam">
-            <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap>
-                    <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="">
-                        <Data IsEnabled="true" Value="true"/>
-                    </AttributeInfo>
-                </AttributeInfoMap>
-            </Data>
-        </Element>
-        <Element Id="SecurityAuditFile" PackageId="FilePck" ComponentId="RelativeFileNameParam">
-            <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap>
-                    <AttributeInfo Id="DefaultPath" Type="String" ExportId="">
-                        <Data IsEnabled="true" Value="Logs/SecurityAudit.log"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="PathType" Type="Integer" ExportId="">
-                        <Data IsEnabled="true" Value="1"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="ReferencePath" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="CompanyDataLocation"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -663,57 +488,7 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="SessionLifetime" PackageId="BasePck" ComponentId="TextParam">
-            <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap>
-                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
-                        <Data IsEnabled="true" Value="86400"/>
-                    </AttributeInfo>
-                </AttributeInfoMap>
-            </Data>
-        </Element>
-        <Element Id="Sessions" PackageId="BasePck" ComponentId="ComposedParamsSet">
-            <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap>
-                    <AttributeInfo Id="Parameters" Type="Reference[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>AccessTokenLifetime</Value>
-                                <Value>SessionLifetime</Value>
-                            </Values>
-                        </Data>
-                    </AttributeInfo>
-                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>Seconds an access token is valid; the client refreshes it with its session</Value>
-                                <Value>Seconds a session lives after its last refresh; then the user signs in again</Value>
-                            </Values>
-                        </Data>
-                    </AttributeInfo>
-                    <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>AccessTokenLifetime</Value>
-                                <Value>SessionLifetime</Value>
-                            </Values>
-                        </Data>
-                    </AttributeInfo>
-                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>Access token lifetime (s)</Value>
-                                <Value>Session lifetime (s)</Value>
-                            </Values>
-                        </Data>
-                    </AttributeInfo>
-                    <AttributeInfo Id="TypeId" Type="Id" ExportId="">
-                        <Data IsEnabled="true" Value="Default"/>
-                    </AttributeInfo>
-                </AttributeInfoMap>
-            </Data>
-        </Element>
-        <Element Id="SignIn" PackageId="PumaVoce" ComponentId="PumaSignInSettings">
+        <Element Id="Sessions" PackageId="PumaVoce" ComponentId="PumaSessionSettings">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap/>
             </Data>
@@ -739,7 +514,7 @@
         <Interface InterfaceId="istd::TIHierarchical&lt;istd::IPolymorphic&gt;" ComponentId="Preferences"/>
     </ExportedInterfaces>
     <ExportedComponents>
-        <Component ExportedId="AccessTokenLifetime" ComponentId="AccessTokenLifetime"/>
+        <Component ExportedId="AccessTokenLifetime" ComponentId="Sessions/AccessTokenLifetime"/>
         <Component ExportedId="AutoPersistence" ComponentId="FileAutoPersistence/AutoPersistence"/>
         <Component ExportedId="Backup" ComponentId="Backup"/>
         <Component ExportedId="DatabaseAccessSettings" ComponentId="DatabaseAccessSettings"/>
@@ -748,27 +523,29 @@
         <Component ExportedId="LdapGroupFilter" ComponentId="LdapGroupFilter"/>
         <Component ExportedId="LdapGroupNameFilter" ComponentId="LdapGroupNameFilter"/>
         <Component ExportedId="LdapGroupSynchronizationEnabled" ComponentId="LdapGroupSynchronizationEnabled"/>
-        <Component ExportedId="MaxPasswordAge" ComponentId="MaxPasswordAge"/>
-        <Component ExportedId="MinPasswordAge" ComponentId="MinPasswordAge"/>
-        <Component ExportedId="MinPasswordLength" ComponentId="MinPasswordLength"/>
-        <Component ExportedId="PasswordHistoryDepth" ComponentId="PasswordHistoryDepth"/>
+        <Component ExportedId="MaxPasswordAge" ComponentId="Security/MaxPasswordAge"/>
+        <Component ExportedId="MinPasswordAge" ComponentId="Security/MinPasswordAge"/>
+        <Component ExportedId="MinPasswordLength" ComponentId="Security/MinPasswordLength"/>
+        <Component ExportedId="PasswordHistoryDepth" ComponentId="Security/PasswordHistoryDepth"/>
         <Component ExportedId="MfaRequiredForAdministrators" ComponentId="Security/MfaRequiredForAdministrators"/>
         <Component ExportedId="MfaRequiredForAll" ComponentId="Security/MfaRequiredForAll"/>
         <Component ExportedId="RequestRateLimitEnabled" ComponentId="Security/RequestRateLimitEnabled"/>
-        <Component ExportedId="SecurityAuditEnabled" ComponentId="SecurityAuditEnabled"/>
-        <Component ExportedId="SecurityAuditFile" ComponentId="SecurityAuditFile"/>
+        <Component ExportedId="RequestRateLimitExemptClients" ComponentId="Security/ExemptClients"/>
+        <Component ExportedId="SecurityAuditEnabled" ComponentId="Security/SecurityAuditEnabled"/>
+        <Component ExportedId="SecurityAuditFile" ComponentId="Security/SecurityAuditFile"/>
         <Component ExportedId="ServerConnectionInterface" ComponentId="Server/ServerConnectionInterface"/>
         <Component ExportedId="ServerPort" ComponentId="Server/ServerPort"/>
         <Component ExportedId="ServerTokensEnabled" ComponentId="ServerTokensEnabled"/>
-        <Component ExportedId="SessionLifetime" ComponentId="SessionLifetime"/>
+        <Component ExportedId="SessionLifetime" ComponentId="Sessions/SessionLifetime"/>
         <Component ExportedId="SecretStore" ComponentId="Secrets/SecretStore"/>
         <Component ExportedId="SmtpPasswordParam" ComponentId="SmtpServerParams/SmtpPasswordParam"/>
         <Component ExportedId="SmtpPortParam" ComponentId="SmtpServerParams/SmtpPortParam"/>
         <Component ExportedId="SmtpServerAddressParam" ComponentId="SmtpServerParams/SmtpServerAddressParam"/>
         <Component ExportedId="SmtpUsernameParam" ComponentId="SmtpServerParams/SmtpUsernameParam"/>
-        <Component ExportedId="SystemUseNotificationAcknowledgmentParam" ComponentId="SignIn/RequireAcknowledgment"/>
-        <Component ExportedId="SystemUseNotificationTextParam" ComponentId="SignIn/Text"/>
+        <Component ExportedId="SystemUseNotificationAcknowledgmentParam" ComponentId="Security/SystemUseNotificationAcknowledgment"/>
+        <Component ExportedId="SystemUseNotificationTextParam" ComponentId="Security/SystemUseNotificationText"/>
         <Component ExportedId="TracingConfiguration" ComponentId="LoggingParams/TracingConfiguration"/>
+        <Component ExportedId="TrustedProxies" ComponentId="Security/TrustedProxies"/>
         <Component ExportedId="WebSocketServerPort" ComponentId="Server/WebSocketServerPort"/>
     </ExportedComponents>
 </Acf>

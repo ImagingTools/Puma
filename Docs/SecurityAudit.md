@@ -16,7 +16,7 @@ The component is the ImtCore `SecurityAuditLog`. Its events, format and masking 
 
 Passwords, tokens and hashes are never written.
 
-## Settings (PumaServerConfigurator, group "Security Audit")
+## Settings (PumaServerConfigurator, page "Security", group "Security Audit")
 
 | Setting | Default | Description |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ Each event also goes to the application log, as before, with the source `Securit
 
 | File | Change |
 | --- | --- |
-| `PumaSettings.acc` | `SecurityAuditEnabled`, `SecurityAuditFile` in the group `SecurityAudit` of `Preferences` |
+| `PumaSecuritySettings.acc` | `SecurityAuditEnabled`, `SecurityAuditFile` in the group `SecurityAudit` ("Security Audit") of the page "Security" |
 | `PumaServerBase.acc` | Element `SecurityAuditLog`, given to `AccountLockoutController`, `PersonalAccessTokenController`, `UserCollectionDocumentService` and `PumaHandlers` |
 | `PumaHandlers.acc`, `RootDataController.acc`, `Authorization.acc` | Pass it on to the sign-in (`AuthorizationController`) and to `UsersPage` (`UserController`) |
 

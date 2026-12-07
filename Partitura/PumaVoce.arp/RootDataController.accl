@@ -17,6 +17,7 @@
         <Element ComponentName="GroupsFilterableSelectController" X="975" Y="150" Note=""/>
         <Element ComponentName="Pages" X="250" Y="725" Note=""/>
         <Element ComponentName="RolesFilterableSelectController" X="200" Y="150" Note=""/>
+        <Element ComponentName="ServerInstancesPage" X="1200" Y="725" Note=""/>
         <Element ComponentName="UsersFilterableSelectController" X="575" Y="150" Note=""/>
     </PositionMap>
     <EmbeddedRegistries>

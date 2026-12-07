@@ -2,5 +2,6 @@
     <qresource prefix="/qml">
 	<file alias="Puma/PumaServerConfigurator.qml">Qml/PumaServerConfigurator.qml</file>
 	<file alias="Puma/LdapGroupTreeView.qml">Qml/LdapGroupTreeView.qml</file>
+	<file alias="Puma/SecretStorePanel.qml">Qml/SecretStorePanel.qml</file>
     </qresource>
 </RCC>

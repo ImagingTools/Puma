@@ -149,8 +149,8 @@
                     <AttributeInfo Id="RequestRateLimitEnabledParam" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/RequestRateLimitEnabled"/>
                     </AttributeInfo>
-                    <AttributeInfo Id="RequestRateLimitExemptClients" Type="String[]" ExportId="RequestRateLimitExemptClients">
-                        <Data IsEnabled="false"/>
+                    <AttributeInfo Id="RequestRateLimitExemptClientsParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/RequestRateLimitExemptClients"/>
                     </AttributeInfo>
                     <AttributeInfo Id="RuntimeStatus" Type="Reference" ExportId="RuntimeStatus">
                         <Data IsEnabled="false"/>
@@ -167,8 +167,8 @@
                     <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/TracingConfiguration"/>
                     </AttributeInfo>
-                    <AttributeInfo Id="TrustedProxies" Type="String[]" ExportId="TrustedProxies">
-                        <Data IsEnabled="false"/>
+                    <AttributeInfo Id="TrustedProxiesParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/TrustedProxies"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -692,6 +692,9 @@
                     <AttributeInfo Id="ContractPartyRecordRepository" Type="Reference" ExportId="ContractPartyRecordRepository">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="RoleRepository" Type="Reference" ExportId="RoleRepository">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="ContractEventRepository" Type="Reference" ExportId="ContractEventRepository">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
@@ -849,8 +852,8 @@
                     <AttributeInfo Id="RequestRateLimitEnabledParam" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/RequestRateLimitEnabled"/>
                     </AttributeInfo>
-                    <AttributeInfo Id="RequestRateLimitExemptClients" Type="String[]" ExportId="RequestRateLimitExemptClients">
-                        <Data IsEnabled="false"/>
+                    <AttributeInfo Id="RequestRateLimitExemptClientsParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/RequestRateLimitExemptClients"/>
                     </AttributeInfo>
                     <AttributeInfo Id="SslConfiguration" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/FileBasedSslConfiguration"/>
@@ -870,8 +873,8 @@
                     <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/TracingConfiguration"/>
                     </AttributeInfo>
-                    <AttributeInfo Id="TrustedProxies" Type="String[]" ExportId="TrustedProxies">
-                        <Data IsEnabled="false"/>
+                    <AttributeInfo Id="TrustedProxiesParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/TrustedProxies"/>
                     </AttributeInfo>
                     <AttributeInfo Id="WebServerConnectionInterface" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/ServerConnectionInterface"/>

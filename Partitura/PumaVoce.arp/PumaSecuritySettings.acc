@@ -7,23 +7,64 @@
             <Version Id="1023" Number="395264" Description="Qt Framework"/>
         </VersionInfos>
     </AcfHeader>
-    <Description>Security settings of the Puma server: second factor of the sign-in and the request limit</Description>
-    <Keywords>Security MFA TOTP Rate Limit</Keywords>
+    <Description>Security settings of the Puma server: sign-in, password policy, request limit and security audit</Description>
+    <Keywords>Security MFA TOTP Rate Limit Password Audit</Keywords>
     <ElementsList>
-        <Element Id="MfaRequiredForAdministrators" PackageId="BasePck" ComponentId="EnableableParam">
+        <Element Id="ExemptClients" PackageId="BasePck" ComponentId="TextParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
-                    <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="DefaultMfaRequiredForAdministrators">
-                        <Data IsEnabled="true" Value="false"/>
+                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
+                        <Data IsEnabled="true" Value=""/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="MfaRequiredForAll" PackageId="BasePck" ComponentId="EnableableParam">
+        <Element Id="PasswordPolicy" PackageId="PumaVoce" ComponentId="PumaPasswordPolicySettings">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap/>
+            </Data>
+        </Element>
+        <Element Id="RequestLimit" PackageId="BasePck" ComponentId="ComposedParamsSet">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
-                    <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="">
-                        <Data IsEnabled="true" Value="false"/>
+                    <AttributeInfo Id="Parameters" Type="Reference[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>RequestRateLimitEnabled</Value>
+                                <Value>TrustedProxies</Value>
+                                <Value>ExemptClients</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Limit the requests of one client address per minute (600 in all, 10 sign-in and similar requests); more get HTTP 429. Behind a reverse proxy enter it as trusted proxy, product servers as exempt clients</Value>
+                                <Value>Addresses of reverse proxies in front of the server, separated by commas; for their requests the client is taken from X-Forwarded-For</Value>
+                                <Value>Addresses whose requests are not limited, separated by commas, e.g. product servers that limit their own users</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>RequestRateLimitEnabled</Value>
+                                <Value>TrustedProxies</Value>
+                                <Value>ExemptClients</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Limit requests per client</Value>
+                                <Value>Trusted proxies</Value>
+                                <Value>Exempt clients</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TypeId" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Default"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -43,41 +84,128 @@
                     <AttributeInfo Id="Parameters" Type="Reference[]" ExportId="">
                         <Data IsEnabled="true">
                             <Values>
-                                <Value>MfaRequiredForAdministrators</Value>
-                                <Value>MfaRequiredForAll</Value>
-                                <Value>RequestRateLimitEnabled</Value>
+                                <Value>SignIn/Settings</Value>
+                                <Value>PasswordPolicy</Value>
+                                <Value>RequestLimit</Value>
+                                <Value>SecurityAudit</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
                     <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
                         <Data IsEnabled="true">
                             <Values>
-                                <Value>Administrators and the superuser sign in with a password and a code of an authenticator app (TOTP); without a second factor they must set one up first</Value>
-                                <Value>Every user signs in with a password and a code of an authenticator app (TOTP)</Value>
-                                <Value>Limit the requests of one client address per minute (600 in all, 10 sign-in and similar requests); more get HTTP 429. Behind a reverse proxy set TrustedProxies, for product servers ExemptClients</Value>
+                                <Value></Value>
+                                <Value></Value>
+                                <Value></Value>
+                                <Value></Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
                     <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
                         <Data IsEnabled="true">
                             <Values>
-                                <Value>MfaRequiredForAdministrators</Value>
-                                <Value>MfaRequiredForAll</Value>
-                                <Value>RequestRateLimitEnabled</Value>
+                                <Value>SignIn</Value>
+                                <Value>PasswordPolicy</Value>
+                                <Value>RequestLimit</Value>
+                                <Value>SecurityAudit</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
                     <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
                         <Data IsEnabled="true">
                             <Values>
-                                <Value>Two-factor authentication for administrators</Value>
-                                <Value>Two-factor authentication for all users</Value>
-                                <Value>Limit requests per client</Value>
+                                <Value>Sign-in</Value>
+                                <Value>Password Policy</Value>
+                                <Value>Request Limit</Value>
+                                <Value>Security Audit</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
                     <AttributeInfo Id="TypeId" Type="Id" ExportId="">
                         <Data IsEnabled="true" Value="Default"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="SecurityAudit" PackageId="BasePck" ComponentId="ComposedParamsSet">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Parameters" Type="Reference[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>SecurityAuditEnabled</Value>
+                                <Value>SecurityAuditFile</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Record sign-ins, lockouts, tokens, password and rights changes in an own audit file (CRA); switch off only if another audit is in place</Value>
+                                <Value>Audit file; rotated at 10 MiB, 10 files kept</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>SecurityAuditEnabled</Value>
+                                <Value>SecurityAuditFile</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Security audit enabled</Value>
+                                <Value>Security audit file</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TypeId" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Default"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="SecurityAuditEnabled" PackageId="BasePck" ComponentId="EnableableParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="">
+                        <Data IsEnabled="true" Value="true"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="SecurityAuditFile" PackageId="FilePck" ComponentId="RelativeFileNameParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultPath" Type="String" ExportId="">
+                        <Data IsEnabled="true" Value="Logs/SecurityAudit.log"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="PathType" Type="Integer" ExportId="">
+                        <Data IsEnabled="true" Value="1"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ReferencePath" Type="Reference" ExportId="CompanyDataLocation">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="SignIn" PackageId="PumaVoce" ComponentId="PumaSignInSettings">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultMfaRequiredForAdministrators" Type="Boolean" ExportId="DefaultMfaRequiredForAdministrators">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="TrustedProxies" PackageId="BasePck" ComponentId="TextParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
+                        <Data IsEnabled="true" Value=""/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -93,8 +221,18 @@
         <Interface InterfaceId="istd::TIHierarchical&lt;istd::IPolymorphic&gt;" ComponentId="Security"/>
     </ExportedInterfaces>
     <ExportedComponents>
-        <Component ExportedId="MfaRequiredForAdministrators" ComponentId="MfaRequiredForAdministrators"/>
-        <Component ExportedId="MfaRequiredForAll" ComponentId="MfaRequiredForAll"/>
+        <Component ExportedId="ExemptClients" ComponentId="ExemptClients"/>
+        <Component ExportedId="MaxPasswordAge" ComponentId="PasswordPolicy/MaxPasswordAge"/>
+        <Component ExportedId="MfaRequiredForAdministrators" ComponentId="SignIn/MfaRequiredForAdministrators"/>
+        <Component ExportedId="MfaRequiredForAll" ComponentId="SignIn/MfaRequiredForAll"/>
+        <Component ExportedId="MinPasswordAge" ComponentId="PasswordPolicy/MinPasswordAge"/>
+        <Component ExportedId="MinPasswordLength" ComponentId="PasswordPolicy/MinPasswordLength"/>
+        <Component ExportedId="PasswordHistoryDepth" ComponentId="PasswordPolicy/PasswordHistoryDepth"/>
         <Component ExportedId="RequestRateLimitEnabled" ComponentId="RequestRateLimitEnabled"/>
+        <Component ExportedId="SecurityAuditEnabled" ComponentId="SecurityAuditEnabled"/>
+        <Component ExportedId="SecurityAuditFile" ComponentId="SecurityAuditFile"/>
+        <Component ExportedId="SystemUseNotificationAcknowledgment" ComponentId="SignIn/RequireAcknowledgment"/>
+        <Component ExportedId="SystemUseNotificationText" ComponentId="SignIn/Text"/>
+        <Component ExportedId="TrustedProxies" ComponentId="TrustedProxies"/>
     </ExportedComponents>
 </Acf>
