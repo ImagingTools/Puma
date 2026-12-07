@@ -96,6 +96,8 @@ $serverProcess = $null
 $exitCode = 1
 
 . (Join-Path $ScriptDir "ServerLogCheck.ps1")
+. (Join-Path $ScriptDir "SimSmtp.ps1")
+$simSmtpProcess = $null
 
 if ([string]::IsNullOrWhiteSpace($ServerExePath)) {
     $ServerExePath = Join-Path $RepoRoot "Bin\$BuildConfig\PumaServerSlTest.exe"
@@ -224,6 +226,8 @@ Write-Host "EnvironmentPath: $EnvironmentPath"
 try {
     Stop-TestServer
     Reset-TestDatabase
+    # The test server mails the codes of self-registrations to it, the suites read them there
+    $simSmtpProcess = Start-SimSmtp (Resolve-ImtCoreRoot $RepoRoot) (Join-Path $ScriptDir "sim-smtp-sqlite.log")
     Start-TestServer
     $exitCode = Invoke-NewmanSuite
 
@@ -241,6 +245,7 @@ finally {
         Write-Step "Stopping PumaServerSlTest.exe (PID $($serverProcess.Id))"
         Stop-Process -Id $serverProcess.Id -Force -ErrorAction SilentlyContinue
     }
+    Stop-SimSmtp $simSmtpProcess
 }
 
 if (-not (Test-ServerLogs @($ServerStdOutPath, $ServerStdErrPath)) -and $exitCode -eq 0) { $exitCode = 1 }

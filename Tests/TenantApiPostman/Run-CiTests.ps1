@@ -127,6 +127,8 @@ $settingsBackup = $null
 $isSettingsChanged = $false
 
 . (Join-Path $ScriptDir "ServerLogCheck.ps1")
+. (Join-Path $ScriptDir "SimSmtp.ps1")
+$simSmtpProcess = $null
 . (Join-Path $ScriptDir "ServerSettings.ps1")
 
 if ([string]::IsNullOrWhiteSpace($ServerExePath)) {
@@ -307,6 +309,8 @@ Write-Host "EnvironmentPath: $EnvironmentPath"
 try {
     Stop-TestServer
     Reset-TestDatabase
+    # The test server mails the codes of self-registrations to it, the suites read them there
+    $simSmtpProcess = Start-SimSmtp (Resolve-ImtCoreRoot $RepoRoot) (Join-Path $ScriptDir "sim-smtp.log")
     Start-TestServer
     $exitCode = Invoke-NewmanSuite
 
@@ -345,6 +349,7 @@ finally {
         Write-Step "Stopping PumaServerPgTest.exe (PID $($serverProcess.Id))"
         Stop-Process -Id $serverProcess.Id -Force -ErrorAction SilentlyContinue
     }
+    Stop-SimSmtp $simSmtpProcess
     if ($isSettingsChanged) {
         Start-Sleep -Seconds 1
         Restore-ServerSettings $SettingsPath $settingsBackup

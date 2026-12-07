@@ -22,6 +22,7 @@ The collection stores dynamic IDs/tokens in environment variables between steps.
 
 - Running GraphQL backend at http://localhost:7788/Puma/graphql.
 - Node.js and Newman installed.
+- The simulated SMTP server of ImtCore (`Tests/NodeTestKit/sims/sim-smtp.mjs`, SMTP on 17796, control on 17797). Self-registrations are stored only after `ConfirmRegistration` with the code mailed to the new e-mail, and the suite reads that code from the simulator (`sim_smtp_url`). `Run-CiTests.ps1` and `Run-CiTests-Sqlite.ps1` start it themselves (`SimSmtp.ps1`, ImtCore from `IMTCOREDIR` or next to Puma), and the test servers mail to it through `SimSmtpClient`. For a run by hand: `node <ImtCore>/Tests/NodeTestKit/sims/sim-smtp.mjs`.
 - Valid product/system credentials in Tenant_System_Full.postman_environment.json (product_id and user credentials). 
 
 ## Run The Full Suite

@@ -11776,7 +11776,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation RegisterUser { RegisterUser(input: { userData: { name: \"{{noOrgUserName}}\", username: \"{{noOrgUserLogin}}\", password: \"{{noOrgUserPassword}}\", email: \"{{noOrgUserEmail}}\" }, productId: \"{{product_id}}\" }) { id } }",
+                                "query": "mutation RegisterUser { RegisterUser(input: { userData: { name: \"{{noOrgUserName}}\", username: \"{{noOrgUserLogin}}\", password: \"{{noOrgUserPassword}}\", email: \"{{noOrgUserEmail}}\" }, productId: \"{{product_id}}\" }) { id registrationId } }",
                                 "variables": ""
                             }
                         }
@@ -11803,21 +11803,94 @@
                         {
                             "listen": "test",
                             "script": {
-                                "id": "6f851cad-7bb9-44cb-97ec-2895695d5770",
                                 "type": "text/javascript",
                                 "exec": [
+                                    "(function(){",
                                     "const json = pm.response.json();",
-                                    "const payload = (json.data && json.data.RegisterUser) || null;",
-                                    "const denied = !!(json.errors && json.errors.length);",
-                                    "pm.test(\"NoOrg user creation is available for isolation probe\", function () {",
-                                    "  pm.expect(denied).to.eql(false); pm.expect(!!(payload && payload.id)).to.eql(true);",
+                                    "const payload = json.data ? json.data.RegisterUser : null;",
+                                    "pm.test('Create user in No Organization: the account waits for the code sent to its e-mail', function(){",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.id, 'no account before the code: ' + JSON.stringify(json)).to.eql('');",
+                                    "  pm.expect(payload && payload.registrationId, JSON.stringify(json)).to.be.a('string').and.not.empty;",
                                     "});",
-                                    "if (payload && payload.id) pm.environment.set(\"noOrgUserId\", payload.id);"
-                                ],
-                                "_lastExecutionId": "2ed6b6de-6cb5-42d0-b5f6-eb013d0f9096"
+                                    "pm.environment.set('noOrgUserRegistrationId', payload && payload.registrationId);",
+                                    "})();"
+                                ]
                             }
                         }
                     ]
+                },
+                {
+                    "id": "16c221bd-51c6-4c70-9fc0-1664f48225cb",
+                    "name": "Create user in No Organization: confirm with the e-mailed code",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "(function(){",
+                                    "// The code of the registration, from the simulated SMTP server the test server mails to",
+                                    "const mail = pm.variables.replaceIn('{{noOrgUserEmail}}');",
+                                    "const url = pm.environment.get('sim_smtp_url') + '/sim/messages?to=' + encodeURIComponent(mail);",
+                                    "pm.environment.unset('noOrgUserRegistrationCode');",
+                                    "function poll(left){",
+                                    "  pm.sendRequest(url, function(err, res){",
+                                    "    const messages = (!err && res.code === 200) ? res.json() : [];",
+                                    "    const last = messages.length ? messages[messages.length - 1] : null;",
+                                    "    const match = last ? /:\\s*(\\d{6})\\b/.exec(last.text || '') : null;",
+                                    "    if (match){ pm.environment.set('noOrgUserRegistrationCode', match[1]); return; }",
+                                    "    if (left > 0){ setTimeout(function(){ poll(left - 1); }, 250); }",
+                                    "  });",
+                                    "}",
+                                    "poll(20);",
+                                    "})();"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "(function(){",
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.ConfirmRegistration : null;",
+                                    "pm.test('NoOrg user creation is available for isolation probe', function(){",
+                                    "  pm.expect(pm.environment.get('noOrgUserRegistrationCode'), 'no code in the simulated mailbox for ' + pm.variables.replaceIn('{{noOrgUserEmail}}')).to.match(/^\\d{6}$/);",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.success, JSON.stringify(json)).to.eql(true);",
+                                    "  pm.expect(payload && payload.id, JSON.stringify(json)).to.be.a('string').and.not.empty;",
+                                    "});",
+                                    "pm.environment.set('noOrgUserId', payload && payload.id);",
+                                    "})();"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{a_owner_no_org_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation ConfirmRegistration { ConfirmRegistration(input: { registrationId: \"{{noOrgUserRegistrationId}}\", code: \"{{noOrgUserRegistrationCode}}\" }) { id success message } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        }
+                    }
                 },
                 {
                     "id": "2711a2a8-bcb8-4c92-a7a9-afd9685d52ed",
@@ -20945,7 +21018,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation RegisterUser { RegisterUser(input: { userData: { name: \"Access Control Probe\", username: \"{{acSelfLogin}}\", password: \"AccessControl_2026!\", email: \"{{acSelfLogin}}@qa.test\", roles: [{id: \"{{acRoleId}}\", direct: true}], groups: [{id: \"{{acGroupId}}\", direct: true}] }, productId: \"{{product_id}}\" }) { id message } }",
+                                "query": "mutation RegisterUser { RegisterUser(input: { userData: { name: \"Access Control Probe\", username: \"{{acSelfLogin}}\", password: \"AccessControl_2026!\", email: \"{{acSelfLogin}}@qa.test\", roles: [{id: \"{{acRoleId}}\", direct: true}], groups: [{id: \"{{acGroupId}}\", direct: true}] }, productId: \"{{product_id}}\" }) { id registrationId message } }",
                                 "variables": ""
                             }
                         },
@@ -20963,17 +21036,87 @@
                             "script": {
                                 "type": "text/javascript",
                                 "exec": [
+                                    "(function(){",
                                     "const json = pm.response.json();",
-                                    "const payload = json.data && json.data.RegisterUser;",
-                                    "pm.test('Self-registration succeeds', function () {",
-                                    "  pm.expect(json.errors || [], JSON.stringify(json.errors)).to.have.length(0);",
-                                    "  pm.expect(payload && payload.id, JSON.stringify(json)).to.be.a('string').and.not.empty;",
+                                    "const payload = json.data ? json.data.RegisterUser : null;",
+                                    "pm.test('AC anonymous RegisterUser asking for the role and the group: the account waits for the code sent to its e-mail', function(){",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.id, 'no account before the code: ' + JSON.stringify(json)).to.eql('');",
+                                    "  pm.expect(payload && payload.registrationId, JSON.stringify(json)).to.be.a('string').and.not.empty;",
                                     "});",
-                                    "pm.environment.set('acSelfUserId', payload && payload.id);"
+                                    "pm.environment.set('acSelfRegistrationId', payload && payload.registrationId);",
+                                    "})();"
                                 ]
                             }
                         }
                     ]
+                },
+                {
+                    "id": "4def08a1-9070-443d-a600-7f3eac7de864",
+                    "name": "AC anonymous RegisterUser asking for the role and the group: confirm with the e-mailed code",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "(function(){",
+                                    "// The code of the registration, from the simulated SMTP server the test server mails to",
+                                    "const mail = pm.variables.replaceIn('{{acSelfLogin}}@qa.test');",
+                                    "const url = pm.environment.get('sim_smtp_url') + '/sim/messages?to=' + encodeURIComponent(mail);",
+                                    "pm.environment.unset('acSelfRegistrationCode');",
+                                    "function poll(left){",
+                                    "  pm.sendRequest(url, function(err, res){",
+                                    "    const messages = (!err && res.code === 200) ? res.json() : [];",
+                                    "    const last = messages.length ? messages[messages.length - 1] : null;",
+                                    "    const match = last ? /:\\s*(\\d{6})\\b/.exec(last.text || '') : null;",
+                                    "    if (match){ pm.environment.set('acSelfRegistrationCode', match[1]); return; }",
+                                    "    if (left > 0){ setTimeout(function(){ poll(left - 1); }, 250); }",
+                                    "  });",
+                                    "}",
+                                    "poll(20);",
+                                    "})();"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "(function(){",
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.ConfirmRegistration : null;",
+                                    "pm.test('Self-registration succeeds', function(){",
+                                    "  pm.expect(pm.environment.get('acSelfRegistrationCode'), 'no code in the simulated mailbox for ' + pm.variables.replaceIn('{{acSelfLogin}}@qa.test')).to.match(/^\\d{6}$/);",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.success, JSON.stringify(json)).to.eql(true);",
+                                    "  pm.expect(payload && payload.id, JSON.stringify(json)).to.be.a('string').and.not.empty;",
+                                    "});",
+                                    "pm.environment.set('acSelfUserId', payload && payload.id);",
+                                    "})();"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation ConfirmRegistration { ConfirmRegistration(input: { registrationId: \"{{acSelfRegistrationId}}\", code: \"{{acSelfRegistrationCode}}\" }) { id success message } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        }
+                    }
                 },
                 {
                     "name": "AC self-registered user holds neither the requested role nor the group",
@@ -43971,18 +44114,19 @@
                         {
                             "listen": "test",
                             "script": {
+                                "type": "text/javascript",
                                 "exec": [
                                     "(function(){",
                                     "const json = pm.response.json();",
-                                    "const errors = json.errors || [];",
                                     "const payload = json.data ? json.data.RegisterUser : null;",
-                                    "pm.test('UI Register the user V', function(){",
-                                    "  pm.expect(errors, 'unexpected GraphQL error: ' + JSON.stringify(errors)).to.have.length(0);",
-                                    "  pm.expect(payload && payload.id, JSON.stringify(json)).to.be.a('string').and.not.empty;",
+                                    "pm.test('UI Register the user V: the account waits for the code sent to its e-mail', function(){",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.id, 'no account before the code: ' + JSON.stringify(json)).to.eql('');",
+                                    "  pm.expect(payload && payload.registrationId, JSON.stringify(json)).to.be.a('string').and.not.empty;",
                                     "});",
+                                    "pm.environment.set('uiVRegistrationId', payload && payload.registrationId);",
                                     "})();"
-                                ],
-                                "type": "text/javascript"
+                                ]
                             }
                         }
                     ],
@@ -43992,7 +44136,73 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation RegisterUser { RegisterUser(input: { userData: { name: \"UI V {{uiVLogin}}\", username: \"{{uiVLogin}}\", password: \"{{uiVPassword}}\", email: \"{{uiVLogin}}@isolation.local\" }, productId: \"{{product_id}}\" }) { id } }",
+                                "query": "mutation RegisterUser { RegisterUser(input: { userData: { name: \"UI V {{uiVLogin}}\", username: \"{{uiVLogin}}\", password: \"{{uiVPassword}}\", email: \"{{uiVLogin}}@isolation.local\" }, productId: \"{{product_id}}\" }) { id registrationId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        }
+                    }
+                },
+                {
+                    "id": "932f4268-375e-4bca-9abb-d23d622b1b0b",
+                    "name": "UI Register the user V: confirm with the e-mailed code",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "(function(){",
+                                    "// The code of the registration, from the simulated SMTP server the test server mails to",
+                                    "const mail = pm.variables.replaceIn('{{uiVLogin}}@isolation.local');",
+                                    "const url = pm.environment.get('sim_smtp_url') + '/sim/messages?to=' + encodeURIComponent(mail);",
+                                    "pm.environment.unset('uiVRegistrationCode');",
+                                    "function poll(left){",
+                                    "  pm.sendRequest(url, function(err, res){",
+                                    "    const messages = (!err && res.code === 200) ? res.json() : [];",
+                                    "    const last = messages.length ? messages[messages.length - 1] : null;",
+                                    "    const match = last ? /:\\s*(\\d{6})\\b/.exec(last.text || '') : null;",
+                                    "    if (match){ pm.environment.set('uiVRegistrationCode', match[1]); return; }",
+                                    "    if (left > 0){ setTimeout(function(){ poll(left - 1); }, 250); }",
+                                    "  });",
+                                    "}",
+                                    "poll(20);",
+                                    "})();"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "(function(){",
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.ConfirmRegistration : null;",
+                                    "pm.test('UI Register the user V: the e-mailed code creates the account', function(){",
+                                    "  pm.expect(pm.environment.get('uiVRegistrationCode'), 'no code in the simulated mailbox for ' + pm.variables.replaceIn('{{uiVLogin}}@isolation.local')).to.match(/^\\d{6}$/);",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.success, JSON.stringify(json)).to.eql(true);",
+                                    "  pm.expect(payload && payload.id, JSON.stringify(json)).to.be.a('string').and.not.empty;",
+                                    "});",
+                                    "})();"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation ConfirmRegistration { ConfirmRegistration(input: { registrationId: \"{{uiVRegistrationId}}\", code: \"{{uiVRegistrationCode}}\" }) { id success message } }",
                                 "variables": ""
                             }
                         },
@@ -44011,18 +44221,19 @@
                         {
                             "listen": "test",
                             "script": {
+                                "type": "text/javascript",
                                 "exec": [
                                     "(function(){",
                                     "const json = pm.response.json();",
-                                    "const errors = json.errors || [];",
                                     "const payload = json.data ? json.data.RegisterUser : null;",
-                                    "pm.test('UI Register the user X', function(){",
-                                    "  pm.expect(errors, 'unexpected GraphQL error: ' + JSON.stringify(errors)).to.have.length(0);",
-                                    "  pm.expect(payload && payload.id, JSON.stringify(json)).to.be.a('string').and.not.empty;",
+                                    "pm.test('UI Register the user X: the account waits for the code sent to its e-mail', function(){",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.id, 'no account before the code: ' + JSON.stringify(json)).to.eql('');",
+                                    "  pm.expect(payload && payload.registrationId, JSON.stringify(json)).to.be.a('string').and.not.empty;",
                                     "});",
+                                    "pm.environment.set('uiXRegistrationId', payload && payload.registrationId);",
                                     "})();"
-                                ],
-                                "type": "text/javascript"
+                                ]
                             }
                         }
                     ],
@@ -44032,7 +44243,73 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation RegisterUser { RegisterUser(input: { userData: { name: \"UI X {{uiXLogin}}\", username: \"{{uiXLogin}}\", password: \"{{uiXPassword}}\", email: \"{{uiXLogin}}@isolation.local\" }, productId: \"{{product_id}}\" }) { id } }",
+                                "query": "mutation RegisterUser { RegisterUser(input: { userData: { name: \"UI X {{uiXLogin}}\", username: \"{{uiXLogin}}\", password: \"{{uiXPassword}}\", email: \"{{uiXLogin}}@isolation.local\" }, productId: \"{{product_id}}\" }) { id registrationId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        }
+                    }
+                },
+                {
+                    "id": "9e2ce95d-32bb-45a0-a3de-401ac96cc047",
+                    "name": "UI Register the user X: confirm with the e-mailed code",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "(function(){",
+                                    "// The code of the registration, from the simulated SMTP server the test server mails to",
+                                    "const mail = pm.variables.replaceIn('{{uiXLogin}}@isolation.local');",
+                                    "const url = pm.environment.get('sim_smtp_url') + '/sim/messages?to=' + encodeURIComponent(mail);",
+                                    "pm.environment.unset('uiXRegistrationCode');",
+                                    "function poll(left){",
+                                    "  pm.sendRequest(url, function(err, res){",
+                                    "    const messages = (!err && res.code === 200) ? res.json() : [];",
+                                    "    const last = messages.length ? messages[messages.length - 1] : null;",
+                                    "    const match = last ? /:\\s*(\\d{6})\\b/.exec(last.text || '') : null;",
+                                    "    if (match){ pm.environment.set('uiXRegistrationCode', match[1]); return; }",
+                                    "    if (left > 0){ setTimeout(function(){ poll(left - 1); }, 250); }",
+                                    "  });",
+                                    "}",
+                                    "poll(20);",
+                                    "})();"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "(function(){",
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.ConfirmRegistration : null;",
+                                    "pm.test('UI Register the user X: the e-mailed code creates the account', function(){",
+                                    "  pm.expect(pm.environment.get('uiXRegistrationCode'), 'no code in the simulated mailbox for ' + pm.variables.replaceIn('{{uiXLogin}}@isolation.local')).to.match(/^\\d{6}$/);",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.success, JSON.stringify(json)).to.eql(true);",
+                                    "  pm.expect(payload && payload.id, JSON.stringify(json)).to.be.a('string').and.not.empty;",
+                                    "});",
+                                    "})();"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation ConfirmRegistration { ConfirmRegistration(input: { registrationId: \"{{uiXRegistrationId}}\", code: \"{{uiXRegistrationCode}}\" }) { id success message } }",
                                 "variables": ""
                             }
                         },
@@ -46178,18 +46455,19 @@
                         {
                             "listen": "test",
                             "script": {
+                                "type": "text/javascript",
                                 "exec": [
                                     "(function(){",
                                     "const json = pm.response.json();",
-                                    "const errors = json.errors || [];",
                                     "const payload = json.data ? json.data.RegisterUser : null;",
-                                    "pm.test('UI Register the user W who will be removed', function(){",
-                                    "  pm.expect(errors, 'unexpected GraphQL error: ' + JSON.stringify(errors)).to.have.length(0);",
-                                    "  pm.expect(payload && payload.id, JSON.stringify(json)).to.be.a('string').and.not.empty;",
+                                    "pm.test('UI Register the user W who will be removed: the account waits for the code sent to its e-mail', function(){",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.id, 'no account before the code: ' + JSON.stringify(json)).to.eql('');",
+                                    "  pm.expect(payload && payload.registrationId, JSON.stringify(json)).to.be.a('string').and.not.empty;",
                                     "});",
+                                    "pm.environment.set('uiWRegistrationId', payload && payload.registrationId);",
                                     "})();"
-                                ],
-                                "type": "text/javascript"
+                                ]
                             }
                         }
                     ],
@@ -46199,7 +46477,73 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation RegisterUser { RegisterUser(input: { userData: { name: \"UI W {{uiWLogin}}\", username: \"{{uiWLogin}}\", password: \"{{uiWPassword}}\", email: \"{{uiWLogin}}@isolation.local\" }, productId: \"{{product_id}}\" }) { id } }",
+                                "query": "mutation RegisterUser { RegisterUser(input: { userData: { name: \"UI W {{uiWLogin}}\", username: \"{{uiWLogin}}\", password: \"{{uiWPassword}}\", email: \"{{uiWLogin}}@isolation.local\" }, productId: \"{{product_id}}\" }) { id registrationId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        }
+                    }
+                },
+                {
+                    "id": "ca38f5b2-0a4b-4a77-8e92-d690cf4d364f",
+                    "name": "UI Register the user W who will be removed: confirm with the e-mailed code",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "(function(){",
+                                    "// The code of the registration, from the simulated SMTP server the test server mails to",
+                                    "const mail = pm.variables.replaceIn('{{uiWLogin}}@isolation.local');",
+                                    "const url = pm.environment.get('sim_smtp_url') + '/sim/messages?to=' + encodeURIComponent(mail);",
+                                    "pm.environment.unset('uiWRegistrationCode');",
+                                    "function poll(left){",
+                                    "  pm.sendRequest(url, function(err, res){",
+                                    "    const messages = (!err && res.code === 200) ? res.json() : [];",
+                                    "    const last = messages.length ? messages[messages.length - 1] : null;",
+                                    "    const match = last ? /:\\s*(\\d{6})\\b/.exec(last.text || '') : null;",
+                                    "    if (match){ pm.environment.set('uiWRegistrationCode', match[1]); return; }",
+                                    "    if (left > 0){ setTimeout(function(){ poll(left - 1); }, 250); }",
+                                    "  });",
+                                    "}",
+                                    "poll(20);",
+                                    "})();"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "(function(){",
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.ConfirmRegistration : null;",
+                                    "pm.test('UI Register the user W who will be removed: the e-mailed code creates the account', function(){",
+                                    "  pm.expect(pm.environment.get('uiWRegistrationCode'), 'no code in the simulated mailbox for ' + pm.variables.replaceIn('{{uiWLogin}}@isolation.local')).to.match(/^\\d{6}$/);",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.success, JSON.stringify(json)).to.eql(true);",
+                                    "  pm.expect(payload && payload.id, JSON.stringify(json)).to.be.a('string').and.not.empty;",
+                                    "});",
+                                    "})();"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation ConfirmRegistration { ConfirmRegistration(input: { registrationId: \"{{uiWRegistrationId}}\", code: \"{{uiWRegistrationCode}}\" }) { id success message } }",
                                 "variables": ""
                             }
                         },
