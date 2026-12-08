@@ -81,4 +81,5 @@ endif()
 # libraries and onto the underlying ImtCore::/Acf::/AcfSln::/IAcf:: libraries.
 include("${CMAKE_CURRENT_LIST_DIR}/../../Config/CMake/PumaLibraryDependencies.cmake")
 
-
+# SBOM of the build (Docs/Security/Sbom.md)
+include("${CMAKE_CURRENT_LIST_DIR}/../../Config/CMake/PumaSbom.cmake")

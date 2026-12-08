@@ -14,7 +14,7 @@ Puma relies on several external libraries and frameworks to provide its authenti
 
 ### Qt Framework (REQUIRED)
 
-**Version**: 6.8 or later (Conan: `qt/[>=6.8]`; Qt 5 is not supported)  
+**Version**: 6.8 or later (Qt 5 is not supported)  
 **License**: LGPL-3.0 / GPL-2.0 / GPL-3.0 / Commercial  
 **Purpose**: Cross-platform application framework  
 **Website**: https://www.qt.io/
@@ -104,15 +104,15 @@ Puma relies on several external libraries and frameworks to provide its authenti
 
 ### PostgreSQL Client Library – libpq (REQUIRED for PumaServerPg)
 
-**Version**: 15.5 (Conan: `libpq/15.5`)  
+**Version**: 15.5  
 **License**: PostgreSQL License  
 **Purpose**: Client library for connections to a PostgreSQL server  
 **Website**: https://www.postgresql.org/
 
 **Usage in Puma**:
 - PumaServerPg stores users, roles, groups and sessions in a PostgreSQL database
-- Used by the Qt PostgreSQL driver (QPSQL); on Linux the Conan libpq is linked to PumaServerPg so that the driver
-  does not load the system libpq (see `Impl/PumaServerPg/CMake/CMakeLists.txt`)
+- Used by the Qt PostgreSQL driver (QPSQL); on Linux a libpq found by `find_package(PostgreSQL)` is linked to
+  PumaServerPg so that the driver does not load the system libpq (see `Impl/PumaServerPg/CMake/CMakeLists.txt`)
 - Not needed by PumaServerSl
 
 **Security Considerations**:
@@ -127,7 +127,7 @@ Puma relies on several external libraries and frameworks to provide its authenti
 
 ### ACF and ACF Solutions (REQUIRED)
 
-**Version**: 1.x (Conan: `acf/[~1]`, `acfsln/[~1]`)  
+**Version**: 1.x (ACF and AcfSln)  
 **License**: LGPL-2.1-or-later  
 **Purpose**: Component framework underlying ImtCore and Puma (including the Arxc compiler used at build time)  
 **Source**: ImagingTools
@@ -136,7 +136,7 @@ Puma relies on several external libraries and frameworks to provide its authenti
 
 ### ImtCore Framework (REQUIRED)
 
-**Version**: 1.x (Conan: `imtcore/[~1]`)  
+**Version**: 1.x  
 **License**: Proprietary (ImagingTools)  
 **Purpose**: Component-based application framework  
 **Source**: ImagingTools
@@ -186,13 +186,13 @@ Puma relies on several external libraries and frameworks to provide its authenti
 - **Windows**: Visual C++ 2019 or later
 - **Linux**: GCC or Clang with C++17 support
 
-**Standard**: C++17 (set in `conanfile.py`)
+**Standard**: C++17
 
 ---
 
 ### Node.js (REQUIRED for building the web console)
 
-**Version**: 16 or later (Conan: `nodejs/[>=16]`)  
+**Version**: 16 or later  
 **License**: MIT  
 **Purpose**: Builds the web console (`WEB_COMPILE`)  
 **Note**: Build-time only, not included in runtime distribution
@@ -220,7 +220,7 @@ To update dependencies:
 1. **Qt**: Download and install from https://www.qt.io/download
 2. **OpenSSL**: Update system OpenSSL packages or download from https://www.openssl.org/
 3. **SQLite**: Typically updated with Qt; can be updated separately if needed
-4. **PostgreSQL/libpq**: Update the version in `conanfile.py` (or the system `libpq` package)
+4. **PostgreSQL/libpq**: Update the libpq development package of the build machine
 5. **ImtCore / ACF**: Follow ImagingTools update procedures
 
 ### Version Compatibility
