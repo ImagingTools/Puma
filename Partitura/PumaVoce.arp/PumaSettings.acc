@@ -355,7 +355,7 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="LdapEnabled" PackageId="BasePck" ComponentId="EnableableParam">
+        <Element Id="LdapEnabled" PackageId="ImtCorePck" ComponentId="ThreadSafeEnableableParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="">
@@ -382,7 +382,7 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="LdapGroupSynchronizationEnabled" PackageId="BasePck" ComponentId="EnableableParam">
+        <Element Id="LdapGroupSynchronizationEnabled" PackageId="ImtCorePck" ComponentId="ThreadSafeEnableableParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="">
@@ -572,7 +572,7 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="ServerTokensEnabled" PackageId="BasePck" ComponentId="EnableableParam">
+        <Element Id="ServerTokensEnabled" PackageId="ImtCorePck" ComponentId="ThreadSafeEnableableParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="DefaultServerTokensEnabled">
