@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="sv_SE">
+<context>
+    <name>Attribute</name>
+    <message>
+        <source>Scheduler</source>
+        <translation>Schemaläggare</translation>
+    </message>
+    <message>
+        <source>Backup</source>
+        <translation>Säkerhetskopiering</translation>
+    </message>
+    <message>
+        <source>Sessions</source>
+        <translation>Sessioner</translation>
+    </message>
+    <message>
+        <source>Server Tokens</source>
+        <translation>Servertoken</translation>
+    </message>
+    <message>
+        <source>Backup Folder</source>
+        <translation>Mapp för säkerhetskopior</translation>
+    </message>
+    <message>
+        <source>Database Access Settings</source>
+        <translation>Databasåtkomst</translation>
+    </message>
+    <message>
+        <source>Database</source>
+        <translation>Databas</translation>
+    </message>
+    <message>
+        <source>Log</source>
+        <translation>Logg</translation>
+    </message>
+    <message>
+        <source>Security</source>
+        <translation>Säkerhet</translation>
+    </message>
+    <message>
+        <source>Enable LDAP</source>
+        <translation>Aktivera LDAP</translation>
+    </message>
+    <message>
+        <source>Synchronize LDAP groups</source>
+        <translation>Synkronisera LDAP-grupper</translation>
+    </message>
+    <message>
+        <source>Mirror the LDAP groups into the user groups (requires ImtCore version 23950 or later)</source>
+        <translation>Speglar LDAP-grupperna till användargrupperna (kräver ImtCore version 23950 eller senare)</translation>
+    </message>
+    <message>
+        <source>LDAP group filter (base DN)</source>
+        <translation>LDAP-gruppfilter (bas-DN)</translation>
+    </message>
+    <message>
+        <source>Distinguished name of the directory subtree with the synchronized LDAP groups, e.g. DC=example,DC=com. If empty, the domain of the server is used</source>
+        <translation>Distinguished name för katalogunderträdet med de synkroniserade LDAP-grupperna, t.ex. DC=example,DC=com. Om tomt används serverns domän</translation>
+    </message>
+    <message>
+        <source>LDAP group filter (name)</source>
+        <translation>LDAP-gruppfilter (namn)</translation>
+    </message>
+    <message>
+        <source>Group name pattern, e.g. MyGroup*. The wildcard * matches any characters; empty matches all groups. Existing mirrored groups are retained if they no longer match</source>
+        <translation>Mönster för gruppnamn, t.ex. MyGroup*. Jokertecknet * matchar alla tecken; tomt matchar alla grupper. Redan speglade grupper behålls om de inte längre matchar</translation>
+    </message>
+    <message>
+        <source>Enable server tokens</source>
+        <translation>Aktivera servertoken</translation>
+    </message>
+    <message>
+        <source>The servers of products need tokens issued here; disabled, they connect without tokens</source>
+        <translation>Produkternas servrar behöver token som utfärdas här; inaktiverat ansluter de utan token</translation>
+    </message>
+    <message>
+        <source>Access token lifetime (s)</source>
+        <translation>Åtkomsttokenets livslängd (s)</translation>
+    </message>
+    <message>
+        <source>Seconds an access token is valid; the client refreshes it with its session</source>
+        <translation>Sekunder som en åtkomsttoken är giltig; klienten förnyar den med sin session</translation>
+    </message>
+    <message>
+        <source>Session lifetime (s)</source>
+        <translation>Sessionens livslängd (s)</translation>
+    </message>
+    <message>
+        <source>Seconds a session lives after its last refresh; then the user signs in again</source>
+        <translation>Sekunder som en session lever efter sin senaste förnyelse; sedan loggar användaren in igen</translation>
+    </message>
+</context>
+</TS>

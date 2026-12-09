@@ -30,6 +30,7 @@ endif()
 
 target_link_libraries(PumaServerPgTest PRIVATE
 	pumaqml
+	PumaLoc
 	ImtCore::imtstyle
 	ImtCore::imtgui
 	ImtCore::imtguigql

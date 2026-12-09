@@ -5,6 +5,9 @@ TEMPLATE = subdirs
 SUBDIRS += pumaqml
 pumaqml.file = ../../Include/pumaqml/QMake/pumaqml.pro
 
+SUBDIRS += PumaLoc
+PumaLoc.file = ../../Impl/PumaLoc/QMake/PumaLoc.pro
+
 SUBDIRS += AuthServerSdk
 AuthServerSdk.file = ../../Impl/AuthServerSdk/QMake/AuthServerSdk.pro
 
@@ -18,11 +21,11 @@ PumaClient.depends = AuthServerSdk AuthClientSdk
 # Application
 SUBDIRS += PumaServerPg
 PumaServerPg.file = ../../Impl/PumaServerPg/QMake/PumaServerPg.pro
-PumaServerPg.depends = pumaqml
+PumaServerPg.depends = pumaqml PumaLoc
 
 SUBDIRS += PumaServerSl
 PumaServerSl.file = ../../Impl/PumaServerSl/QMake/PumaServerSl.pro
-PumaServerSl.depends = pumaqml
+PumaServerSl.depends = pumaqml PumaLoc
 
 SUBDIRS += PumaServerConfigurator
 PumaServerConfigurator.file = ../../Impl/PumaServerConfigurator/QMake/PumaServerConfigurator.pro

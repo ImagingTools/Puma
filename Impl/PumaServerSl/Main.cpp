@@ -62,6 +62,7 @@ int main(int argc, char* argv[])
 	Q_INIT_RESOURCE(pumaWeb);
 #endif
 	Q_INIT_RESOURCE(pumaqml);
+	Q_INIT_RESOURCE(PumaLoc);
 	Q_INIT_RESOURCE(imtstylecontrolsqml);
 	ImtCoreInitStyleResources();
 	ImtCoreInitAuthStyleResources();

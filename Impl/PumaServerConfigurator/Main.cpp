@@ -36,6 +36,7 @@ int main(int argc, char* argv[])
 {
 	Q_INIT_RESOURCE(PumaServerConfigurator);
 	Q_INIT_RESOURCE(pumaqml);
+	Q_INIT_RESOURCE(PumaLoc);
 
 	InitializePumaServerConfiguratorResources();
 
