@@ -10,6 +10,96 @@
     <Description>Settings of the Puma-server</Description>
     <Keywords>Puma.Server</Keywords>
     <ElementsList>
+        <Element Id="AdminBackup" PackageId="BasePck" ComponentId="ComposedParamsSet">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Parameters" Type="Reference[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>SchedulerParams</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value></Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>SchedulerParams</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Scheduler</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TypeId" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Default"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="AdminSettings" PackageId="BasePck" ComponentId="ComposedParamsSet">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Parameters" Type="Reference[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Ldap</Value>
+                                <Value>SmtpServerParams</Value>
+                                <Value>AdminBackup</Value>
+                                <Value>Sessions</Value>
+                                <Value>ServerTokens</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value></Value>
+                                <Value></Value>
+                                <Value></Value>
+                                <Value></Value>
+                                <Value></Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Ldap</Value>
+                                <Value>SmtpServer</Value>
+                                <Value>Backup</Value>
+                                <Value>Sessions</Value>
+                                <Value>ServerTokens</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>LDAP</Value>
+                                <Value>SMTP</Value>
+                                <Value>Backup</Value>
+                                <Value>Sessions</Value>
+                                <Value>Server Tokens</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TypeId" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Default"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
         <Element Id="Backup" PackageId="BasePck" ComponentId="ComposedParamsSet">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
@@ -180,6 +270,9 @@
                     <AttributeInfo Id="ApplicationInfo" Type="Reference" ExportId="ApplicationInfo">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="AutoReload" Type="Boolean" ExportId="">
+                        <Data IsEnabled="true" Value="true"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="DefaultPath" Type="String" ExportId="SettingsFilePath">
                         <Data IsEnabled="true" Value="Puma/Puma Server/PumaServerSettings.xml"/>
                     </AttributeInfo>
@@ -262,7 +355,7 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="LdapEnabled" PackageId="BasePck" ComponentId="EnableableParam">
+        <Element Id="LdapEnabled" PackageId="ImtCorePck" ComponentId="ThreadSafeEnableableParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="">
@@ -271,7 +364,7 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="LdapGroupFilter" PackageId="BasePck" ComponentId="TextParam">
+        <Element Id="LdapGroupFilter" PackageId="ImtCorePck" ComponentId="ThreadSafeTextParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
@@ -280,7 +373,7 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="LdapGroupNameFilter" PackageId="BasePck" ComponentId="TextParam">
+        <Element Id="LdapGroupNameFilter" PackageId="ImtCorePck" ComponentId="ThreadSafeTextParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
@@ -289,7 +382,7 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="LdapGroupSynchronizationEnabled" PackageId="BasePck" ComponentId="EnableableParam">
+        <Element Id="LdapGroupSynchronizationEnabled" PackageId="ImtCorePck" ComponentId="ThreadSafeEnableableParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="">
@@ -479,7 +572,7 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="ServerTokensEnabled" PackageId="BasePck" ComponentId="EnableableParam">
+        <Element Id="ServerTokensEnabled" PackageId="ImtCorePck" ComponentId="ThreadSafeEnableableParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="DefaultServerTokensEnabled">
@@ -515,6 +608,7 @@
     </ExportedInterfaces>
     <ExportedComponents>
         <Component ExportedId="AccessTokenLifetime" ComponentId="Sessions/AccessTokenLifetime"/>
+        <Component ExportedId="AdminSettings" ComponentId="AdminSettings"/>
         <Component ExportedId="AutoPersistence" ComponentId="FileAutoPersistence/AutoPersistence"/>
         <Component ExportedId="Backup" ComponentId="Backup"/>
         <Component ExportedId="DatabaseAccessSettings" ComponentId="DatabaseAccessSettings"/>

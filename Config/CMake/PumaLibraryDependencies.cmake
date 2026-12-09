@@ -41,6 +41,10 @@ if(QT_VERSION_MAJOR EQUAL 6)
 	)
 endif()
 
+declare_target_dependencies(PumaLoc LINK_SCOPE PUBLIC
+	Acf::icomp
+)
+
 declare_target_dependencies(pumatest LINK_SCOPE PRIVATE
 	AuthClientSdk
 	AuthServerSdk

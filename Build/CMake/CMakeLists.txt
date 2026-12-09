@@ -37,6 +37,9 @@ endif()
 # Include
 add_subdirectory("${INCLUDE_DIR}/pumaqml/CMake" "${AUX_INCLUDE_DIR}/pumaqml")
 
+# Localization
+add_subdirectory("${IMPL_DIR}/PumaLoc/CMake" "${AUX_INCLUDE_DIR}/PumaLoc")
+
 # Plug-ins
 add_subdirectory("${IMPL_DIR}/Plugins/PumaSettingsPlugin/CMake" "${AUX_INCLUDE_DIR}/PumaSettingsPlugin")
 

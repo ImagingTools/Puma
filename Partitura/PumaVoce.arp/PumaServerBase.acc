@@ -358,6 +358,7 @@
                                 <Value>UserCollectionDocumentService</Value>
                                 <Value>UserGroupCollectionDocumentService</Value>
                                 <Value>NotificationCenter</Value>
+                                <Value>ServerSettingsAdministration</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -569,6 +570,33 @@
                     </AttributeInfo>
                     <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
                         <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="ServerSettingsAdministration" PackageId="ImtGraphQlVoce" ComponentId="ServerSettingsAdministration">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="AdminSettings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/AdminSettings"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="AuditedSettings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="SecurityAuditLog" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="SecurityAuditLog"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="SmtpClient" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="SmtpClient"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/TracingConfiguration"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TranslationManager" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaLocalization"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>

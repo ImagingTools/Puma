@@ -19,8 +19,9 @@ for example `DC=atlascopco,DC=group` or `OU=Groups,DC=example,DC=com`.
 * A DN is converted to the ADSI path `LDAP://<DN>` (a `/` in the DN is escaped).
 * A complete ADSI path (`LDAP://server/DC=...`) is used unchanged (the provider name is normalized to `LDAP://`).
 
-The synchronizer reads the in-memory parameter in every synchronization cycle. Changes made
-through the separate PumaServerConfigurator require a server restart to load the settings file.
+The synchronizer reads the in-memory parameter in every synchronization cycle. The running server
+reloads the settings file when it changes, so a change made in the Settings window or in the
+separate PumaServerConfigurator applies from the next cycle without a restart.
 
 Groups outside of the subtree are not read anymore. Their existing mirrors are removed in the
 same way as for groups deleted in the directory. Parent groups outside of the subtree are
@@ -29,8 +30,8 @@ ignored. If the subtree cannot be read (e.g. invalid DN), an error is logged onc
 The name filter selects groups by their LDAP `name`, case-insensitively. `*` matches any
 number of characters, so `MyGrou*` selects names beginning with `MyGrou`. All other
 characters are literal. An empty filter matches all names. The in-memory setting is read on
-each synchronization cycle; changes made through the separate configurator require a server
-restart.
+each synchronization cycle; a change made in the Settings window or in the configurator applies
+from the next cycle without a restart.
 
 All groups below the base DN are read (`(objectCategory=group)`), the name filter is applied
 locally. Only matching groups get a new mirror. Existing LDAP mirrors that no longer match (group
