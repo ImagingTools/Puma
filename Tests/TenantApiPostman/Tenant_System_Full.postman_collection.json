@@ -41648,7 +41648,8 @@
                                     "const payload = json.data ? json.data.RemoveElementSet : null;",
                                     "pm.test('OA The A owner cannot remove the unrelated Y by a filter', function(){",
                                     "  pm.expect(!!(payload && payload.success === true), JSON.stringify(json)).to.eql(false);",
-                                    "  pm.expect(errors.map(e => e.message), JSON.stringify(json)).to.include('Object does not exist');",
+                                    "  // The organizations are removed one by one: the collection refuses a set before the access check",
+                                    "  pm.expect(errors.map(e => e.message), JSON.stringify(json)).to.include(\"Unable to remove element set for collection 'Tenants'. Error: The objects of the set could not be selected\");",
                                     "});",
                                     "})();"
                                 ],
