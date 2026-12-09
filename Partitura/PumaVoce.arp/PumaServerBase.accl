@@ -24,6 +24,7 @@
         <Element ComponentName="PumaLocalization" X="975" Y="375" Note=""/>
         <Element ComponentName="PumaSettings" X="125" Y="375" Note=""/>
         <Element ComponentName="RoleCollectionDocumentService" X="225" Y="750" Note=""/>
+        <Element ComponentName="ServerSettingsAdministration" X="825" Y="300" Note=""/>
         <Element ComponentName="SmtpClient" X="650" Y="300" Note=""/>
         <Element ComponentName="Subscriptions" X="400" Y="375" Note=""/>
         <Element ComponentName="TenantController" X="200" Y="600" Note=""/>

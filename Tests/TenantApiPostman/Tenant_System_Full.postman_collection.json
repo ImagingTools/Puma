@@ -70607,6 +70607,602 @@
             ]
         },
         {
+            "id": "114d826d-e1f0-4b6c-90b1-9e06521f2fc1",
+            "name": "34 Server settings (superuser)",
+            "item": [
+                {
+                    "id": "55b43f63-03a5-44f8-8570-81b9a2b538b0",
+                    "name": "Authorization SU (superuser flag)",
+                    "request": {
+                        "method": "POST",
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query Authorization { Authorization(input: { login: \"{{su_login}}\", password: \"{{su_password}}\", productId: \"{{product_id}}\" }) { token isSuperuser } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "header": []
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "id": "adf3cfcf-ee03-441e-b278-ffd4e7597d48",
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const auth = json.data && json.data.Authorization;",
+                                    "pm.test('The superuser is told so at the sign-in', function () {",
+                                    "  pm.expect(json.errors || [], JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(auth.isSuperuser).to.eql(true);",
+                                    "});",
+                                    "pm.environment.set('su_token', auth.token);"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "258693cf-717a-4402-842c-12e76916b741",
+                    "name": "GetServerSettings (superuser)",
+                    "request": {
+                        "method": "POST",
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetServerSettings { GetServerSettings { parameters { id typeId name data } } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{su_token}}"
+                            }
+                        ]
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "id": "44c3f20b-10e1-46e0-adb8-1a780065f1a1",
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "pm.test('Superuser reads the sections', function () {",
+                                    "  pm.expect(json.errors || [], JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  const ids = json.data.GetServerSettings.parameters.map(p => p.id);",
+                                    "  pm.expect(ids).to.eql([\"Ldap\", \"SmtpServer\", \"Backup\", \"Sessions\", \"ServerTokens\"]);",
+                                    "});",
+                                    "pm.test('The password is not given, only whether it is set', function () {",
+                                    "  const smtp = json.data.GetServerSettings.parameters.find(p => p.id === 'SmtpServer');",
+                                    "  const password = JSON.parse(smtp.data).parameters.find(p => p.id === 'Password');",
+                                    "  pm.expect(password.typeId).to.eql('SecretParam');",
+                                    "  const data = JSON.parse(password.data);",
+                                    "  pm.expect(data.text || '').to.eql('');",
+                                    "  pm.expect(data).to.have.property('isSet');",
+                                    "});",
+                                    "const sessions = json.data.GetServerSettings.parameters.find(p => p.id === 'Sessions');",
+                                    "pm.environment.set('server_settings_sessions', JSON.stringify(sessions.data));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "714d756c-7502-4f9b-82cb-c57d71554f4e",
+                    "name": "GetServerSettings (anonymous) refused",
+                    "request": {
+                        "method": "POST",
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetServerSettings { GetServerSettings { parameters { id typeId name data } } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "header": []
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "id": "8fa99ac5-4b0b-47e6-a468-bae2eb81174d",
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const errors = JSON.stringify(json.errors || []);",
+                                    "pm.test('Refused: Only the superuser may read the settings of the server', function () {",
+                                    "  pm.expect(json.errors, 'expected a refusal').to.be.an('array').that.is.not.empty;",
+                                    "  pm.expect(errors).to.include('Only the superuser may read the settings of the server');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "1ad539e5-7136-4677-a02f-5e48ab01ef4c",
+                    "name": "GetServerSettings (organization owner) refused",
+                    "request": {
+                        "method": "POST",
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetServerSettings { GetServerSettings { parameters { id typeId name data } } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{a_owner_token}}"
+                            }
+                        ]
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "id": "ca20be9e-f84d-4b4a-8762-2962fdec2e98",
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const errors = JSON.stringify(json.errors || []);",
+                                    "pm.test('Refused: Only the superuser may read the settings of the server', function () {",
+                                    "  pm.expect(json.errors, 'expected a refusal').to.be.an('array').that.is.not.empty;",
+                                    "  pm.expect(errors).to.include('Only the superuser may read the settings of the server');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "d66faf0a-7872-4802-bcf3-eb65a1e2d594",
+                    "name": "SetServerSettings (organization owner) refused",
+                    "request": {
+                        "method": "POST",
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SetServerSettings { SetServerSettings(input: { sectionId: \"Sessions\", data: {{server_settings_data}} }) { ok } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{a_owner_token}}"
+                            }
+                        ]
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "id": "0406daae-eafe-4c50-adc9-e7754524b401",
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const section = { parameters: [{ id: 'AccessTokenLifetime', data: JSON.stringify({ value: 1234 }) }] };",
+                                    "pm.variables.set('server_settings_data', JSON.stringify(JSON.stringify(section)));"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "id": "0c65f599-eb9e-4b3d-b119-f6b9e4dfbca3",
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const errors = JSON.stringify(json.errors || []);",
+                                    "pm.test('Refused: Only the superuser may change the settings of the server', function () {",
+                                    "  pm.expect(json.errors, 'expected a refusal').to.be.an('array').that.is.not.empty;",
+                                    "  pm.expect(errors).to.include('Only the superuser may change the settings of the server');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "eddfc50d-8ae1-4b53-a7ed-e021b086edcf",
+                    "name": "SetServerSettings out of the limits refused with the path",
+                    "request": {
+                        "method": "POST",
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SetServerSettings { SetServerSettings(input: { sectionId: \"Sessions\", data: {{server_settings_data}} }) { ok } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{su_token}}"
+                            }
+                        ]
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "id": "5d761260-a733-436f-aab1-2dee859b7c81",
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const section = { parameters: [{ id: 'AccessTokenLifetime', data: JSON.stringify({ value: 0 }) }] };",
+                                    "pm.variables.set('server_settings_data', JSON.stringify(JSON.stringify(section)));"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "id": "9d2409fc-16ac-48fc-a23a-2bab5d7ecb6a",
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const errors = JSON.stringify(json.errors || []);",
+                                    "pm.test('Refused: Sessions / Access token lifetime (s): 0 is out of the allowed limits', function () {",
+                                    "  pm.expect(json.errors, 'expected a refusal').to.be.an('array').that.is.not.empty;",
+                                    "  pm.expect(errors).to.include('Sessions / Access token lifetime (s): 0 is out of the allowed limits');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "cfc7ca00-00d2-43d6-934a-e669534216d7",
+                    "name": "SetServerSettings unknown parameter refused",
+                    "request": {
+                        "method": "POST",
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SetServerSettings { SetServerSettings(input: { sectionId: \"Sessions\", data: {{server_settings_data}} }) { ok } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{su_token}}"
+                            }
+                        ]
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "id": "32a99bf2-5d2a-4bf5-a7e9-b8e183c23234",
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const section = { parameters: [{ id: 'Unknown', data: '{}' }] };",
+                                    "pm.variables.set('server_settings_data', JSON.stringify(JSON.stringify(section)));"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "id": "9dbfb1db-1576-460f-ab88-7484c558bf1d",
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const errors = JSON.stringify(json.errors || []);",
+                                    "pm.test('Refused: Sessions / Unknown: unknown parameter', function () {",
+                                    "  pm.expect(json.errors, 'expected a refusal').to.be.an('array').that.is.not.empty;",
+                                    "  pm.expect(errors).to.include('Sessions / Unknown: unknown parameter');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "8b5a9d8e-4995-41e1-8e18-42cd65f79653",
+                    "name": "SetServerSettings section of the configurator refused",
+                    "request": {
+                        "method": "POST",
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SetServerSettings { SetServerSettings(input: { sectionId: \"Database\", data: {{server_settings_data}} }) { ok } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{su_token}}"
+                            }
+                        ]
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "id": "3f7038bf-1054-4772-a9cb-b12eb9b2247c",
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const section = { parameters: [] };",
+                                    "pm.variables.set('server_settings_data', JSON.stringify(JSON.stringify(section)));"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "id": "9f20937c-97f7-466b-bb5e-505f744a5a3f",
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const errors = JSON.stringify(json.errors || []);",
+                                    "pm.test('Refused: Unknown section \\'Database\\'', function () {",
+                                    "  pm.expect(json.errors, 'expected a refusal').to.be.an('array').that.is.not.empty;",
+                                    "  pm.expect(errors).to.include('Unknown section \\'Database\\'');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "57d8ad4f-ee29-458b-a9fd-147b7b726344",
+                    "name": "SetServerSettings access token lifetime",
+                    "request": {
+                        "method": "POST",
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SetServerSettings { SetServerSettings(input: { sectionId: \"Sessions\", data: {{server_settings_data}} }) { ok } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{su_token}}"
+                            }
+                        ]
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "id": "74e63e0e-e865-4876-8f48-ab1416b0682c",
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const section = { parameters: [{ id: 'AccessTokenLifetime', data: JSON.stringify({ value: 1234 }) }] };",
+                                    "pm.variables.set('server_settings_data', JSON.stringify(JSON.stringify(section)));"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "id": "2e6d7024-5847-49de-89a9-17995e5eb48a",
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "pm.test('The access token lifetime is changed', function () {",
+                                    "  pm.expect(json.errors || [], JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(json.data.SetServerSettings.ok).to.eql(true);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "c6d20a1a-8bf7-4447-a141-bb0dab0c4821",
+                    "name": "Authorization SU gets the new lifetime at once",
+                    "request": {
+                        "method": "POST",
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query Authorization { Authorization(input: { login: \"{{su_login}}\", password: \"{{su_password}}\", productId: \"{{product_id}}\" }) { token } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "header": []
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "id": "f2150093-96a0-4dbd-b3e9-1e7af89c33cc",
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const token = json.data.Authorization.token;",
+                                    "const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));",
+                                    "pm.test('The new token lives 1234 s, without a restart', function () {",
+                                    "  pm.expect(payload.exp - payload.iat).to.eql(1234);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "abe84db7-1e36-4616-ba0e-2554e8bb74e9",
+                    "name": "SetServerSettings restores the sessions",
+                    "request": {
+                        "method": "POST",
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SetServerSettings { SetServerSettings(input: { sectionId: \"Sessions\", data: {{server_settings_sessions}} }) { ok } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{su_token}}"
+                            }
+                        ]
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "id": "9662b8e9-0866-4f21-83fd-abe2e459af12",
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "pm.test('The sessions are restored', function () {",
+                                    "  pm.expect(json.errors || [], JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(json.data.SetServerSettings.ok).to.eql(true);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "b93ef536-6622-47c3-9c43-7ce0e60f8c0e",
+                    "name": "SendTestMail without an address refused",
+                    "request": {
+                        "method": "POST",
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SendTestMail { SendTestMail(input: { recipient: \"nobody\" }) { ok } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{su_token}}"
+                            }
+                        ]
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "id": "03693edc-38d8-4439-a718-2ae0a5b347ed",
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const errors = JSON.stringify(json.errors || []);",
+                                    "pm.test('Refused: A valid e-mail address of the recipient is required', function () {",
+                                    "  pm.expect(json.errors, 'expected a refusal').to.be.an('array').that.is.not.empty;",
+                                    "  pm.expect(errors).to.include('A valid e-mail address of the recipient is required');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ],
+            "event": []
+        },
+        {
             "id": "664f4f89-6520-4a63-94d6-f3f7e022c2f6",
             "name": "99 Cleanup",
             "item": [
