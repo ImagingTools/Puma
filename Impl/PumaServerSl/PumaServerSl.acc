@@ -92,6 +92,7 @@
                                 <Value>PumaDatabaseSQLite/SQLiteTenantEntityBindingRepository</Value>
                                 <Value>PumaDatabaseSQLite/SQLiteContractRepository</Value>
                                 <Value>PumaDatabaseSQLite/SQLiteContractPartyRecordRepository</Value>
+                                <Value>PumaDatabaseSQLite/SQLiteContractMemberAcceptanceRepository</Value>
                                 <Value>PumaDatabaseSQLite/TenantRepository</Value>
                                 <Value>PumaServerBase/PersonalAccessTokenManager</Value>
                             </Values>
@@ -192,6 +193,9 @@
                     </AttributeInfo>
                     <AttributeInfo Id="ContractPartyRecordRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteContractPartyRecordRepository"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ContractMemberAcceptanceRepository" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteContractMemberAcceptanceRepository"/>
                     </AttributeInfo>
                     <AttributeInfo Id="ContractEventRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteContractEventRepository"/>

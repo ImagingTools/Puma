@@ -110,6 +110,7 @@
         <Component ExportedId="UserGroupRepository" ComponentId="UserLocalRepositories/UserGroupRepository"/>
         <Component ExportedId="UserRepository" ComponentId="UserLocalRepositories/UserRepository"/>
         <Component ExportedId="SQLiteContractPartyRecordRepository" ComponentId="UserLocalRepositories/SQLiteContractPartyRecordRepository"/>
+        <Component ExportedId="SQLiteContractMemberAcceptanceRepository" ComponentId="UserLocalRepositories/SQLiteContractMemberAcceptanceRepository"/>
         <Component ExportedId="SQLiteContractEventRepository" ComponentId="UserLocalRepositories/SQLiteContractEventRepository"/>
         <Component ExportedId="SQLiteContractPartyRoleRepository" ComponentId="UserLocalRepositories/SQLiteContractPartyRoleRepository"/>
         <Component ExportedId="SQLiteContractTypeRepository" ComponentId="UserLocalRepositories/SQLiteContractTypeRepository"/>

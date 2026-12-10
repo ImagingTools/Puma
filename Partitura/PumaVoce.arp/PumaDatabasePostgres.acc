@@ -445,6 +445,24 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
+        <Element Id="ContractMemberAcceptanceSqlRepository" PackageId="ImtUserAdministrationVoce" ComponentId="ContractMemberAcceptanceSqlRepository">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DatabaseEngine" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="DatabaseEngine"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="TracingConfiguration">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="VersionInfo" Type="Reference" ExportId="VersionInfo">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
         <Element Id="ContractEventSqlRepository" PackageId="ImtUserAdministrationVoce" ComponentId="ContractEventSqlRepository">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
@@ -564,6 +582,7 @@
         <Component ExportedId="UserGroupSqlRepository" ComponentId="UserGroupSqlRepository"/>
         <Component ExportedId="UserSqlRepository" ComponentId="UserSqlRepository"/>
         <Component ExportedId="ContractPartyRecordSqlRepository" ComponentId="ContractPartyRecordSqlRepository"/>
+        <Component ExportedId="ContractMemberAcceptanceSqlRepository" ComponentId="ContractMemberAcceptanceSqlRepository"/>
         <Component ExportedId="ContractEventSqlRepository" ComponentId="ContractEventSqlRepository"/>
         <Component ExportedId="ContractPartyRoleSqlRepository" ComponentId="ContractPartyRoleSqlRepository"/>
         <Component ExportedId="ContractTypeSqlRepository" ComponentId="ContractTypeSqlRepository"/>
