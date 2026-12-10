@@ -12,6 +12,8 @@ feasible, free of charge and separate from feature releases. The supported versi
 
 ### Security
 
+- Release builds sign the executables, installers and uninstallers (Authenticode) and publish signed SHA-256
+  checksums of all files. See [Security/ReleaseIntegrity.md](Security/ReleaseIntegrity.md).
 - Passwords are stored as salted PBKDF2-HMAC-SHA256 hashes instead of unsalted MD5; old hashes are renewed at the next
   sign-in without a password change (#111, #118). See [PasswordHashing.md](PasswordHashing.md).
 - One account lockout controller for the whole server, shared with the user editor (#92).
