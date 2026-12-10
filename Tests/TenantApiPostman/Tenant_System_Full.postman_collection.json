@@ -26311,6 +26311,74 @@
                     ]
                 },
                 {
+                    "name": "ORG Wait for the new organization load",
+                    "request": {
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{orgXToken}}"
+                            }
+                        ],
+                        "method": "POST",
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetTenantRepresentation { GetTenantRepresentation(input: { collectionId: \"Tenants\", id: \"{{orgXDocId}}\" }) { id } }",
+                                "variables": ""
+                            }
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "id": "0fbcfe07-0f05-4f89-85e9-a7ab1991f699",
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (parseInt(pm.environment.get('docWaitAttempt_orgX') || '0', 10) > 0) {",
+                                    "    const until = Date.now() + 150;",
+                                    "    while (Date.now() < until) { /* spin */ }",
+                                    "}"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "id": "6cffc074-d464-4880-afe0-adf98027cf32",
+                                "type": "text/javascript",
+                                "exec": [
+                                    "// OpenDocument returns isLoading=true and loads on a background thread; see \"AUD Wait for the organization document load\".",
+                                    "const json = pm.response.json();",
+                                    "const repr = json.data && json.data.GetTenantRepresentation;",
+                                    "const loaded = !!(repr && repr.id);",
+                                    "const maxAttempts = 25;",
+                                    "const attempt = parseInt(pm.environment.get('docWaitAttempt_orgX') || '0', 10);",
+                                    "if (loaded) {",
+                                    "    pm.environment.set('docWaitAttempt_orgX', '0');",
+                                    "    pm.test('Document loaded', function () { pm.expect(loaded).to.eql(true); });",
+                                    "} else if (attempt < maxAttempts) {",
+                                    "    pm.environment.set('docWaitAttempt_orgX', String(attempt + 1));",
+                                    "    postman.setNextRequest('ORG Wait for the new organization load');",
+                                    "} else {",
+                                    "    pm.environment.set('docWaitAttempt_orgX', '0');",
+                                    "    pm.test('Document loaded', function () {",
+                                    "        pm.expect.fail('document still not readable after ' + maxAttempts + ' polls: ' + JSON.stringify(json));",
+                                    "    });",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
                     "id": "184a6ec7-8e19-48c9-bf9d-908f37f3f0ba",
                     "name": "ORG The new organization is edited from inside it",
                     "request": {

@@ -67,6 +67,19 @@ async function createTenantDocument(seedId, token) {
 	return info;
 }
 
+// OpenDocument loads on a background thread (isLoading): an edit before the load ends is refused
+async function waitTenantDocumentLoaded(documentId, token) {
+	for (let attempt = 0; attempt < 50; ++attempt){
+		const res = await gql('query GetTenantRepresentation { GetTenantRepresentation(input: { collectionId: "Tenants",' +
+			` id: ${gqlString(documentId)} }) { id } }`, token);
+		if (res && res.data && res.data.GetTenantRepresentation && res.data.GetTenantRepresentation.id){
+			return;
+		}
+		await delay(100);
+	}
+	assert(false, `the document ${documentId} is still not loaded`);
+}
+
 async function closeDocument(collectionId, documentId, token) {
 	const status = await mutate('CloseDocument',
 		`mutation CloseDocument { CloseDocument(input: { collectionId: ${gqlString(collectionId)},` +
@@ -562,6 +575,7 @@ async function main() {
 			tenantToken);
 		const tenantDocumentId = reopened.documentId;
 		assert(tenantDocumentId, `OpenDocument returned no documentId: ${JSON.stringify(reopened).slice(0, 300)}`);
+		await waitTenantDocumentLoaded(tenantDocumentId, tenantToken);
 		const tenantDocSubId = await session.subscribe('OnDocumentChanged',
 			'subscription OnDocumentChanged { OnDocumentChanged(input: { __typename: "DocumentId",' +
 			` collectionId: "Tenants", id: ${gqlString(tenantDocumentId)} })` +
