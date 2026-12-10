@@ -15,22 +15,24 @@
         <Element ComponentName="RoleDocumentSqlRepository" X="250" Y="325" Note=""/>
         <Element ComponentName="SessionSqlRepository" X="950" Y="125" Note=""/>
         <Element ComponentName="TenantConnectionCodeSqlRepository" X="225" Y="50" Note=""/>
-        <Element ComponentName="TenantConnectionRequestSqlRepository" X="254" Y="488" Note=""/>
+        <Element ComponentName="TenantConnectionRequestSqlRepository" X="250" Y="500" Note=""/>
         <Element ComponentName="TenantConnectionSqlRepository" X="600" Y="50" Note=""/>
         <Element ComponentName="TenantEntityBindingSqlRepository" X="1000" Y="450" Note=""/>
-        <Element ComponentName="TenantInvitationSqlRepository" X="640.638743755" Y="415.778787338" Note=""/>
+        <Element ComponentName="TenantInvitationSqlRepository" X="650" Y="425" Note=""/>
         <Element ComponentName="TenantMembershipSqlRepository" X="875" Y="700" Note=""/>
         <Element ComponentName="TenantSqlRepository" X="225" Y="675" Note=""/>
         <Element ComponentName="UserConnectionRepository" X="225" Y="125" Note=""/>
         <Element ComponentName="UserGroupSqlRepository" X="575" Y="575" Note=""/>
         <Element ComponentName="UserSqlRepository" X="950" Y="300" Note=""/>
-        <Element ComponentName="ContractPartyRecordSqlRepository" X="1400" Y="50" Note=""/>
-        <Element ComponentName="ContractEventSqlRepository" X="1400" Y="225" Note=""/>
-        <Element ComponentName="ContractPartyRoleSqlRepository" X="1400" Y="400" Note=""/>
-        <Element ComponentName="ContractTypeSqlRepository" X="1400" Y="575" Note=""/>
-        <Element ComponentName="TenantDirectoryProfileSqlRepository" X="1400" Y="750" Note=""/>
-        <Element ComponentName="ContractAttachmentSqlRepository" X="1400" Y="925" Note=""/>
+        <Element ComponentName="ContractPartyRecordSqlRepository" X="1300" Y="50" Note=""/>
+        <Element ComponentName="ContractEventSqlRepository" X="1300" Y="225" Note=""/>
+        <Element ComponentName="ContractPartyRoleSqlRepository" X="1300" Y="400" Note=""/>
+        <Element ComponentName="ContractTypeSqlRepository" X="1300" Y="575" Note=""/>
+        <Element ComponentName="TenantDirectoryProfileSqlRepository" X="1300" Y="750" Note=""/>
+        <Element ComponentName="ContractAttachmentSqlRepository" X="1300" Y="925" Note=""/>
         <Element ComponentName="ContractMemberAcceptanceSqlRepository" X="1300" Y="1100" Note=""/>
+        <Element ComponentName="SnapshotRepository" X="100" Y="925" Note=""/>
+        <Element ComponentName="ProductRepository" X="100" Y="1025" Note=""/>
     </PositionMap>
     <EmbeddedRegistries/>
 </Acf>
