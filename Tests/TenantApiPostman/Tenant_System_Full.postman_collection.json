@@ -26221,6 +26221,164 @@
                     ]
                 },
                 {
+                    "id": "f1ca046f-fcf2-4e9e-bc29-ae8ca6b0d3e2",
+                    "name": "ORG The document opened outside is not seen inside it",
+                    "request": {
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{orgXToken}}"
+                            }
+                        ],
+                        "method": "POST",
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetTenantRepresentation { GetTenantRepresentation(input: { collectionId: \"Tenants\", id: \"{{orgXDocId}}\" }) { id name } }",
+                                "variables": ""
+                            }
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "id": "fbd921b0-46c8-4577-b8c3-73408ad7f9fb",
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const messages = (json.errors || []).map(function (error) { return error.message; }).join(' ');",
+                                    "pm.test('The open documents stay in the organization they were opened in', function () {",
+                                    "  pm.expect(json.data && json.data.GetTenantRepresentation, JSON.stringify(json)).to.not.be.ok;",
+                                    "  pm.expect(messages).to.eql('Document not found');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "a8316453-f7d8-4732-8c7f-f2c9f7832052",
+                    "name": "ORG Reopen the new organization inside it",
+                    "request": {
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{orgXToken}}"
+                            }
+                        ],
+                        "method": "POST",
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation OpenDocument { OpenDocument(input: { collectionId: \"Tenants\", id: \"{{orgXId}}\" }) { documentId } }",
+                                "variables": ""
+                            }
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "id": "0779a6c0-494c-4133-bf1c-5ed2ecaea43f",
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data && json.data.OpenDocument;",
+                                    "pm.test('Organization X opened', function () {",
+                                    "  pm.expect(payload && payload.documentId, JSON.stringify(json)).to.be.a('string').and.not.empty;",
+                                    "});",
+                                    "pm.environment.set('orgXDocId', payload && payload.documentId ? payload.documentId : '');"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "ORG Wait for the new organization load",
+                    "request": {
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{orgXToken}}"
+                            }
+                        ],
+                        "method": "POST",
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetTenantRepresentation { GetTenantRepresentation(input: { collectionId: \"Tenants\", id: \"{{orgXDocId}}\" }) { id } }",
+                                "variables": ""
+                            }
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "id": "0fbcfe07-0f05-4f89-85e9-a7ab1991f699",
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (parseInt(pm.environment.get('docWaitAttempt_orgX') || '0', 10) > 0) {",
+                                    "    const until = Date.now() + 150;",
+                                    "    while (Date.now() < until) { /* spin */ }",
+                                    "}"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "id": "6cffc074-d464-4880-afe0-adf98027cf32",
+                                "type": "text/javascript",
+                                "exec": [
+                                    "// OpenDocument returns isLoading=true and loads on a background thread; see \"AUD Wait for the organization document load\".",
+                                    "const json = pm.response.json();",
+                                    "const repr = json.data && json.data.GetTenantRepresentation;",
+                                    "const loaded = !!(repr && repr.id);",
+                                    "const maxAttempts = 25;",
+                                    "const attempt = parseInt(pm.environment.get('docWaitAttempt_orgX') || '0', 10);",
+                                    "if (loaded) {",
+                                    "    pm.environment.set('docWaitAttempt_orgX', '0');",
+                                    "    pm.test('Document loaded', function () { pm.expect(loaded).to.eql(true); });",
+                                    "} else if (attempt < maxAttempts) {",
+                                    "    pm.environment.set('docWaitAttempt_orgX', String(attempt + 1));",
+                                    "    postman.setNextRequest('ORG Wait for the new organization load');",
+                                    "} else {",
+                                    "    pm.environment.set('docWaitAttempt_orgX', '0');",
+                                    "    pm.test('Document loaded', function () {",
+                                    "        pm.expect.fail('document still not readable after ' + maxAttempts + ' polls: ' + JSON.stringify(json));",
+                                    "    });",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
                     "id": "184a6ec7-8e19-48c9-bf9d-908f37f3f0ba",
                     "name": "ORG The new organization is edited from inside it",
                     "request": {
@@ -26701,15 +26859,11 @@
                                 "id": "4f66e89b-7756-491a-9830-b27e206594c5",
                                 "type": "text/javascript",
                                 "exec": [
-                                    "function messagesOf(json, payload) {",
-                                    "  const errors = (json.errors || []).map(function (error) { return error.message; });",
-                                    "  if (payload && payload.errorMessage) errors.push(payload.errorMessage);",
-                                    "  return errors.join(' ');",
-                                    "}",
                                     "const json = pm.response.json();",
+                                    "const messages = (json.errors || []).map(function (error) { return error.message; }).join(' ');",
                                     "pm.test('A stays closed for X', function () {",
-                                    "  pm.expect(json.data && json.data.GetTenantRepresentation && json.data.GetTenantRepresentation.name, JSON.stringify(json)).to.not.be.ok;",
-                                    "  pm.expect(messagesOf(json, null)).to.match(/edited only while you work in it/);",
+                                    "  pm.expect(json.data && json.data.GetTenantRepresentation, JSON.stringify(json)).to.not.be.ok;",
+                                    "  pm.expect(messages).to.eql('Document not found');",
                                     "});"
                                 ]
                             }
@@ -26750,16 +26904,10 @@
                                 "id": "38b35568-5ec4-45bc-80a7-fc33522d9289",
                                 "type": "text/javascript",
                                 "exec": [
-                                    "function messagesOf(json, payload) {",
-                                    "  const errors = (json.errors || []).map(function (error) { return error.message; });",
-                                    "  if (payload && payload.errorMessage) errors.push(payload.errorMessage);",
-                                    "  return errors.join(' ');",
-                                    "}",
                                     "const json = pm.response.json();",
                                     "const payload = json.data && json.data.UpdateTenantFromRepresentation;",
                                     "pm.test('Changing A from X is refused', function () {",
-                                    "  pm.expect(payload && payload.status, JSON.stringify(json)).to.not.eql('Success');",
-                                    "  pm.expect(messagesOf(json, payload)).to.match(/edited only while you work in it/);",
+                                    "  pm.expect(payload && payload.status, JSON.stringify(json)).to.eql('InvalidDocumentId');",
                                     "});"
                                 ]
                             }
@@ -26800,16 +26948,12 @@
                                 "id": "c81d03e0-385b-4047-9de0-3133c5f0c68e",
                                 "type": "text/javascript",
                                 "exec": [
-                                    "function messagesOf(json, payload) {",
-                                    "  const errors = (json.errors || []).map(function (error) { return error.message; });",
-                                    "  if (payload && payload.errorMessage) errors.push(payload.errorMessage);",
-                                    "  return errors.join(' ');",
-                                    "}",
                                     "const json = pm.response.json();",
                                     "const payload = json.data && json.data.SaveDocument;",
+                                    "const messages = (json.errors || []).map(function (error) { return error.message; }).join(' ');",
                                     "pm.test('Saving A from X is refused', function () {",
                                     "  pm.expect(payload && payload.status, JSON.stringify(json)).to.not.eql('Success');",
-                                    "  pm.expect(messagesOf(json, payload)).to.match(/edited only while you work in it/);",
+                                    "  pm.expect(messages).to.eql('Invalid document ID');",
                                     "});"
                                 ]
                             }
