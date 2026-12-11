@@ -68,17 +68,25 @@ async function group(name, members, token){
 	const data = await act('GroupAdd', 'mutation GroupAdd { GroupAdd(input: { ' + fields + ', typeId: "Group", item: { '
 		+ fields + ', name: ' + gqlString(label + ' ' + name) + ', roles: [], users: [], parentGroups: [] } }) { id } }', token);
 	assert(data.id === id, 'Fixture group was not created');
+	await setGroupMembers(id, name, members, token);
+	return id;
+}
+
+async function setGroupMembers(id, name, members, token){
+	const fields = 'id: ' + gqlString(id) + ', productId: ' + gqlString(productId);
 	const assignments = members.map(member => '{ id: ' + gqlString(member.id) + ', direct: true }').join(', ');
 	const updated = await act('GroupUpdate', 'mutation GroupUpdate { GroupUpdate(input: { ' + fields + ', typeId: "Group", item: { '
 		+ fields + ', name: ' + gqlString(label + ' ' + name) + ', roles: [], users: [' + assignments + '], parentGroups: [] } }) { id } }', token);
 	assert(updated.id === id, 'Fixture group users were not assigned');
-	return id;
 }
 
-async function open(role, token){
+async function open(role, token, previous){
 	const socket = new SubscriptionSession(role, wsUrl, token, { productId });
-	const client = { role, token, socket, channels: {} };
-	sessions.push(client);
+	const client = previous || { role, token };
+	client.socket = socket;
+	client.channels = {};
+	if (!previous)
+		sessions.push(client);
 	await socket.connect();
 	await socket.init();
 	for (const name of [CHANGE, INBOX])
@@ -95,8 +103,25 @@ function payloads(client, channel, start){
 		.map(f => notificationOf(f, channel));
 }
 
-async function expectRouting(contract, tenantId, changed, inbox, action, canReceiveChange = client => client.inGroup){
+function markExpectingRenewal(renewing){
 	const marks = new Map(sessions.map(client => [client, client.socket.mark()]));
+	for (const client of renewing){
+		for (const id of Object.values(client.channels))
+			client.socket.expectError(id);
+	}
+	return marks;
+}
+
+function verifyRenewalErrors(client, since, renewing){
+	for (const frame of client.socket.frames.slice(since).filter(frame => frame.type === 'error')){
+		assert(renewing.has(client) && Object.values(client.channels).includes(frame.id)
+			&& frame.payload.every(error => error.extensions?.code === 'PermissionsChanged'),
+			client.role + ': unexpected subscription error');
+	}
+}
+
+async function expectRouting(contract, tenantId, changed, inbox, action, canReceiveChange = client => client.inGroup, renewing = new Set()){
+	const marks = markExpectingRenewal(renewing);
 	await action();
 	const contractId = contract.id;
 	// Require positively acknowledged streams and wait for real deliveries before starting the negative observation period.
@@ -116,10 +141,20 @@ async function expectRouting(contract, tenantId, changed, inbox, action, canRece
 	await delay(1000);
 	for (const client of sessions){
 		const since = marks.get(client);
+		verifyRenewalErrors(client, since, renewing);
+		// A membership update also refreshes contract data; the inbox has separate routing.
 		const changes = payloads(client, CHANGE, since);
-		const count = changed && canReceiveChange(client) ? 1 : 0;
-		assert(changes.length === count && changes.every(event => event.contractId === contractId && event.tenantId === tenantId
-			&& event.notificationType === 'ContractChanged'), client.role + ': unexpected contract-change routing: ' + JSON.stringify(changes));
+		if (changed !== null){
+			const count = changed && canReceiveChange(client) ? 1 : 0;
+			assert(changes.length === count && changes.every(event => event.contractId === contractId && event.tenantId === tenantId
+				&& event.notificationType === 'ContractChanged'), client.role + ': unexpected contract-change routing: ' + JSON.stringify(changes));
+		}
+		else {
+			// Group edits may refresh the card; it must still reach only eligible sessions of this tenant.
+			assert(changes.filter(event => event.contractId === contractId)
+				.every(event => canReceiveChange(client) && event.tenantId === tenantId && event.notificationType === 'ContractChanged'),
+				client.role + ': unexpected membership-change routing');
+		}
 		const events = payloads(client, INBOX, since);
 		const expected = inbox.get(client) || [];
 		assert(events.length === expected.length && expected.every(kind => events.some(event => event.kind === kind)),
@@ -140,11 +175,83 @@ async function expectRouting(contract, tenantId, changed, inbox, action, canRece
 	}
 }
 
+async function readPersistedOffers(client, contract){
+	const list = await act('NotificationsList',
+		'query NotificationsList { NotificationsList(input: { pageSize: 25 }) { items { id typeId subject { id } } } }', client.token);
+	return (list.items || []).filter(item => item.typeId === OFFER && item.subject?.id === contract.id);
+}
+
+async function assertPersistedOffers(contract, recipients){
+	for (const client of sessions){
+		const matches = await readPersistedOffers(client, contract);
+		assert(matches.length === (recipients.has(client) ? 1 : 0), client.role + ': unexpected persisted offer visibility');
+		if (recipients.has(client))
+			assert(matches[0].id === offers.get(client), client.role + ': inbox record differs from the WebSocket delivery');
+	}
+}
+
+// Authorization renewal may retire the old stream before the inbox change is broadcast.
+// Verify what an active stream may receive and what the fresh inbox shows after reconnecting.
+async function expectMembershipOfferChange(contract, tenantId, target, receivesOffer, activeMembers, renewing, action){
+	const marks = markExpectingRenewal(renewing);
+	const priorId = offers.get(target);
+	await action();
+
+	const deadline = Date.now() + 10000;
+	let matches = await readPersistedOffers(target, contract);
+	while (matches.length !== (receivesOffer ? 1 : 0) && Date.now() < deadline){
+		await delay(250);
+		matches = await readPersistedOffers(target, contract);
+	}
+	assert(matches.length === (receivesOffer ? 1 : 0), target.role + ': offer did not reach its expected persisted state');
+
+	await delay(1000);
+	for (const client of sessions){
+		const since = marks.get(client);
+		verifyRenewalErrors(client, since, renewing);
+		const changes = payloads(client, CHANGE, since).filter(event => event.contractId === contract.id);
+		assert(changes.every(event => activeMembers.has(client) && event.tenantId === tenantId
+			&& event.notificationType === 'ContractChanged'), client.role + ': unexpected membership-change routing');
+
+		const events = payloads(client, INBOX, since);
+		assert(events.length <= (client === target ? 1 : 0), client.role + ': unexpected inbox events: ' + JSON.stringify(events));
+		for (const event of events){
+			if (receivesOffer){
+				const item = event.items?.[0];
+				assert(event.kind === 'Created' && event.items?.length === 1 && item.id === matches[0].id
+					&& item.typeId === OFFER && item.subject?.id === contract.id
+					&& item.arguments?.some(arg => arg.id === 'organization' && arg.objectId === tenantId),
+					client.role + ': offer for wrong contract or organization');
+			}
+			else {
+				assert(event.kind === 'Removed' && event.ids?.length === 1 && event.ids[0] === priorId,
+					client.role + ': wrong offer removed');
+			}
+		}
+	}
+	if (receivesOffer)
+		offers.set(target, matches[0].id);
+	else
+		offers.delete(target);
+
+	await reconnectMonitors();
+	await assertPersistedOffers(contract, activeMembers);
+}
+
+async function reconnectMonitors(){
+	await Promise.all(sessions.map(client => {
+		assert(client.socket.violations.length === 0, client.role + ': ' + client.socket.violations.join('; '));
+		client.socket.close();
+		return open(client.role, client.token, client);
+	}));
+}
+
 async function main(){
 	const su = await login(suLogin, suPassword);
 	let ownerX, ownerY, first, second, nonMember, x, y, ownerToken, groupIds;
 	const draft = {};
 	const automatic = {};
+	const pendingMembership = {};
 	const input = (contract, extra = '') => '{ tenantId: ' + gqlString(x) + ', contractId: ' + gqlString(contract.id) + extra + ' }';
 	const command = (name, contract, token, extra = '') => act(name,
 		'mutation ' + name + ' { ' + name + '(input: ' + input(contract, extra) + ') { success contractId revision errorMessage } }', token);
@@ -180,8 +287,9 @@ async function main(){
 		const m1 = await open('bound member in X (in both groups)', await select(first, x));
 		const m2 = await open('second bound member in X', await select(second, x));
 		m1.inGroup = m2.inGroup = true;
-		await open('same user as first member but in Y', await select(first, y));
-		await open('same user as first member but in personal space', await select(first));
+		const memberInY = await open('same user as first member but in Y', await select(first, y));
+		const memberPersonal = await open('same user as first member but in personal space', await select(first));
+		const renewing = new Set([m1, memberInY, memberPersonal]);
 		const outsiderInX = await open('member of unrelated group in X', await select(nonMember, x));
 		const ownerSessionX = await open('owner of X outside the groups', ownerToken);
 		await open('owner of Y', otherOwnerToken);
@@ -199,14 +307,7 @@ async function main(){
 			});
 		});
 		await test('The saved offer is visible only in the two intended tenant inboxes', async () => {
-			for (const client of sessions){
-				const list = await act('NotificationsList',
-					'query NotificationsList { NotificationsList(input: { pageSize: 25 }) { items { id typeId subject { id } } } }', client.token);
-				const matches = (list.items || []).filter(item => item.typeId === OFFER && item.subject?.id === draft.id);
-				assert(matches.length === (client.inGroup ? 1 : 0), client.role + ': unexpected persisted offer visibility');
-				if (client.inGroup)
-					assert(matches[0].id === offers.get(client), client.role + ': inbox record differs from the WebSocket delivery');
-			}
+			await assertPersistedOffers(draft, new Set([m1, m2]));
 		});
 		await test('A reminder replaces the offer only in each eligible tenant inbox', async () => {
 			await expectRouting(draft, x, true, each(['Removed', 'Created']), () => command('RemindContractMembers', draft, ownerToken));
@@ -229,13 +330,33 @@ async function main(){
 			await submit(automatic);
 			await expectRouting(automatic, x, true, none, () => command('SignContract', automatic, ownerToken, rev(automatic)));
 		});
+		await test('Leaving one of two bound groups preserves the existing tenant offer', async () => {
+			await create(pendingMembership, true);
+			await submit(pendingMembership);
+			await expectRouting(pendingMembership, x, true, each(['Created']),
+				() => command('SignContract', pendingMembership, ownerToken, rev(pendingMembership)));
+			await expectRouting(pendingMembership, x, null, none,
+				() => setGroupMembers(groupIds[0], 'bound1', [second], ownerToken), undefined, renewing);
+			await assertPersistedOffers(pendingMembership, new Set([m1, m2]));
+			await reconnectMonitors();
+		});
+		await test('Leaving the last bound group removes only the former member’s tenant offer', async () => {
+			await expectMembershipOfferChange(pendingMembership, x, m1, false, new Set([m2]), renewing,
+				() => setGroupMembers(groupIds[1], 'bound2', [], ownerToken));
+			m1.inGroup = false;
+		});
+		await test('Rejoining restores exactly one tenant offer only to the returning member', async () => {
+			await expectMembershipOfferChange(pendingMembership, x, m1, true, new Set([m1, m2]), renewing,
+				() => setGroupMembers(groupIds[0], 'bound1', [first, second], ownerToken));
+			m1.inGroup = true;
+			await expectRouting(pendingMembership, x, null, none,
+				() => setGroupMembers(groupIds[1], 'bound2', [first], ownerToken), undefined, renewing);
+			await assertPersistedOffers(pendingMembership, new Set([m1, m2]));
+			await reconnectMonitors();
+		});
 		await test('Ending a contract removes its pending offers only from the group tenant inboxes', async () => {
-			const ending = {};
-			await create(ending, true);
-			await submit(ending);
-			await expectRouting(ending, x, true, each(['Created']), () => command('SignContract', ending, ownerToken, rev(ending)));
-			await expectRouting(ending, x, true, each(['Removed']), () => command('GiveContractNotice', ending, ownerToken,
-				', reason: "Fixture end", isImmediate: true'));
+			await expectRouting(pendingMembership, x, true, each(['Removed']),
+				() => command('GiveContractNotice', pendingMembership, ownerToken, ', reason: "Fixture end", isImmediate: true'));
 		});
 		await test('An external draft still notifies the tenant when added and removed', async () => {
 			const external = {};
