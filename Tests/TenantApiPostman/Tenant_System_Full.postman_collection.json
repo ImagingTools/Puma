@@ -9177,7 +9177,7 @@
                                     "});",
                                     "pm.test('The organization tree offers exactly its leaves, by full path', function(){",
                                     "  const entryIds = ((groups && groups[0] && groups[0].entries) || []).map(function(e){ return e.permissionId; }).sort();",
-                                    "  pm.expect(entryIds).to.eql([\"/OrganizationManagement/Connections/Edit/Connect\",\"/OrganizationManagement/Connections/Edit/Remove\",\"/OrganizationManagement/Connections/View\",\"/OrganizationManagement/Connections/ViewCode\",\"/OrganizationManagement/ContractTypes/Edit\",\"/OrganizationManagement/Contracts/Approve\",\"/OrganizationManagement/Contracts/Distribute\",\"/OrganizationManagement/Contracts/Edit\",\"/OrganizationManagement/Contracts/Give\",\"/OrganizationManagement/Contracts/Sign\",\"/OrganizationManagement/Contracts/View\",\"/OrganizationManagement/Directory/Edit\",\"/OrganizationManagement/Edit/ChangeDescription\",\"/OrganizationManagement/Edit/ChangeName\",\"/OrganizationManagement/Groups/Edit/Add\",\"/OrganizationManagement/Groups/Edit/Change\",\"/OrganizationManagement/Groups/Edit/Remove\",\"/OrganizationManagement/Groups/View\",\"/OrganizationManagement/Members/Edit/Add\",\"/OrganizationManagement/Members/Edit/Change\",\"/OrganizationManagement/Members/Edit/ChangeRole\",\"/OrganizationManagement/Members/Edit/Exclude\",\"/OrganizationManagement/Members/Edit/Invite\",\"/OrganizationManagement/Members/View\",\"/OrganizationManagement/PartyRoles/Edit\",\"/OrganizationManagement/Permissions/Change\",\"/OrganizationManagement/Permissions/View\",\"/OrganizationManagement/Roles/Edit/Add\",\"/OrganizationManagement/Roles/Edit/Change\",\"/OrganizationManagement/Roles/Edit/Remove\",\"/OrganizationManagement/Roles/View\"]);",
+                                    "  pm.expect(entryIds).to.eql([\"/OrganizationManagement/Connections/Edit/Connect\",\"/OrganizationManagement/Connections/Edit/Remove\",\"/OrganizationManagement/Connections/View\",\"/OrganizationManagement/Connections/ViewCode\",\"/OrganizationManagement/ContractTypes/Edit\",\"/OrganizationManagement/Contracts/Approve\",\"/OrganizationManagement/Contracts/Distribute\",\"/OrganizationManagement/Contracts/Edit\",\"/OrganizationManagement/Contracts/Give\",\"/OrganizationManagement/Contracts/Sign\",\"/OrganizationManagement/Contracts/View\",\"/OrganizationManagement/Directory/Edit\",\"/OrganizationManagement/Documents/Transfer\",\"/OrganizationManagement/Edit/ChangeDescription\",\"/OrganizationManagement/Edit/ChangeName\",\"/OrganizationManagement/Groups/Edit/Add\",\"/OrganizationManagement/Groups/Edit/Change\",\"/OrganizationManagement/Groups/Edit/Remove\",\"/OrganizationManagement/Groups/View\",\"/OrganizationManagement/Members/Edit/Add\",\"/OrganizationManagement/Members/Edit/Change\",\"/OrganizationManagement/Members/Edit/ChangeRole\",\"/OrganizationManagement/Members/Edit/Exclude\",\"/OrganizationManagement/Members/Edit/Invite\",\"/OrganizationManagement/Members/View\",\"/OrganizationManagement/PartyRoles/Edit\",\"/OrganizationManagement/Permissions/Change\",\"/OrganizationManagement/Permissions/View\",\"/OrganizationManagement/Roles/Edit/Add\",\"/OrganizationManagement/Roles/Edit/Change\",\"/OrganizationManagement/Roles/Edit/Remove\",\"/OrganizationManagement/Roles/View\"]);",
                                     "});"
                                 ],
                                 "_lastExecutionId": "new-uuid-001"
@@ -50827,7 +50827,7 @@
                                     "const items = (json.data && json.data.ConnectedProductsList && json.data.ConnectedProductsList.items) || [];",
                                     "const entry = items.find(function (i) { return i.productId === pm.variables.replaceIn('StProbe{{stRun}}'); });",
                                     "pm.test('the catalog has StProbe', function () { pm.expect(entry, JSON.stringify(items)).to.be.an('object'); });",
-                                    "pm.test('never connected', function () { pm.expect(entry.status).to.eql('Never connected'); pm.expect(entry.tokenCreatedAt).to.match(/^\\d{2}\\.\\d{2}\\.\\d{4}$/); pm.expect(entry.lastUsedAt).to.eql(undefined); });"
+                                    "pm.test('never connected', function () { pm.expect(entry.status).to.eql('Never connected'); pm.expect(entry.tokenCreatedAt).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$/); pm.expect(new Date(entry.tokenCreatedAt).toISOString()).to.eql(entry.tokenCreatedAt.slice(0, -1) + '.000Z'); pm.expect(entry.lastUsedAt).to.eql(undefined); });"
                                 ]
                             }
                         }
@@ -51188,7 +51188,7 @@
                                     "const items = (json.data && json.data.ConnectedProductsList && json.data.ConnectedProductsList.items) || [];",
                                     "const entry = items.find(function (i) { return i.productId === pm.variables.replaceIn('StProbe{{stRun}}'); });",
                                     "pm.test('the catalog has StProbe', function () { pm.expect(entry, JSON.stringify(items)).to.be.an('object'); });",
-                                    "pm.test('online', function () { pm.expect(entry.status).to.eql('Online'); pm.expect(entry.lastUsedAt).to.match(/^\\d{2}\\.\\d{2}\\.\\d{4} \\d{2}:\\d{2}:\\d{2}$/); });"
+                                    "pm.test('online', function () { pm.expect(entry.status).to.eql('Online'); pm.expect(entry.lastUsedAt).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$/); const lastUsedAt = new Date(entry.lastUsedAt); pm.expect(lastUsedAt.toISOString()).to.eql(entry.lastUsedAt.slice(0, -1) + '.000Z'); pm.expect(lastUsedAt.getTime()).to.be.at.least(Date.parse(entry.tokenCreatedAt)); });"
                                 ]
                             }
                         }
@@ -58861,7 +58861,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetOrganizationPermissions { GetOrganizationPermissions(input: { tenantId: \"{{olLId}}\" }) { groups { id } administratorPermissions errorMessage } }",
+                                "query": "query GetOrganizationPermissions { GetOrganizationPermissions(input: { tenantId: \"{{olLId}}\" }) { groups { groupId entries { permissionId } } administratorPermissions errorMessage } }",
                                 "variables": ""
                             }
                         }
@@ -58881,10 +58881,12 @@
                                     "const administrator = payload ? (payload.administratorPermissions || []) : [];",
                                     "pm.test('The administrator holds every leaf but the change of the permissions', function(){",
                                     "  pm.expect(errors, 'unexpected GraphQL error: ' + JSON.stringify(errors)).to.have.length(0);",
-                                    "  pm.expect(administrator, JSON.stringify(json)).to.include.members(['/OrganizationManagement/Edit/ChangeName', '/OrganizationManagement/Edit/ChangeDescription', '/OrganizationManagement/Members/Edit/Invite', '/OrganizationManagement/Members/Edit/Exclude', '/OrganizationManagement/Roles/Edit/Add', '/OrganizationManagement/Groups/Edit/Remove', '/OrganizationManagement/Permissions/View', '/OrganizationManagement/Connections/Edit/Connect']);",
+                                    "  pm.expect(administrator, JSON.stringify(json)).to.include.members(['/OrganizationManagement/Edit/ChangeName', '/OrganizationManagement/Edit/ChangeDescription', '/OrganizationManagement/Members/Edit/Invite', '/OrganizationManagement/Members/Edit/Exclude', '/OrganizationManagement/Roles/Edit/Add', '/OrganizationManagement/Groups/Edit/Remove', '/OrganizationManagement/Permissions/View', '/OrganizationManagement/Connections/Edit/Connect', '/OrganizationManagement/Documents/Transfer']);",
                                     "  pm.expect(administrator).to.not.include('/OrganizationManagement/Permissions/Change');",
                                     "  pm.expect(administrator, 'groups are no leaves').to.not.include('/OrganizationManagement/Members/Edit');",
-                                    "  pm.expect(administrator).to.have.length(30);",
+                                    "  const leaves = ((payload.groups || []).find(function (group) { return group.groupId === 'OrganizationManagement'; }) || {}).entries || [];",
+                                    "  const expected = leaves.map(function (entry) { return entry.permissionId; }).filter(function (id) { return id !== '/OrganizationManagement/Permissions/Change'; }).sort();",
+                                    "  pm.expect(administrator.slice().sort()).to.eql(expected);",
                                     "});",
                                     "pm.environment.set('olAdministrator', JSON.stringify(administrator));",
                                     "})();"
