@@ -98,6 +98,7 @@
                                 <Value>PumaDatabasePostgres/TenantEntityBindingSqlRepository</Value>
                                 <Value>PumaDatabasePostgres/ContractSqlRepository</Value>
                                 <Value>PumaDatabasePostgres/ContractPartyRecordSqlRepository</Value>
+                                <Value>PumaDatabasePostgres/ContractMemberAcceptanceSqlRepository</Value>
                                 <Value>PumaDatabasePostgres/TenantRepository</Value>
                                 <Value>PumaServerBase/PersonalAccessTokenManager</Value>
                             </Values>
@@ -198,6 +199,9 @@
                     </AttributeInfo>
                     <AttributeInfo Id="ContractPartyRecordRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabasePostgres/ContractPartyRecordSqlRepository"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ContractMemberAcceptanceRepository" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaDatabasePostgres/ContractMemberAcceptanceSqlRepository"/>
                     </AttributeInfo>
                     <AttributeInfo Id="ContractEventRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabasePostgres/ContractEventSqlRepository"/>
