@@ -199,6 +199,9 @@
                     <AttributeInfo Id="ContractPartyRecordRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabasePostgres/ContractPartyRecordSqlRepository"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="AuditLog" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaDatabasePostgres/AuditLog"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="ContractEventRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabasePostgres/ContractEventSqlRepository"/>
                     </AttributeInfo>
