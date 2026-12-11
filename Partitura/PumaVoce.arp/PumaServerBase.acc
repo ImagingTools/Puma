@@ -56,6 +56,9 @@
                     <AttributeInfo Id="SessionCollection" Type="Reference" ExportId="SessionCollection">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="DelegatedAccess" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="TenantController/DelegatedAccess"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="InvitationManager" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="TenantController/TenantInvitationManager"/>
                     </AttributeInfo>

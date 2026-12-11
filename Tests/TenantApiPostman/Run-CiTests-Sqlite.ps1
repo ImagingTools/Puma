@@ -236,6 +236,11 @@ try {
     & node $contractSuite --http "http://localhost:$HttpPort/Puma/graphql" --ws "ws://localhost:$($HttpPort + 1000)" --env $EnvironmentPath --junit (Join-Path $ScriptDir "junit-report-contract-product-isolation-sqlite.xml")
     if ($exitCode -eq 0) { $exitCode = $LASTEXITCODE }
 
+    $groupWsSuite = Join-Path $ScriptDir "ws\ws-group-contracts.js"
+    if (-not (Test-Path $groupWsSuite)) { throw "Group contract WebSocket isolation suite not found: $groupWsSuite" }
+    & node $groupWsSuite --http "http://localhost:$HttpPort/Puma/graphql" --ws "ws://localhost:$($HttpPort + 1000)" --env $EnvironmentPath --junit (Join-Path $ScriptDir "junit-report-ws-group-contracts-sqlite.xml")
+    if ($exitCode -eq 0) { $exitCode = $LASTEXITCODE }
+
     # The notification center on SQLite: the same collection, its own users and organizations
     $centerExitCode = Invoke-NewmanSuite $NotificationCenterCollectionPath $NotificationCenterJUnitReportPath $NotificationCenterJsonReportPath "notification center suite"
     if ($exitCode -eq 0) { $exitCode = $centerExitCode }

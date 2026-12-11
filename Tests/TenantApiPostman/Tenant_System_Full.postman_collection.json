@@ -71205,7 +71205,7 @@
         },
         {
             "name": "35 Group contracts",
-            "description": "Internal contracts of an organization with its own groups: signed by the organization, accepted by each user of a bound group, with a transition period when a contract replaces another.",
+            "description": "Internal contracts of an organization with its own groups: signed by the organization, accepted by each user of a bound group, with fresh acceptance when a contract replaces another.",
             "item": [
                 {
                     "name": "GC Sign in SU",
@@ -71217,7 +71217,7 @@
                                 "exec": [
                                     "const run = pm.variables.replaceIn('{{$timestamp}}');",
                                     "['X', 'Y'].forEach(function (l) { pm.environment.set('gc' + l + 'Name', 'GC ' + l + ' ' + run); });",
-                                    "['C1', 'C2', 'C3'].forEach(function (c) { pm.environment.set('gc' + c + 'Name', 'GC contract ' + c + ' ' + run); });",
+                                    "['C1', 'C2', 'C3', 'C4'].forEach(function (c) { pm.environment.set('gc' + c + 'Name', 'GC contract ' + c + ' ' + run); });",
                                     "pm.environment.set('gcRun', run);",
                                     "pm.environment.set('gcPassword', 'GcMember_2026!');"
                                 ]
@@ -71715,7 +71715,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation UserAdd { UserAdd(input: { id: \"{{gcM1User}}\", typeId: \"User\", productId: \"{{product_id}}\", item: { id: \"{{gcM1User}}\", productId: \"{{product_id}}\", name: \"Group member one\", username: \"{{gcM1Login}}\", password: \"{{gcPassword}}\", email: \"{{gcM1Login}}@gc.test\", groups: [\"{{gcG1Id}}\"], roles: [], permissions: [], systemInfos: [] } }) { id } }",
+                                "query": "mutation UserAdd { UserAdd(input: { id: \"{{gcM1User}}\", typeId: \"User\", productId: \"{{product_id}}\", item: { id: \"{{gcM1User}}\", productId: \"{{product_id}}\", name: \"Group member one\", username: \"{{gcM1Login}}\", password: \"{{gcPassword}}\", email: \"{{gcM1Login}}@gc.test\", groups: [], roles: [], permissions: [], systemInfos: [] } }) { id } }",
                                 "variables": ""
                             }
                         },
@@ -71842,7 +71842,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation UserAdd { UserAdd(input: { id: \"{{gcM2User}}\", typeId: \"User\", productId: \"{{product_id}}\", item: { id: \"{{gcM2User}}\", productId: \"{{product_id}}\", name: \"Group member two\", username: \"{{gcM2Login}}\", password: \"{{gcPassword}}\", email: \"{{gcM2Login}}@gc.test\", groups: [\"{{gcG1Id}}\"], roles: [], permissions: [], systemInfos: [] } }) { id } }",
+                                "query": "mutation UserAdd { UserAdd(input: { id: \"{{gcM2User}}\", typeId: \"User\", productId: \"{{product_id}}\", item: { id: \"{{gcM2User}}\", productId: \"{{product_id}}\", name: \"Group member two\", username: \"{{gcM2Login}}\", password: \"{{gcPassword}}\", email: \"{{gcM2Login}}@gc.test\", groups: [], roles: [], permissions: [], systemInfos: [] } }) { id } }",
                                 "variables": ""
                             }
                         },
@@ -71969,7 +71969,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation UserAdd { UserAdd(input: { id: \"{{gcNUser}}\", typeId: \"User\", productId: \"{{product_id}}\", item: { id: \"{{gcNUser}}\", productId: \"{{product_id}}\", name: \"Not bound\", username: \"{{gcNLogin}}\", password: \"{{gcPassword}}\", email: \"{{gcNLogin}}@gc.test\", groups: [\"{{gcG2Id}}\"], roles: [], permissions: [], systemInfos: [] } }) { id } }",
+                                "query": "mutation UserAdd { UserAdd(input: { id: \"{{gcNUser}}\", typeId: \"User\", productId: \"{{product_id}}\", item: { id: \"{{gcNUser}}\", productId: \"{{product_id}}\", name: \"Not bound\", username: \"{{gcNLogin}}\", password: \"{{gcPassword}}\", email: \"{{gcNLogin}}@gc.test\", groups: [], roles: [], permissions: [], systemInfos: [] } }) { id } }",
                                 "variables": ""
                             }
                         },
@@ -72174,6 +72174,86 @@
                             "mode": "graphql",
                             "graphql": {
                                 "query": "mutation SelectTenant { SelectTenant(input: { tenantId: \"{{gcXId}}\" }) { ok userSession { tenantId accessToken } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC X assigns users to Operators",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GroupUpdate : null;",
+                                    "pm.test(\"GroupUpdate answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('updated', function () { pm.expect(payload.id, JSON.stringify(payload)).to.eql(pm.environment.get(\"gcG1Id\")); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation GroupUpdate { GroupUpdate(input: { id: \"{{gcG1Id}}\", typeId: \"Group\", productId: \"{{product_id}}\", item: { id: \"{{gcG1Id}}\", productId: \"{{product_id}}\", name: \"Operators {{gcRun}}\", description: \"Group contracts\", roles: [], users: [{id: \"{{gcM1User}}\", direct: true}, {id: \"{{gcM2User}}\", direct: true}], parentGroups: [] } }) { id } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC X assigns users to Others",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GroupUpdate : null;",
+                                    "pm.test(\"GroupUpdate answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('updated', function () { pm.expect(payload.id, JSON.stringify(payload)).to.eql(pm.environment.get(\"gcG2Id\")); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation GroupUpdate { GroupUpdate(input: { id: \"{{gcG2Id}}\", typeId: \"Group\", productId: \"{{product_id}}\", item: { id: \"{{gcG2Id}}\", productId: \"{{product_id}}\", name: \"Others {{gcRun}}\", description: \"Group contracts\", roles: [], users: [{id: \"{{gcNUser}}\", direct: true}], parentGroups: [] } }) { id } }",
                                 "variables": ""
                             }
                         },
@@ -72608,6 +72688,7 @@
                                     "const payload = json.data ? json.data.GiveContractPermissions : null;",
                                     "pm.test(\"GiveContractPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
                                     "if (payload) { pm.environment.set(\"gcC1Rev\", payload.revision); }",
+                                    "if (payload) { pm.environment.set(\"gcC1WrongRev\", payload.revision + 1); }",
                                     "pm.test(\"given\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
                                 ]
                             }
@@ -72667,6 +72748,132 @@
                             "mode": "graphql",
                             "graphql": {
                                 "query": "query GetMemberContracts { GetMemberContracts(input: { tenantId: \"{{gcXId}}\" }) { contracts { id isInternal isReadOnly memberState state } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M2 is asked to accept C1",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetMemberContracts : null;",
+                                    "pm.test(\"GetMemberContracts answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('no error', function () { pm.expect(payload.errorMessage || '', JSON.stringify(payload)).to.eql(''); });",
+                                    "const listed = function (c) { return (payload.contracts || []).filter(function (i) { return i.id === pm.environment.get('gc' + c + 'Id'); })[0]; };",
+                                    "pm.test(\"C1 is Pending for the user\", function () { const i = listed(\"C1\"); pm.expect(i, JSON.stringify(payload)).to.be.an('object'); pm.expect(i.memberState).to.eql(\"Pending\"); pm.expect(i.isInternal).to.eql(true); pm.expect(i.isReadOnly).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM2Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetMemberContracts { GetMemberContracts(input: { tenantId: \"{{gcXId}}\" }) { contracts { id isInternal isReadOnly memberState state } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M1 has no C1 permissions before accepting",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "const held = payload.permissions || [];",
+                                    "pm.test(\"lacks /Administration/Users/View\", function () { pm.expect(held, JSON.stringify(held)).to.not.include(\"/Administration/Users/View\"); });",
+                                    "pm.test(\"lacks /Administration/Groups/View\", function () { pm.expect(held, JSON.stringify(held)).to.not.include(\"/Administration/Groups/View\"); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM1Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM1Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M2 has no C1 permissions before accepting",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "const held = payload.permissions || [];",
+                                    "pm.test(\"lacks /Administration/Users/View\", function () { pm.expect(held, JSON.stringify(held)).to.not.include(\"/Administration/Users/View\"); });",
+                                    "pm.test(\"lacks /Administration/Groups/View\", function () { pm.expect(held, JSON.stringify(held)).to.not.include(\"/Administration/Groups/View\"); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM2Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM2Token}}\" }) { permissions } }",
                                 "variables": ""
                             }
                         },
@@ -73130,7 +73337,7 @@
                     "response": []
                 },
                 {
-                    "name": "GC An answer to an old revision is refused",
+                    "name": "GC An answer with a mismatched revision is refused",
                     "event": [
                         {
                             "listen": "test",
@@ -73156,7 +73363,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation AnswerContract { AnswerContract(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC1Id}}\", revision: 1, isAccepted: true }) { success contractId revision errorMessage } }",
+                                "query": "mutation AnswerContract { AnswerContract(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC1Id}}\", revision: {{gcC1WrongRev}}, isAccepted: true }) { success contractId revision errorMessage } }",
                                 "variables": ""
                             }
                         },
@@ -73239,6 +73446,175 @@
                             "mode": "graphql",
                             "graphql": {
                                 "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM1Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M1 can use the user-view right after accepting C1",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetUserObjectId : null;",
+                                    "pm.test(\"GetUserObjectId answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('can look up another member', function () { pm.expect(payload && payload.objectId).to.eql(pm.environment.get('gcWUser')); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM1Token}}"
+                            },
+                            {
+                                "key": "productid",
+                                "value": "{{product_id}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetUserObjectId { GetUserObjectId(input: { login: \"{{gcWLogin}}\" }) { objectId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M2 gains no permissions when only M1 accepts",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "const held = payload.permissions || [];",
+                                    "pm.test(\"lacks /Administration/Users/View\", function () { pm.expect(held, JSON.stringify(held)).to.not.include(\"/Administration/Users/View\"); });",
+                                    "pm.test(\"lacks /Administration/Groups/View\", function () { pm.expect(held, JSON.stringify(held)).to.not.include(\"/Administration/Groups/View\"); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM2Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM2Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M2 cannot use the user-view right before accepting C1",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('cannot look up another member without the right', function () { const result = pm.response.json(); pm.expect(result.data && result.data.GetUserObjectId).to.not.be.ok; pm.expect((result.errors || []).map(function (e) { return e.message; }).join('; ')).to.match(/No permission to view other users/); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM2Token}}"
+                            },
+                            {
+                                "key": "productid",
+                                "value": "{{product_id}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetUserObjectId { GetUserObjectId(input: { login: \"{{gcWLogin}}\" }) { objectId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC An unrelated group member gets no C1 permissions",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "const held = payload.permissions || [];",
+                                    "pm.test(\"lacks /Administration/Users/View\", function () { pm.expect(held, JSON.stringify(held)).to.not.include(\"/Administration/Users/View\"); });",
+                                    "pm.test(\"lacks /Administration/Groups/View\", function () { pm.expect(held, JSON.stringify(held)).to.not.include(\"/Administration/Groups/View\"); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcNToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcNToken}}\" }) { permissions } }",
                                 "variables": ""
                             }
                         },
@@ -73624,7 +74000,7 @@
                     "response": []
                 },
                 {
-                    "name": "GC M1 keeps C1 meanwhile",
+                    "name": "GC M1 must accept C2 again",
                     "event": [
                         {
                             "listen": "test",
@@ -73636,7 +74012,7 @@
                                     "pm.test(\"GetMemberContracts answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
                                     "pm.test('no error', function () { pm.expect(payload.errorMessage || '', JSON.stringify(payload)).to.eql(''); });",
                                     "const listed = function (c) { return (payload.contracts || []).filter(function (i) { return i.id === pm.environment.get('gc' + c + 'Id'); })[0]; };",
-                                    "pm.test(\"C2 is Transition for the user\", function () { const i = listed(\"C2\"); pm.expect(i, JSON.stringify(payload)).to.be.an('object'); pm.expect(i.memberState).to.eql(\"Transition\"); pm.expect(i.isInternal).to.eql(true); pm.expect(i.isReadOnly).to.eql(true); });",
+                                    "pm.test(\"C2 is Pending for the user\", function () { const i = listed(\"C2\"); pm.expect(i, JSON.stringify(payload)).to.be.an('object'); pm.expect(i.memberState).to.eql(\"Pending\"); pm.expect(i.isInternal).to.eql(true); pm.expect(i.isReadOnly).to.eql(true); });",
                                     "pm.test(\"C1 is not listed\", function () { pm.expect(listed(\"C1\"), JSON.stringify(payload)).to.eql(undefined); });"
                                 ]
                             }
@@ -73709,7 +74085,7 @@
                     "response": []
                 },
                 {
-                    "name": "GC M1 keeps what both contracts give",
+                    "name": "GC M1 gets no contract permissions before accepting C2",
                     "event": [
                         {
                             "listen": "test",
@@ -73720,8 +74096,8 @@
                                     "const payload = json.data ? json.data.GetPermissions : null;",
                                     "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
                                     "const held = payload.permissions || [];",
-                                    "pm.test(\"holds /Administration/Groups/View\", function () { pm.expect(held, JSON.stringify(held)).to.include(\"/Administration/Groups/View\"); });",
                                     "pm.test(\"lacks /Administration/Users/View\", function () { pm.expect(held, JSON.stringify(held)).to.not.include(\"/Administration/Users/View\"); });",
+                                    "pm.test(\"lacks /Administration/Groups/View\", function () { pm.expect(held, JSON.stringify(held)).to.not.include(\"/Administration/Groups/View\"); });",
                                     "pm.test(\"lacks /Administration/Roles/View\", function () { pm.expect(held, JSON.stringify(held)).to.not.include(\"/Administration/Roles/View\"); });"
                                 ]
                             }
@@ -73907,6 +74283,2296 @@
                             "mode": "graphql",
                             "graphql": {
                                 "query": "query GetMemberContracts { GetMemberContracts(input: { tenantId: \"{{gcXId}}\" }) { contracts { id isInternal isReadOnly memberState state } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M2 still has no C2 permissions after M1 accepts",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "const held = payload.permissions || [];",
+                                    "pm.test(\"lacks /Administration/Users/View\", function () { pm.expect(held, JSON.stringify(held)).to.not.include(\"/Administration/Users/View\"); });",
+                                    "pm.test(\"lacks /Administration/Groups/View\", function () { pm.expect(held, JSON.stringify(held)).to.not.include(\"/Administration/Groups/View\"); });",
+                                    "pm.test(\"lacks /Administration/Roles/View\", function () { pm.expect(held, JSON.stringify(held)).to.not.include(\"/Administration/Roles/View\"); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM2Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM2Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M2 accepts C2 independently",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.AnswerContract : null;",
+                                    "pm.test(\"AnswerContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test(\"accepted\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM2Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation AnswerContract { AnswerContract(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC2Id}}\", revision: {{gcC2Rev}}, isAccepted: true }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M2 gets what C2 gives after its own acceptance",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "const held = payload.permissions || [];",
+                                    "pm.test(\"holds /Administration/Groups/View\", function () { pm.expect(held, JSON.stringify(held)).to.include(\"/Administration/Groups/View\"); });",
+                                    "pm.test(\"holds /Administration/Roles/View\", function () { pm.expect(held, JSON.stringify(held)).to.include(\"/Administration/Roles/View\"); });",
+                                    "pm.test(\"lacks /Administration/Users/View\", function () { pm.expect(held, JSON.stringify(held)).to.not.include(\"/Administration/Users/View\"); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM2Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM2Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC X creates the internal contract C3",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.CreateContract : null;",
+                                    "pm.test(\"CreateContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"gcC3Id\", payload.contractId); }",
+                                    "if (payload) { pm.environment.set(\"gcC3Rev\", payload.revision); }",
+                                    "pm.test(\"created\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation CreateContract { CreateContract(input: { tenantId: \"{{gcXId}}\", draft: { name: \"{{gcC3Name}}\", termDays: 365, personalAcceptanceRequired: false, parties: [{ tenantId: \"{{gcXId}}\" }, { tenantId: \"{{gcG1Id}}\", kind: Group }] } }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC X configures the overlapping C3 grant while still a draft",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GiveContractPermissions : null;",
+                                    "pm.test(\"GiveContractPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"gcC3Rev\", payload.revision); }",
+                                    "pm.test(\"given\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation GiveContractPermissions { GiveContractPermissions(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC3Id}}\", granteeTenantId: \"{{gcG1Id}}\", permissionIds: [\"/Administration/Users/View\", \"/Administration/Groups/View\"] }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M1 keeps only C2 rights while C3 is a draft",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('exact contract permissions, without duplicates', function () { const tracked = [\"/Administration/Users/View\",\"/Administration/Groups/View\",\"/Administration/Roles/View\"]; const held = (payload.permissions || []).filter(function (p) { return tracked.includes(p); }).sort(); pm.expect(held).to.eql([\"/Administration/Groups/View\",\"/Administration/Roles/View\"]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM1Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM1Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC A draft grant cannot authorize a request",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('cannot look up another member without the right', function () { const result = pm.response.json(); pm.expect(result.data && result.data.GetUserObjectId).to.not.be.ok; pm.expect((result.errors || []).map(function (e) { return e.message; }).join('; ')).to.match(/No permission to view other users/); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM1Token}}"
+                            },
+                            {
+                                "key": "productid",
+                                "value": "{{product_id}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetUserObjectId { GetUserObjectId(input: { login: \"{{gcWLogin}}\" }) { objectId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC X sends C3",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SubmitContract : null;",
+                                    "pm.test(\"SubmitContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"gcC3Rev\", payload.revision !== undefined && payload.revision !== null ? payload.revision : pm.environment.get(\"gcC3Rev\")); }",
+                                    "pm.test(\"done\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SubmitContract { SubmitContract(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC3Id}}\", revision: {{gcC3Rev}} }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M2 keeps only C2 rights before C3 is signed",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('exact contract permissions, without duplicates', function () { const tracked = [\"/Administration/Users/View\",\"/Administration/Groups/View\",\"/Administration/Roles/View\"]; const held = (payload.permissions || []).filter(function (p) { return tracked.includes(p); }).sort(); pm.expect(held).to.eql([\"/Administration/Groups/View\",\"/Administration/Roles/View\"]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM2Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM2Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC X signs C3 without personal acceptance",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SignContract : null;",
+                                    "pm.test(\"SignContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"gcC3Rev\", payload.revision !== undefined && payload.revision !== null ? payload.revision : pm.environment.get(\"gcC3Rev\")); }",
+                                    "pm.test(\"done\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SignContract { SignContract(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC3Id}}\", revision: {{gcC3Rev}} }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M1 receives the union of C2 and C3 without duplicate rights",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('exact contract permissions, without duplicates', function () { const tracked = [\"/Administration/Users/View\",\"/Administration/Groups/View\",\"/Administration/Roles/View\"]; const held = (payload.permissions || []).filter(function (p) { return tracked.includes(p); }).sort(); pm.expect(held).to.eql([\"/Administration/Groups/View\",\"/Administration/Roles/View\",\"/Administration/Users/View\"]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM1Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM1Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M2 receives the same union without signing in again",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('exact contract permissions, without duplicates', function () { const tracked = [\"/Administration/Users/View\",\"/Administration/Groups/View\",\"/Administration/Roles/View\"]; const held = (payload.permissions || []).filter(function (p) { return tracked.includes(p); }).sort(); pm.expect(held).to.eql([\"/Administration/Groups/View\",\"/Administration/Roles/View\",\"/Administration/Users/View\"]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM2Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM2Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC An unrelated group member receives neither grant",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('exact contract permissions, without duplicates', function () { const tracked = [\"/Administration/Users/View\",\"/Administration/Groups/View\",\"/Administration/Roles/View\"]; const held = (payload.permissions || []).filter(function (p) { return tracked.includes(p); }).sort(); pm.expect(held).to.eql([]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcNToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcNToken}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M1 can use the C3 right without accepting",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetUserObjectId : null;",
+                                    "pm.test(\"GetUserObjectId answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('can look up another member', function () { pm.expect(payload && payload.objectId).to.eql(pm.environment.get('gcWUser')); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM1Token}}"
+                            },
+                            {
+                                "key": "productid",
+                                "value": "{{product_id}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetUserObjectId { GetUserObjectId(input: { login: \"{{gcWLogin}}\" }) { objectId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M2 can use the C3 right without accepting",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetUserObjectId : null;",
+                                    "pm.test(\"GetUserObjectId answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('can look up another member', function () { pm.expect(payload && payload.objectId).to.eql(pm.environment.get('gcWUser')); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM2Token}}"
+                            },
+                            {
+                                "key": "productid",
+                                "value": "{{product_id}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetUserObjectId { GetUserObjectId(input: { login: \"{{gcWLogin}}\" }) { objectId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC An unrelated group member cannot use the C3 right",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('cannot look up another member without the right', function () { const result = pm.response.json(); pm.expect(result.data && result.data.GetUserObjectId).to.not.be.ok; pm.expect((result.errors || []).map(function (e) { return e.message; }).join('; ')).to.match(/No permission to view other users/); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcNToken}}"
+                            },
+                            {
+                                "key": "productid",
+                                "value": "{{product_id}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetUserObjectId { GetUserObjectId(input: { login: \"{{gcWLogin}}\" }) { objectId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC X assigns users to Operators",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GroupUpdate : null;",
+                                    "pm.test(\"GroupUpdate answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('updated', function () { pm.expect(payload.id, JSON.stringify(payload)).to.eql(pm.environment.get(\"gcG1Id\")); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation GroupUpdate { GroupUpdate(input: { id: \"{{gcG1Id}}\", typeId: \"Group\", productId: \"{{product_id}}\", item: { id: \"{{gcG1Id}}\", productId: \"{{product_id}}\", name: \"Operators {{gcRun}}\", description: \"Group contracts\", roles: [], users: [{id: \"{{gcM1User}}\", direct: true}], parentGroups: [] } }) { id } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC Removing M2 from G1 removes both grants for M2",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('exact contract permissions, without duplicates', function () { const tracked = [\"/Administration/Users/View\",\"/Administration/Groups/View\",\"/Administration/Roles/View\"]; const held = (payload.permissions || []).filter(function (p) { return tracked.includes(p); }).sort(); pm.expect(held).to.eql([]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM2Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM2Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M2 can no longer use the former permission",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('cannot look up another member without the right', function () { const result = pm.response.json(); pm.expect(result.data && result.data.GetUserObjectId).to.not.be.ok; pm.expect((result.errors || []).map(function (e) { return e.message; }).join('; ')).to.match(/No permission to view other users/); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM2Token}}"
+                            },
+                            {
+                                "key": "productid",
+                                "value": "{{product_id}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetUserObjectId { GetUserObjectId(input: { login: \"{{gcWLogin}}\" }) { objectId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC Removing M2 leaves M1 rights unchanged",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('exact contract permissions, without duplicates', function () { const tracked = [\"/Administration/Users/View\",\"/Administration/Groups/View\",\"/Administration/Roles/View\"]; const held = (payload.permissions || []).filter(function (p) { return tracked.includes(p); }).sort(); pm.expect(held).to.eql([\"/Administration/Groups/View\",\"/Administration/Roles/View\",\"/Administration/Users/View\"]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM1Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM1Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC X assigns users to Operators",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GroupUpdate : null;",
+                                    "pm.test(\"GroupUpdate answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('updated', function () { pm.expect(payload.id, JSON.stringify(payload)).to.eql(pm.environment.get(\"gcG1Id\")); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation GroupUpdate { GroupUpdate(input: { id: \"{{gcG1Id}}\", typeId: \"Group\", productId: \"{{product_id}}\", item: { id: \"{{gcG1Id}}\", productId: \"{{product_id}}\", name: \"Operators {{gcRun}}\", description: \"Group contracts\", roles: [], users: [{id: \"{{gcM1User}}\", direct: true}, {id: \"{{gcM2User}}\", direct: true}], parentGroups: [] } }) { id } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC Rejoining restores the still applicable grants for M2",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('exact contract permissions, without duplicates', function () { const tracked = [\"/Administration/Users/View\",\"/Administration/Groups/View\",\"/Administration/Roles/View\"]; const held = (payload.permissions || []).filter(function (p) { return tracked.includes(p); }).sort(); pm.expect(held).to.eql([\"/Administration/Groups/View\",\"/Administration/Roles/View\",\"/Administration/Users/View\"]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM2Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM2Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC X reads the active grant of C3",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetContract : null;",
+                                    "pm.test(\"GetContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "const active = (payload.contract && payload.contract.allocations || []).filter(function (a) { return a.isInForce && a.granteeTenantId === pm.environment.get('gcG1Id'); });",
+                                    "pm.test('exactly one active grant for G1', function () { pm.expect(active).to.have.lengthOf(1); pm.expect(active[0].allocationId).to.be.a('string').and.not.empty; });",
+                                    "if (active.length === 1) pm.environment.set(\"gcC3AllocationId\", active[0].allocationId);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetContract { GetContract(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC3Id}}\" }) { contract { allocations { allocationId granteeTenantId isInForce } } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC X withdraws the grant of C3",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.WithdrawContractPermissions : null;",
+                                    "pm.test(\"WithdrawContractPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test(\"withdrawn\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation WithdrawContractPermissions { WithdrawContractPermissions(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC3Id}}\", allocationId: \"{{gcC3AllocationId}}\" }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC Withdrawing C3 removes its unique right but preserves C2 and the shared right",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('exact contract permissions, without duplicates', function () { const tracked = [\"/Administration/Users/View\",\"/Administration/Groups/View\",\"/Administration/Roles/View\"]; const held = (payload.permissions || []).filter(function (p) { return tracked.includes(p); }).sort(); pm.expect(held).to.eql([\"/Administration/Groups/View\",\"/Administration/Roles/View\"]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM1Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM1Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC The same withdrawal applies independently to M2",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('exact contract permissions, without duplicates', function () { const tracked = [\"/Administration/Users/View\",\"/Administration/Groups/View\",\"/Administration/Roles/View\"]; const held = (payload.permissions || []).filter(function (p) { return tracked.includes(p); }).sort(); pm.expect(held).to.eql([\"/Administration/Groups/View\",\"/Administration/Roles/View\"]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM2Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM2Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC The withdrawn unique right no longer authorizes a request",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('cannot look up another member without the right', function () { const result = pm.response.json(); pm.expect(result.data && result.data.GetUserObjectId).to.not.be.ok; pm.expect((result.errors || []).map(function (e) { return e.message; }).join('; ')).to.match(/No permission to view other users/); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM1Token}}"
+                            },
+                            {
+                                "key": "productid",
+                                "value": "{{product_id}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetUserObjectId { GetUserObjectId(input: { login: \"{{gcWLogin}}\" }) { objectId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC X reissues the C3 grant",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GiveContractPermissions : null;",
+                                    "pm.test(\"GiveContractPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"gcC3Rev\", payload.revision); }",
+                                    "pm.test(\"given\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation GiveContractPermissions { GiveContractPermissions(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC3Id}}\", granteeTenantId: \"{{gcG1Id}}\", permissionIds: [\"/Administration/Users/View\", \"/Administration/Groups/View\"] }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC Reissuing C3 restores the complete union",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('exact contract permissions, without duplicates', function () { const tracked = [\"/Administration/Users/View\",\"/Administration/Groups/View\",\"/Administration/Roles/View\"]; const held = (payload.permissions || []).filter(function (p) { return tracked.includes(p); }).sort(); pm.expect(held).to.eql([\"/Administration/Groups/View\",\"/Administration/Roles/View\",\"/Administration/Users/View\"]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM1Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM1Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC X ends C2 immediately",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GiveContractNotice : null;",
+                                    "pm.test(\"GiveContractNotice answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test(\"ended\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation GiveContractNotice { GiveContractNotice(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC2Id}}\", reason: \"Independent grants regression\", isImmediate: true }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC The ended C2 is no longer listed",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetMemberContracts : null;",
+                                    "pm.test(\"GetMemberContracts answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('no error', function () { pm.expect(payload.errorMessage || '', JSON.stringify(payload)).to.eql(''); });",
+                                    "const listed = function (c) { return (payload.contracts || []).filter(function (i) { return i.id === pm.environment.get('gc' + c + 'Id'); })[0]; };",
+                                    "pm.test(\"C2 is not listed\", function () { pm.expect(listed(\"C2\"), JSON.stringify(payload)).to.eql(undefined); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM1Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetMemberContracts { GetMemberContracts(input: { tenantId: \"{{gcXId}}\" }) { contracts { id isInternal isReadOnly memberState state } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC Ending C2 removes its unique right but preserves the shared C3 right",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('exact contract permissions, without duplicates', function () { const tracked = [\"/Administration/Users/View\",\"/Administration/Groups/View\",\"/Administration/Roles/View\"]; const held = (payload.permissions || []).filter(function (p) { return tracked.includes(p); }).sort(); pm.expect(held).to.eql([\"/Administration/Groups/View\",\"/Administration/Users/View\"]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM1Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM1Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC The surviving C3 grant still applies to M2",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('exact contract permissions, without duplicates', function () { const tracked = [\"/Administration/Users/View\",\"/Administration/Groups/View\",\"/Administration/Roles/View\"]; const held = (payload.permissions || []).filter(function (p) { return tracked.includes(p); }).sort(); pm.expect(held).to.eql([\"/Administration/Groups/View\",\"/Administration/Users/View\"]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM2Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM2Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC X creates the internal contract C4",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.CreateContract : null;",
+                                    "pm.test(\"CreateContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"gcC4Id\", payload.contractId); }",
+                                    "if (payload) { pm.environment.set(\"gcC4Rev\", payload.revision); }",
+                                    "pm.test(\"created\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation CreateContract { CreateContract(input: { tenantId: \"{{gcXId}}\", draft: { name: \"{{gcC4Name}}\", termDays: 365, parties: [{ tenantId: \"{{gcXId}}\" }, { tenantId: \"{{gcG1Id}}\", kind: Group }] } }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC X sends C4",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SubmitContract : null;",
+                                    "pm.test(\"SubmitContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"gcC4Rev\", payload.revision !== undefined && payload.revision !== null ? payload.revision : pm.environment.get(\"gcC4Rev\")); }",
+                                    "pm.test(\"done\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SubmitContract { SubmitContract(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC4Id}}\", revision: {{gcC4Rev}} }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC X signs C4 with personal acceptance required",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SignContract : null;",
+                                    "pm.test(\"SignContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"gcC4Rev\", payload.revision !== undefined && payload.revision !== null ? payload.revision : pm.environment.get(\"gcC4Rev\")); }",
+                                    "pm.test(\"done\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SignContract { SignContract(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC4Id}}\", revision: {{gcC4Rev}} }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC X grants A and C in C4",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GiveContractPermissions : null;",
+                                    "pm.test(\"GiveContractPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"gcC4Rev\", payload.revision); }",
+                                    "pm.test(\"given\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation GiveContractPermissions { GiveContractPermissions(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC4Id}}\", granteeTenantId: \"{{gcG1Id}}\", permissionIds: [\"/Administration/Users/View\", \"/Administration/Roles/View\"] }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M1 is asked to accept the independent C4",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetMemberContracts : null;",
+                                    "pm.test(\"GetMemberContracts answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('no error', function () { pm.expect(payload.errorMessage || '', JSON.stringify(payload)).to.eql(''); });",
+                                    "const listed = function (c) { return (payload.contracts || []).filter(function (i) { return i.id === pm.environment.get('gc' + c + 'Id'); })[0]; };",
+                                    "pm.test(\"C4 is Pending for the user\", function () { const i = listed(\"C4\"); pm.expect(i, JSON.stringify(payload)).to.be.an('object'); pm.expect(i.memberState).to.eql(\"Pending\"); pm.expect(i.isInternal).to.eql(true); pm.expect(i.isReadOnly).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM1Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetMemberContracts { GetMemberContracts(input: { tenantId: \"{{gcXId}}\" }) { contracts { id isInternal isReadOnly memberState state } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M1 keeps the C3 grant while C4 is pending",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('exact contract permissions, without duplicates', function () { const tracked = [\"/Administration/Users/View\",\"/Administration/Groups/View\",\"/Administration/Roles/View\"]; const held = (payload.permissions || []).filter(function (p) { return tracked.includes(p); }).sort(); pm.expect(held).to.eql([\"/Administration/Groups/View\",\"/Administration/Users/View\"]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM1Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM1Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M1 declines C4",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.AnswerContract : null;",
+                                    "pm.test(\"AnswerContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test(\"declined\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM1Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation AnswerContract { AnswerContract(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC4Id}}\", revision: {{gcC4Rev}}, isAccepted: false, comment: \"Independent contracts\" }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC Declining C4 does not revoke independently granted C3 rights",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('exact contract permissions, without duplicates', function () { const tracked = [\"/Administration/Users/View\",\"/Administration/Groups/View\",\"/Administration/Roles/View\"]; const held = (payload.permissions || []).filter(function (p) { return tracked.includes(p); }).sort(); pm.expect(held).to.eql([\"/Administration/Groups/View\",\"/Administration/Users/View\"]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM1Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM1Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M1 can still use the independent C3 grant after declining C4",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetUserObjectId : null;",
+                                    "pm.test(\"GetUserObjectId answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('can look up another member', function () { pm.expect(payload && payload.objectId).to.eql(pm.environment.get('gcWUser')); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM1Token}}"
+                            },
+                            {
+                                "key": "productid",
+                                "value": "{{product_id}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetUserObjectId { GetUserObjectId(input: { login: \"{{gcWLogin}}\" }) { objectId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M2 accepts C4",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.AnswerContract : null;",
+                                    "pm.test(\"AnswerContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test(\"accepted\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM2Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation AnswerContract { AnswerContract(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC4Id}}\", revision: {{gcC4Rev}}, isAccepted: true }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC Only the accepting user gets the complete C3 and C4 union",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('exact contract permissions, without duplicates', function () { const tracked = [\"/Administration/Users/View\",\"/Administration/Groups/View\",\"/Administration/Roles/View\"]; const held = (payload.permissions || []).filter(function (p) { return tracked.includes(p); }).sort(); pm.expect(held).to.eql([\"/Administration/Groups/View\",\"/Administration/Roles/View\",\"/Administration/Users/View\"]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM2Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM2Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M1 remains on C3 alone after M2 accepts C4",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('exact contract permissions, without duplicates', function () { const tracked = [\"/Administration/Users/View\",\"/Administration/Groups/View\",\"/Administration/Roles/View\"]; const held = (payload.permissions || []).filter(function (p) { return tracked.includes(p); }).sort(); pm.expect(held).to.eql([\"/Administration/Groups/View\",\"/Administration/Users/View\"]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM1Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM1Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC X ends C3 immediately",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GiveContractNotice : null;",
+                                    "pm.test(\"GiveContractNotice answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test(\"ended\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation GiveContractNotice { GiveContractNotice(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC3Id}}\", reason: \"Independent grants regression\", isImmediate: true }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC The ended C3 is no longer listed",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetMemberContracts : null;",
+                                    "pm.test(\"GetMemberContracts answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('no error', function () { pm.expect(payload.errorMessage || '', JSON.stringify(payload)).to.eql(''); });",
+                                    "const listed = function (c) { return (payload.contracts || []).filter(function (i) { return i.id === pm.environment.get('gc' + c + 'Id'); })[0]; };",
+                                    "pm.test(\"C3 is not listed\", function () { pm.expect(listed(\"C3\"), JSON.stringify(payload)).to.eql(undefined); });",
+                                    "pm.test(\"C4 is Accepted for the user\", function () { const i = listed(\"C4\"); pm.expect(i, JSON.stringify(payload)).to.be.an('object'); pm.expect(i.memberState).to.eql(\"Accepted\"); pm.expect(i.isInternal).to.eql(true); pm.expect(i.isReadOnly).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM2Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetMemberContracts { GetMemberContracts(input: { tenantId: \"{{gcXId}}\" }) { contracts { id isInternal isReadOnly memberState state } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M1 loses access when its last independent contract ends",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('exact contract permissions, without duplicates', function () { const tracked = [\"/Administration/Users/View\",\"/Administration/Groups/View\",\"/Administration/Roles/View\"]; const held = (payload.permissions || []).filter(function (p) { return tracked.includes(p); }).sort(); pm.expect(held).to.eql([]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM1Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM1Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M1 cannot use a right from the ended C3",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('cannot look up another member without the right', function () { const result = pm.response.json(); pm.expect(result.data && result.data.GetUserObjectId).to.not.be.ok; pm.expect((result.errors || []).map(function (e) { return e.message; }).join('; ')).to.match(/No permission to view other users/); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM1Token}}"
+                            },
+                            {
+                                "key": "productid",
+                                "value": "{{product_id}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetUserObjectId { GetUserObjectId(input: { login: \"{{gcWLogin}}\" }) { objectId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC M2 keeps the shared right in C4 but loses C3-only rights",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('exact contract permissions, without duplicates', function () { const tracked = [\"/Administration/Users/View\",\"/Administration/Groups/View\",\"/Administration/Roles/View\"]; const held = (payload.permissions || []).filter(function (p) { return tracked.includes(p); }).sort(); pm.expect(held).to.eql([\"/Administration/Roles/View\",\"/Administration/Users/View\"]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM2Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM2Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC The shared right still authorizes an actual request through C4",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetUserObjectId : null;",
+                                    "pm.test(\"GetUserObjectId answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('can look up another member', function () { pm.expect(payload && payload.objectId).to.eql(pm.environment.get('gcWUser')); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM2Token}}"
+                            },
+                            {
+                                "key": "productid",
+                                "value": "{{product_id}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetUserObjectId { GetUserObjectId(input: { login: \"{{gcWLogin}}\" }) { objectId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC The unrelated group remains without contract permissions",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('exact contract permissions, without duplicates', function () { const tracked = [\"/Administration/Users/View\",\"/Administration/Groups/View\",\"/Administration/Roles/View\"]; const held = (payload.permissions || []).filter(function (p) { return tracked.includes(p); }).sort(); pm.expect(held).to.eql([]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcNToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcNToken}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC X reads the active grant of C4",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetContract : null;",
+                                    "pm.test(\"GetContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "const active = (payload.contract && payload.contract.allocations || []).filter(function (a) { return a.isInForce && a.granteeTenantId === pm.environment.get('gcG1Id'); });",
+                                    "pm.test('exactly one active grant for G1', function () { pm.expect(active).to.have.lengthOf(1); pm.expect(active[0].allocationId).to.be.a('string').and.not.empty; });",
+                                    "if (active.length === 1) pm.environment.set(\"gcC4AllocationId\", active[0].allocationId);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetContract { GetContract(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC4Id}}\" }) { contract { allocations { allocationId granteeTenantId isInForce } } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC X withdraws the grant of C4",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.WithdrawContractPermissions : null;",
+                                    "pm.test(\"WithdrawContractPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test(\"withdrawn\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation WithdrawContractPermissions { WithdrawContractPermissions(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC4Id}}\", allocationId: \"{{gcC4AllocationId}}\" }) { success contractId revision errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC Withdrawing its last active grant leaves M2 with no contract permissions",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetPermissions : null;",
+                                    "pm.test(\"GetPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('exact contract permissions, without duplicates', function () { const tracked = [\"/Administration/Users/View\",\"/Administration/Groups/View\",\"/Administration/Roles/View\"]; const held = (payload.permissions || []).filter(function (p) { return tracked.includes(p); }).sort(); pm.expect(held).to.eql([]); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM2Token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetPermissions { GetPermissions(input: { accessToken: \"{{gcM2Token}}\" }) { permissions } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC The last withdrawn grant no longer authorizes an actual request",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('cannot look up another member without the right', function () { const result = pm.response.json(); pm.expect(result.data && result.data.GetUserObjectId).to.not.be.ok; pm.expect((result.errors || []).map(function (e) { return e.message; }).join('; ')).to.match(/No permission to view other users/); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcM2Token}}"
+                            },
+                            {
+                                "key": "productid",
+                                "value": "{{product_id}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetUserObjectId { GetUserObjectId(input: { login: \"{{gcWLogin}}\" }) { objectId } }",
                                 "variables": ""
                             }
                         },

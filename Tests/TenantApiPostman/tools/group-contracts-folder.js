@@ -1,7 +1,7 @@
 // Builds the folder "35 Group contracts": run "node tools/group-contracts-folder.js" after editing it.
-// An organization contracts with its own groups. The organization alone signs; every user of a bound group accepts
-// the terms personally, and only then gets what the contract gives the group. A user who declines gets nothing.
-// A contract that replaces one the user held keeps, for its transition period, what both contracts give.
+// An organization alone signs its group contract. When personal acceptance is required, a group member gets
+// the granted permissions only after accepting the terms. Without that requirement, all bound members get them.
+// A replacement requiring personal acceptance gives no permissions until the user accepts it.
 // Permissions to a group need Contracts/Give and the right to change the groups; the answers are seen with
 // Contracts/View and Groups/View. The groups of another organization are no parties.
 const fs = require('fs');
@@ -116,11 +116,10 @@ function createGroup(name, token, idVar, title){
 	});
 }
 
-// A user of X in the groups given; it signs in and works in X
-function createMember(letter, title, groupVars){
-	const groups = groupVars.map((v) => `"{{${v}}}"`).join(', ');
+// A user of X; it signs in and works in X.
+function createMember(letter, title){
 	return [
-		item(`X creates its user ${letter}`, `mutation UserAdd { UserAdd(input: { id: "{{gc${letter}User}}", typeId: "User", productId: "{{product_id}}", item: { id: "{{gc${letter}User}}", productId: "{{product_id}}", name: "${title}", username: "{{gc${letter}Login}}", password: "{{gcPassword}}", email: "{{gc${letter}Login}}@gc.test", groups: [${groups}], roles: [], permissions: [], systemInfos: [] } }) { id } }`, {
+		item(`X creates its user ${letter}`, `mutation UserAdd { UserAdd(input: { id: "{{gc${letter}User}}", typeId: "User", productId: "{{product_id}}", item: { id: "{{gc${letter}User}}", productId: "{{product_id}}", name: "${title}", username: "{{gc${letter}Login}}", password: "{{gcPassword}}", email: "{{gc${letter}Login}}@gc.test", groups: [], roles: [], permissions: [], systemInfos: [] } }) { id } }`, {
 			auth: SESSIONS.A,
 			pre: [
 				`pm.environment.set(${js('gc' + letter + 'User')}, pm.variables.replaceIn('{{$guid}}'));`,
@@ -131,6 +130,14 @@ function createMember(letter, title, groupVars){
 		signIn(`Sign in ${letter}`, `gc${letter}Login`, 'gcPassword', `gc${letter}Token`),
 		select(`${letter} works in X`, `gc${letter}Token`, 'gcXId')
 	];
+}
+
+function assignGroupMembers(groupVar, title, memberVars){
+	const users = memberVars.map((v) => `{id: "{{${v}}}", direct: true}`).join(', ');
+	return item(`X assigns users to ${title}`, `mutation GroupUpdate { GroupUpdate(input: { id: "{{${groupVar}}}", typeId: "Group", productId: "{{product_id}}", item: { id: "{{${groupVar}}}", productId: "{{product_id}}", name: "${title} {{gcRun}}", description: "Group contracts", roles: [], users: [${users}], parentGroups: [] } }) { id } }`, {
+		auth: SESSIONS.A,
+		test: accepted('GroupUpdate', [`pm.test('updated', function () { pm.expect(payload.id, JSON.stringify(payload)).to.eql(pm.environment.get(${js(groupVar)})); });`])
+	});
 }
 
 // The permissions of the organization: the scope its contracts give in
@@ -188,6 +195,20 @@ function memberContracts(name, token, checks){
 const stateOf = (c, state) => `pm.test(${js(c + ' is ' + state + ' for the user')}, function () { const i = listed(${js(c)}); pm.expect(i, JSON.stringify(payload)).to.be.an('object'); pm.expect(i.memberState).to.eql(${js(state)}); pm.expect(i.isInternal).to.eql(true); pm.expect(i.isReadOnly).to.eql(true); });`;
 const notListed = (c) => `pm.test(${js(c + ' is not listed')}, function () { pm.expect(listed(${js(c)}), JSON.stringify(payload)).to.eql(undefined); });`;
 
+// Positive end-to-end use of a granted permission, not just its appearance in the access snapshot.
+function mayReadMember(name, token, granted = true){
+	// Unlike UserItem in tenant scope, this command checks /Administration/Users/View.
+	const checks = granted
+		? accepted('GetUserObjectId', ["pm.test('can look up another member', function () { pm.expect(payload && payload.objectId).to.eql(pm.environment.get('gcWUser')); });"])
+		: ["pm.test('cannot look up another member without the right', function () { const result = pm.response.json(); pm.expect(result.data && result.data.GetUserObjectId).to.not.be.ok; pm.expect((result.errors || []).map(function (e) { return e.message; }).join('; ')).to.match(/No permission to view other users/); });"];
+	const request = item(name, 'query GetUserObjectId { GetUserObjectId(input: { login: "{{gcWLogin}}" }) { objectId } }', {
+		auth: token,
+		test: checks
+	});
+	request.request.header.push({ key: 'productid', value: '{{product_id}}' });
+	return request;
+}
+
 // What the session of the user may do in X now
 function permissionsOf(name, token, present, absent){
 	return item(name, `query GetPermissions { GetPermissions(input: { accessToken: "${token}" }) { permissions } }`, {
@@ -198,6 +219,48 @@ function permissionsOf(name, token, present, absent){
 			...absent.map((p) => `pm.test(${js('lacks ' + p)}, function () { pm.expect(held, JSON.stringify(held)).to.not.include(${js(p)}); });`)
 		])
 	});
+}
+
+/** Exact set within the three permissions used by this fixture; unrelated base permissions stay untouched. */
+function permissionSet(name, token, expected){
+	return item(name, `query GetPermissions { GetPermissions(input: { accessToken: "${token}" }) { permissions } }`, {
+		auth: token,
+		test: accepted('GetPermissions', [
+			`pm.test('exact contract permissions, without duplicates', function () { const tracked = ${js([FIRST, SECOND, THIRD])}; const held = (payload.permissions || []).filter(function (p) { return tracked.includes(p); }).sort(); pm.expect(held).to.eql(${js(expected.slice().sort())}); });`
+		])
+	});
+}
+
+function grant(name, c, permissions){
+	return item(name, give(c, permissions), {
+		auth: SESSIONS.A,
+		test: accepted('GiveContractPermissions', [succeeded('given')], { ['gc' + c + 'Rev']: 'payload.revision' })
+	});
+}
+
+function endNow(c){
+	return item('X ends ' + c + ' immediately', `mutation GiveContractNotice { GiveContractNotice(input: { tenantId: "{{gcXId}}", contractId: "{{gc${c}Id}}", reason: "Independent grants regression", isImmediate: true }) ${COMMAND_FIELDS} }`, {
+		auth: SESSIONS.A,
+		test: accepted('GiveContractNotice', [succeeded('ended')])
+	});
+}
+
+function withdrawOnlyGrant(c){
+	const id = 'gc' + c + 'AllocationId';
+	return [
+		item('X reads the active grant of ' + c, `query GetContract { GetContract(input: { tenantId: "{{gcXId}}", contractId: "{{gc${c}Id}}" }) { contract { allocations { allocationId granteeTenantId isInForce } } errorMessage } }`, {
+			auth: SESSIONS.A,
+			test: accepted('GetContract', [
+				"const active = (payload.contract && payload.contract.allocations || []).filter(function (a) { return a.isInForce && a.granteeTenantId === pm.environment.get('gcG1Id'); });",
+				"pm.test('exactly one active grant for G1', function () { pm.expect(active).to.have.lengthOf(1); pm.expect(active[0].allocationId).to.be.a('string').and.not.empty; });",
+				`if (active.length === 1) pm.environment.set(${js(id)}, active[0].allocationId);`
+			])
+		}),
+		item('X withdraws the grant of ' + c, `mutation WithdrawContractPermissions { WithdrawContractPermissions(input: { tenantId: "{{gcXId}}", contractId: "{{gc${c}Id}}", allocationId: "{{${id}}}" }) ${COMMAND_FIELDS} }`, {
+			auth: SESSIONS.A,
+			test: accepted('WithdrawContractPermissions', [succeeded('withdrawn')])
+		})
+	];
 }
 
 function members(name, state, checks){
@@ -219,7 +282,7 @@ const items = [
 		pre: [
 			"const run = pm.variables.replaceIn('{{$timestamp}}');",
 			"['X', 'Y'].forEach(function (l) { pm.environment.set('gc' + l + 'Name', 'GC ' + l + ' ' + run); });",
-			"['C1', 'C2', 'C3'].forEach(function (c) { pm.environment.set('gc' + c + 'Name', 'GC contract ' + c + ' ' + run); });",
+			"['C1', 'C2', 'C3', 'C4'].forEach(function (c) { pm.environment.set('gc' + c + 'Name', 'GC contract ' + c + ' ' + run); });",
 			"pm.environment.set('gcRun', run);",
 			"pm.environment.set('gcPassword', 'GcMember_2026!');"
 		],
@@ -237,10 +300,12 @@ const items = [
 	createGroup('X creates the group G1', SESSIONS.A, 'gcG1Id', 'Operators'),
 	createGroup('X creates the group G2', SESSIONS.A, 'gcG2Id', 'Others'),
 	createGroup('Y creates the group GY', SESSIONS.B, 'gcGYId', 'Foreign'),
-	...createMember('M1', 'Group member one', ['gcG1Id']),
-	...createMember('M2', 'Group member two', ['gcG1Id']),
-	...createMember('N', 'Not bound', ['gcG2Id']),
-	...createMember('W', 'Contract manager', []),
+	...createMember('M1', 'Group member one'),
+	...createMember('M2', 'Group member two'),
+	...createMember('N', 'Not bound'),
+	...createMember('W', 'Contract manager'),
+	assignGroupMembers('gcG1Id', 'Operators', ['gcM1User', 'gcM2User']),
+	assignGroupMembers('gcG2Id', 'Others', ['gcNUser']),
 	item('X finds the membership of W', 'query FindMembership { FindMembership(input: { userId: "{{gcWUser}}", tenantId: "{{gcXId}}" }) { membership { id isActive } errorMessage } }', {
 		auth: SESSIONS.A,
 		test: accepted('FindMembership', ["pm.test('a member', function () { pm.expect(payload.membership && payload.membership.isActive, JSON.stringify(payload)).to.eql(true); });"], { gcWMembershipId: 'payload.membership ? payload.membership.id : ""' })
@@ -275,11 +340,14 @@ const items = [
 	refused('W cannot give permissions to a group', SESSIONS.W, give('C1', [FIRST, SECOND]), 'GiveContractPermissions', /insufficient permissions to manage tenant/),
 	item('X gives G1 two permissions in C1', give('C1', [FIRST, SECOND]), {
 		auth: SESSIONS.A,
-		test: accepted('GiveContractPermissions', [succeeded('given')], { gcC1Rev: 'payload.revision' })
+		test: accepted('GiveContractPermissions', [succeeded('given')], { gcC1Rev: 'payload.revision', gcC1WrongRev: 'payload.revision + 1' })
 	}),
 
 	// Each user of G1 is asked; the users of other groups are not
 	memberContracts('M1 is asked to accept C1', SESSIONS.M1, [stateOf('C1', 'Pending')]),
+	memberContracts('M2 is asked to accept C1', SESSIONS.M2, [stateOf('C1', 'Pending')]),
+	permissionsOf('M1 has no C1 permissions before accepting', SESSIONS.M1, [], [FIRST, SECOND]),
+	permissionsOf('M2 has no C1 permissions before accepting', SESSIONS.M2, [], [FIRST, SECOND]),
 	memberContracts('N is not bound by C1', SESSIONS.N, [notListed('C1')]),
 	item('M1 reads the terms of C1 without the records of X', 'query GetContract { GetContract(input: { tenantId: "{{gcXId}}", contractId: "{{gcC1Id}}" }) { contract { name isReadOnly memberState } privateInfo { notes } errorMessage } }', {
 		auth: SESSIONS.M1,
@@ -306,12 +374,16 @@ const items = [
 	// The answers
 	refused('A refusal gives its reason', SESSIONS.M2, answer('C1', false), 'AnswerContract', /gives its reason/),
 	refused('N answers no contract of its groups', SESSIONS.N, answer('C1', true), 'AnswerContract', /in no group of the contract/),
-	refused('An answer to an old revision is refused', SESSIONS.M1, 'mutation AnswerContract { AnswerContract(input: { tenantId: "{{gcXId}}", contractId: "{{gcC1Id}}", revision: 1, isAccepted: true }) ' + COMMAND_FIELDS + ' }', 'AnswerContract', /was changed meanwhile/),
+	refused('An answer with a mismatched revision is refused', SESSIONS.M1, 'mutation AnswerContract { AnswerContract(input: { tenantId: "{{gcXId}}", contractId: "{{gcC1Id}}", revision: {{gcC1WrongRev}}, isAccepted: true }) ' + COMMAND_FIELDS + ' }', 'AnswerContract', /was changed meanwhile/),
 	item('M1 accepts C1', answer('C1', true), {
 		auth: SESSIONS.M1,
 		test: accepted('AnswerContract', [succeeded('accepted')])
 	}),
 	permissionsOf('M1 gets what C1 gives G1', SESSIONS.M1, [FIRST, SECOND], []),
+	mayReadMember('M1 can use the user-view right after accepting C1', SESSIONS.M1),
+	permissionsOf('M2 gains no permissions when only M1 accepts', SESSIONS.M2, [], [FIRST, SECOND]),
+	mayReadMember('M2 cannot use the user-view right before accepting C1', SESSIONS.M2, false),
+	permissionsOf('An unrelated group member gets no C1 permissions', SESSIONS.N, [], [FIRST, SECOND]),
 	item('M2 declines C1', answer('C1', false, 'Not my job'), {
 		auth: SESSIONS.M2,
 		test: accepted('AnswerContract', [succeeded('declined')])
@@ -329,7 +401,7 @@ const items = [
 		test: accepted('GetContractEvents', ["pm.test('accepted once, declined once', function () { const types = (payload.events || []).map(function (e) { return e.eventType; }); pm.expect(types.filter(function (t) { return t === 'TermsAccepted'; }), JSON.stringify(types)).to.have.lengthOf(1); pm.expect(types.filter(function (t) { return t === 'TermsDeclined'; })).to.have.lengthOf(1); pm.expect(types).to.include('ReminderSent'); });"])
 	}),
 
-	// C2 replaces C1: until M1 answers, M1 keeps what both give; M2, who declined C1, gets nothing meanwhile
+	// C2 replaces C1: neither accepting nor declining C1 answers C2
 	createInternal('C2', ['gcG1Id'], '', 'C1'),
 	command('X sends C2', SESSIONS.A, 'SubmitContract', 'C2'),
 	command('X signs C2: it replaces C1', SESSIONS.A, 'SignContract', 'C2'),
@@ -337,9 +409,9 @@ const items = [
 		auth: SESSIONS.A,
 		test: accepted('GiveContractPermissions', [succeeded('given')], { gcC2Rev: 'payload.revision' })
 	}),
-	memberContracts('M1 keeps C1 meanwhile', SESSIONS.M1, [stateOf('C2', 'Transition'), notListed('C1')]),
+	memberContracts('M1 must accept C2 again', SESSIONS.M1, [stateOf('C2', 'Pending'), notListed('C1')]),
 	memberContracts('M2 waits for its answer', SESSIONS.M2, [stateOf('C2', 'Pending')]),
-	permissionsOf('M1 keeps what both contracts give', SESSIONS.M1, [SECOND], [FIRST, THIRD]),
+	permissionsOf('M1 gets no contract permissions before accepting C2', SESSIONS.M1, [], [FIRST, SECOND, THIRD]),
 	permissionsOf('M2 gets nothing meanwhile', SESSIONS.M2, [], [FIRST, SECOND, THIRD]),
 	item('M1 accepts C2', answer('C2', true), {
 		auth: SESSIONS.M1,
@@ -347,6 +419,75 @@ const items = [
 	}),
 	permissionsOf('M1 gets what C2 gives', SESSIONS.M1, [SECOND, THIRD], [FIRST]),
 	memberContracts('C2 is accepted by M1', SESSIONS.M1, [stateOf('C2', 'Accepted')]),
+	permissionsOf('M2 still has no C2 permissions after M1 accepts', SESSIONS.M2, [], [FIRST, SECOND, THIRD]),
+	item('M2 accepts C2 independently', answer('C2', true), {
+		auth: SESSIONS.M2,
+		test: accepted('AnswerContract', [succeeded('accepted')])
+	}),
+	permissionsOf('M2 gets what C2 gives after its own acceptance', SESSIONS.M2, [SECOND, THIRD], [FIRST]),
+
+	// When C3 becomes effective, its independent grant adds A and overlaps C2 on B.
+	createInternal('C3', ['gcG1Id'], ', personalAcceptanceRequired: false'),
+	grant('X configures the overlapping C3 grant while still a draft', 'C3', [FIRST, SECOND]),
+	permissionSet('M1 keeps only C2 rights while C3 is a draft', SESSIONS.M1, [SECOND, THIRD]),
+	mayReadMember('A draft grant cannot authorize a request', SESSIONS.M1, false),
+	command('X sends C3', SESSIONS.A, 'SubmitContract', 'C3'),
+	permissionSet('M2 keeps only C2 rights before C3 is signed', SESSIONS.M2, [SECOND, THIRD]),
+	command('X signs C3 without personal acceptance', SESSIONS.A, 'SignContract', 'C3'),
+	permissionSet('M1 receives the union of C2 and C3 without duplicate rights', SESSIONS.M1, [FIRST, SECOND, THIRD]),
+	permissionSet('M2 receives the same union without signing in again', SESSIONS.M2, [FIRST, SECOND, THIRD]),
+	permissionSet('An unrelated group member receives neither grant', SESSIONS.N, []),
+	mayReadMember('M1 can use the C3 right without accepting', SESSIONS.M1),
+	mayReadMember('M2 can use the C3 right without accepting', SESSIONS.M2),
+	mayReadMember('An unrelated group member cannot use the C3 right', SESSIONS.N, false),
+
+	assignGroupMembers('gcG1Id', 'Operators', ['gcM1User']),
+	permissionSet('Removing M2 from G1 removes both grants for M2', SESSIONS.M2, []),
+	mayReadMember('M2 can no longer use the former permission', SESSIONS.M2, false),
+	permissionSet('Removing M2 leaves M1 rights unchanged', SESSIONS.M1, [FIRST, SECOND, THIRD]),
+	assignGroupMembers('gcG1Id', 'Operators', ['gcM1User', 'gcM2User']),
+	permissionSet('Rejoining restores the still applicable grants for M2', SESSIONS.M2, [FIRST, SECOND, THIRD]),
+
+	...withdrawOnlyGrant('C3'),
+	permissionSet('Withdrawing C3 removes its unique right but preserves C2 and the shared right', SESSIONS.M1, [SECOND, THIRD]),
+	permissionSet('The same withdrawal applies independently to M2', SESSIONS.M2, [SECOND, THIRD]),
+	mayReadMember('The withdrawn unique right no longer authorizes a request', SESSIONS.M1, false),
+	grant('X reissues the C3 grant', 'C3', [FIRST, SECOND]),
+	permissionSet('Reissuing C3 restores the complete union', SESSIONS.M1, [FIRST, SECOND, THIRD]),
+	endNow('C2'),
+	memberContracts('The ended C2 is no longer listed', SESSIONS.M1, [notListed('C2')]),
+	permissionSet('Ending C2 removes its unique right but preserves the shared C3 right', SESSIONS.M1, [FIRST, SECOND]),
+	permissionSet('The surviving C3 grant still applies to M2', SESSIONS.M2, [FIRST, SECOND]),
+
+	// C4 overlaps on A. Personal decisions affect C4, not the independent automatic C3 grant.
+	createInternal('C4', ['gcG1Id']),
+	command('X sends C4', SESSIONS.A, 'SubmitContract', 'C4'),
+	command('X signs C4 with personal acceptance required', SESSIONS.A, 'SignContract', 'C4'),
+	grant('X grants A and C in C4', 'C4', [FIRST, THIRD]),
+	memberContracts('M1 is asked to accept the independent C4', SESSIONS.M1, [stateOf('C4', 'Pending')]),
+	permissionSet('M1 keeps the C3 grant while C4 is pending', SESSIONS.M1, [FIRST, SECOND]),
+	item('M1 declines C4', answer('C4', false, 'Independent contracts'), {
+		auth: SESSIONS.M1,
+		test: accepted('AnswerContract', [succeeded('declined')])
+	}),
+	permissionSet('Declining C4 does not revoke independently granted C3 rights', SESSIONS.M1, [FIRST, SECOND]),
+	mayReadMember('M1 can still use the independent C3 grant after declining C4', SESSIONS.M1),
+	item('M2 accepts C4', answer('C4', true), {
+		auth: SESSIONS.M2,
+		test: accepted('AnswerContract', [succeeded('accepted')])
+	}),
+	permissionSet('Only the accepting user gets the complete C3 and C4 union', SESSIONS.M2, [FIRST, SECOND, THIRD]),
+	permissionSet('M1 remains on C3 alone after M2 accepts C4', SESSIONS.M1, [FIRST, SECOND]),
+	endNow('C3'),
+	memberContracts('The ended C3 is no longer listed', SESSIONS.M2, [notListed('C3'), stateOf('C4', 'Accepted')]),
+	permissionSet('M1 loses access when its last independent contract ends', SESSIONS.M1, []),
+	mayReadMember('M1 cannot use a right from the ended C3', SESSIONS.M1, false),
+	permissionSet('M2 keeps the shared right in C4 but loses C3-only rights', SESSIONS.M2, [FIRST, THIRD]),
+	mayReadMember('The shared right still authorizes an actual request through C4', SESSIONS.M2),
+	permissionSet('The unrelated group remains without contract permissions', SESSIONS.N, []),
+	...withdrawOnlyGrant('C4'),
+	permissionSet('Withdrawing its last active grant leaves M2 with no contract permissions', SESSIONS.M2, []),
+	mayReadMember('The last withdrawn grant no longer authorizes an actual request', SESSIONS.M2, false),
 
 	item('SU removes the organizations of this folder', 'mutation RemoveElements { RemoveElements(input: { collectionId: "Tenants", elementIds: ["{{gcXId}}", "{{gcYId}}"] }) { success } }', {
 		auth: '{{gcSuToken}}',
@@ -357,7 +498,7 @@ const items = [
 const collection = JSON.parse(fs.readFileSync(collectionPath, 'utf8'));
 const folder = {
 	name: FOLDER,
-	description: 'Internal contracts of an organization with its own groups: signed by the organization, accepted by each user of a bound group, with a transition period when a contract replaces another.',
+	description: 'Internal contracts of an organization with its own groups: signed by the organization, accepted by each user of a bound group, with fresh acceptance when a contract replaces another.',
 	item: items
 };
 const index = collection.item.findIndex((i) => i.name === FOLDER);

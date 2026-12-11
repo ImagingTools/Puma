@@ -117,7 +117,8 @@ param(
     [string]$WsSessionSecurityJUnitReportPath = (Join-Path $ScriptDir "junit-report-ws-session-security.xml"),
     [string]$WsAccessChangeJUnitReportPath = (Join-Path $ScriptDir "junit-report-ws-access-change.xml"),
     [string]$ShortSessionServerStdOutPath = (Join-Path $ScriptDir "server-short-sessions-stdout.log"),
-    [string]$ShortSessionServerStdErrPath = (Join-Path $ScriptDir "server-short-sessions-stderr.log")
+    [string]$ShortSessionServerStdErrPath = (Join-Path $ScriptDir "server-short-sessions-stderr.log"),
+    [string]$WsGroupContractsJUnitReportPath = (Join-Path $ScriptDir "junit-report-ws-group-contracts.xml")
 )
 
 $ErrorActionPreference = "Stop"
@@ -327,6 +328,9 @@ try {
     $centerExitCode = Invoke-NewmanSuite $NotificationCenterCollectionPath $NotificationCenterJUnitReportPath $NotificationCenterJsonReportPath "notification center suite"
     if ($exitCode -eq 0) { $exitCode = $centerExitCode }
     $wsExitCode = Invoke-WsSuite "ws-notification-center.js" "WebSocket notification center suite" $WsNotificationCenterJUnitReportPath
+    if ($exitCode -eq 0) { $exitCode = $wsExitCode }
+
+    $wsExitCode = Invoke-WsSuite "ws-group-contracts.js" "Group contract WebSocket isolation suite" $WsGroupContractsJUnitReportPath
     if ($exitCode -eq 0) { $exitCode = $wsExitCode }
 
     # Changed permissions apply at once, told to the session too; with the usual lifetimes, a token expiring mid-case would hide it
