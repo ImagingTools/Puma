@@ -67,6 +67,19 @@ async function createTenantDocument(seedId, token) {
 	return info;
 }
 
+// OpenDocument loads on a background thread (isLoading): an edit before the load ends is refused
+async function waitTenantDocumentLoaded(documentId, token) {
+	for (let attempt = 0; attempt < 50; ++attempt){
+		const res = await gql('query GetTenantRepresentation { GetTenantRepresentation(input: { collectionId: "Tenants",' +
+			` id: ${gqlString(documentId)} }) { id } }`, token);
+		if (res && res.data && res.data.GetTenantRepresentation && res.data.GetTenantRepresentation.id){
+			return;
+		}
+		await delay(100);
+	}
+	assert(false, `the document ${documentId} is still not loaded`);
+}
+
 async function closeDocument(collectionId, documentId, token) {
 	const status = await mutate('CloseDocument',
 		`mutation CloseDocument { CloseDocument(input: { collectionId: ${gqlString(collectionId)},` +
@@ -556,21 +569,37 @@ async function main() {
 		managerSubId = await session.subscribe('OnDocumentManagerChanged',
 			collectionQuery('OnDocumentManagerChanged', 'Tenants'));
 
+		// An open document stays in the organization it was opened in: the saved organization is edited from inside it
+		const reopened = await mutate('OpenDocument',
+			`mutation OpenDocument { OpenDocument(input: { collectionId: "Tenants", id: ${gqlString(seedId)} }) { documentId } }`,
+			tenantToken);
+		const tenantDocumentId = reopened.documentId;
+		assert(tenantDocumentId, `OpenDocument returned no documentId: ${JSON.stringify(reopened).slice(0, 300)}`);
+		await waitTenantDocumentLoaded(tenantDocumentId, tenantToken);
+		const tenantDocSubId = await session.subscribe('OnDocumentChanged',
+			'subscription OnDocumentChanged { OnDocumentChanged(input: { __typename: "DocumentId",' +
+			` collectionId: "Tenants", id: ${gqlString(tenantDocumentId)} })` +
+			' { documentOperation documentId documentName objectId isDirty isLoading } }');
+		const tenantStop = await session.stop(tenantDocSubId);
+		assert(tenantStop.type === 'complete', `expected "complete", got ${JSON.stringify(tenantStop).slice(0, 300)}`);
+		const tenantStoppedAt = session.dataFrames(tenantDocSubId).length;
+
 		const managerMark = session.mark();
 
-		await updateTenant(documentId, seedId, tenantName, su.userId, 'edit after stop', tenantToken);
+		await updateTenant(tenantDocumentId, seedId, tenantName, su.userId, 'edit after stop', tenantToken);
 
 		// The still-live collection subscription proves the edit did reach the
 		// publisher, so the absence below is a real unregistration and not a
 		// server that simply had nothing to say.
 		await session.waitFor(f => f.type === 'data' && f.id === managerSubId &&
-			documentNotification(f, 'OnDocumentManagerChanged', documentId, 'DocumentChanged'), frameTimeoutMs, managerMark);
+			documentNotification(f, 'OnDocumentManagerChanged', tenantDocumentId, 'DocumentChanged'), frameTimeoutMs, managerMark);
 		await delay(quietMs);
 
-		const leaked = session.dataFrames(docSubId).slice(stoppedAt);
+		const leaked = session.dataFrames(docSubId).slice(stoppedAt).concat(session.dataFrames(tenantDocSubId).slice(tenantStoppedAt));
 		assert(leaked.length === 0,
 			`${leaked.length} notification(s) were still delivered to a stopped subscription: ` +
 			JSON.stringify(leaked.map(f => notificationOf(f, 'OnDocumentChanged'))).slice(0, 300));
+		await closeDocument('Tenants', tenantDocumentId, tenantToken);
 	});
 
 	await test('stop of an unknown subscription is idempotent and carries its id', async () => {
