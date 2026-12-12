@@ -1147,7 +1147,6 @@ These interfaces are accessed through the SDK's component framework.
 
 ### Build Systems
 - CMake: `Impl/AuthServerSdk/CMake`
-- QMake: `Impl/AuthServerSdk/QMake`
 - Visual Studio: `Impl/AuthServerSdk/VC`
 
 ## Additional Resources
