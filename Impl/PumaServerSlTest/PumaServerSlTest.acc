@@ -84,6 +84,9 @@
         <Element Id="PumaServerBase" PackageId="PumaVoce" ComponentId="PumaServerBase">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
+                    <AttributeInfo Id="AllowUnencryptedRemoteConnections" Type="Boolean" ExportId="">
+                        <Data IsEnabled="true" Value="true"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="MaxCheckInterval" Type="Integer" ExportId="">
                         <Data IsEnabled="true" Value="30"/>
                     </AttributeInfo>

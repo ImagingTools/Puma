@@ -76,7 +76,7 @@ Results are written to `Tests\test-results\` (or `Tests\Docker\..\test-results\`
 ## Configuration
 
 Edit `run-tests-windows.bat` to change:
-- `BASE_URL` — Server endpoint (default: `http://localhost:7788`)
+- `BASE_URL` — Server endpoint (default: `http://127.0.0.1:7788`; without TLS PumaServerPg listens on 127.0.0.1 only, see [TransportSecurity.md](../../Docs/TransportSecurity.md))
 - `POSTGRES_PASSWORD` — Database password (default: `root`)
 - `RUN_GUI_TESTS` / `RUN_API_TESTS` — Enable/disable test types
 
@@ -91,5 +91,5 @@ Edit `run-tests-windows.bat` to change:
 - Verify port 7788 is not blocked by container network policies
 
 ### Newman tests fail
-- Ensure the server is responding at `http://localhost:7788/Puma/graphql`
+- Ensure the server is responding at `http://127.0.0.1:7788/Puma/graphql`
 - Check that the environment file has correct `base_url` variable
