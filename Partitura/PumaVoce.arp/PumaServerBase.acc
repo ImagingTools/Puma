@@ -113,6 +113,9 @@
                     <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="OrganizationsPermissionsProvider" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="TenantController/OrganizationsPermissionsProvider"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="PermissionTree" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PermissionTree"/>
                     </AttributeInfo>

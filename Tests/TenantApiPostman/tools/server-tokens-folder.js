@@ -215,7 +215,7 @@ st.push(item('ST: su reads the permissions a server may get', 'query GetServerTo
 	test: accepted('GetServerTokenReceiver', [
 		'const ids = []; (payload.groups || []).forEach(function (g) { (g.entries || []).forEach(function (e) { ids.push(e.permissionId); }); });',
 		"pm.test('this server receives', function () { pm.expect(payload.productId).to.eql('Puma'); });",
-		"pm.test('the receiver offers its administration permission leaves', function () { pm.expect(ids).to.include.members(['/Administration/Users/View', '/Administration/Roles/Edit/Change', '/OrganizationManagement/View']); });"
+		"pm.test('the receiver offers separate product and organization administration scopes', function () { pm.expect(ids).to.include.members(['/Administration/Users/View', '/Administration/Roles/Edit/Change', '/OrganizationManagement/View', '/OrganizationManagement/Groups/View', '/OrganizationManagement/Groups/Edit/Add', '/OrganizationManagement/Groups/Edit/Change', '/OrganizationManagement/Roles/Edit/Add', '/OrganizationManagement/Roles/Edit/Change']); });"
 	])
 }));
 st.push(item('ST: an ordinary user does not read the permissions', 'query GetServerTokenReceiver { GetServerTokenReceiver { productId } }', { auth: '{{stUserToken}}', test: refused(superuserOnly) }));
