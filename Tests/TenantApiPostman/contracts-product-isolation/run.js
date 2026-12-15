@@ -57,7 +57,8 @@ lib.runSuite({ name: 'Contract product isolation', className: 'ContractProductIs
 	const su = { product: 'Puma', token: auth.token };
 	try {
 		for (const product of products) {
-			product.instance = await lib.enrollServer(product.product, [], su.token);
+			// The fixture creates a group in the recipient organization through this server.
+			product.instance = await lib.enrollServer(product.product, ['/OrganizationManagement/Groups/Edit/Add'], su.token);
 			product.server = product.instance.token;
 			const published = await act('PublishProductPermissions', `mutation { PublishProductPermissions(input: { productId: ${str(product.product)}, tree: { groups: [{ groupId: "Administration", groupName: "Administration", entries: [{ permissionId: ${str(right)}, displayName: "View users" }] }] } }) { success } }`, { ...product, token: product.server });
 			assert.ok(published.success, 'The product tree must be published');

@@ -45,7 +45,7 @@ Run with the usual lifetimes, before the short sessions. A user holding a role g
 
 ### Short sessions (`ws/ws-token-expiry.js`, `ws/ws-session-security.js`)
 
-The last step of `Run-CiTests.ps1` starts the server again with short sessions: `ServerSettings.ps1` puts the group `Sessions` (`AccessTokenLifetime` 20 s, `SessionLifetime` 75 s; `-JwtLifetime`, `-SessionLifetime`) into the settings file of the test server and restores the file afterwards. A server reads these settings at its start; by default a token lives 3600 s and a session 86400 s.
+Both CI runners start the ordinary suites with a 3600 s access token and an 86400 s session, even if a previous interrupted run left shorter values in the test settings file. The PostgreSQL runner restarts the server with short sessions only for the final WebSocket expiry and session security suites (20 s and 75 s by default, configurable via `-JwtLifetime` and `-SessionLifetime`). Both runners restore the test settings file as it was before the run.
 
 - `ws-token-expiry.js`: an expired token is refused with 401 and a new subscription with code `Unauthorized`, while an established subscription lives on until its session ends; refresh keeps the session and rotates the refresh token once, also under concurrency; stop and start move the delivery to the new token; a sign-out ends the subscriptions; a refresh moves the end of the session, and at that end the subscription ends as `Unauthorized`. It takes about three minutes of real time.
 - `ws-session-security.js`: `Logout` naming the token of another user, an anonymous `Logout` or `RemoveSession`, `RemoveSession` and `GetSession` of the session of another user, and a forged token end or read nothing; each refusal has a positive control.

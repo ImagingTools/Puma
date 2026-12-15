@@ -309,6 +309,9 @@ Write-Host "EnvironmentPath: $EnvironmentPath"
 
 try {
     Stop-TestServer
+    # Do not inherit short lifetimes left by a previous interrupted expiry run.
+    $settingsBackup = Set-ServerSettings $SettingsPath (Get-ShortSessionSettings 3600 86400)
+    $isSettingsChanged = $true
     Reset-TestDatabase
     # The test server mails the codes of self-registrations to it, the suites read them there
     $simSmtpProcess = Start-SimSmtp (Resolve-ImtCoreRoot $RepoRoot) (Join-Path $ScriptDir "sim-smtp.log")
@@ -339,8 +342,7 @@ try {
 
     # Short sessions, read by the server at its start: the token of a subscriber expires within the suite
     Stop-TestServer
-    $settingsBackup = Set-ServerSettings $SettingsPath (Get-ShortSessionSettings $JwtLifetime $SessionLifetime)
-    $isSettingsChanged = $true
+    $null = Set-ServerSettings $SettingsPath (Get-ShortSessionSettings $JwtLifetime $SessionLifetime)
     Start-TestServer $ShortSessionServerStdOutPath $ShortSessionServerStdErrPath
     $lifetimeArguments = @("--jwt-lifetime", "$JwtLifetime", "--session-lifetime", "$SessionLifetime")
     $wsExitCode = Invoke-WsSuite "ws-token-expiry.js" "WebSocket token expiry suite" $WsTokenExpiryJUnitReportPath $lifetimeArguments

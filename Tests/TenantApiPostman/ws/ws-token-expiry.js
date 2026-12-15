@@ -53,7 +53,8 @@ async function refresh(refreshToken) {
 	const res = await post(`mutation RefreshToken { RefreshToken(input: { refreshToken: ${gqlString(refreshToken)} }) { ok userSession { userId accessToken refreshToken } } }`);
 	const payload = res.json && res.json.data && res.json.data.RefreshToken;
 	const ok = !!(payload && payload.ok && payload.userSession && payload.userSession.accessToken);
-	return { ok, status: res.status, raw: res.raw, token: ok ? payload.userSession.accessToken : null, refreshToken: ok ? payload.userSession.refreshToken : null };
+	const rejected = res.status === 200 && !!payload && !res.json.errors && payload.ok === false && payload.userSession == null;
+	return { ok, rejected, status: res.status, raw: res.raw, token: ok ? payload.userSession.accessToken : null, refreshToken: ok ? payload.userSession.refreshToken : null };
 }
 
 async function requestStatus(token) {
@@ -162,12 +163,9 @@ runSuite({ name: 'WS token expiry', className: 'WsTokenExpiry', junitFile: 'juni
 		assert(await requestStatus(client.token) === 401, 'the expired token works again');
 	});
 
-	await test('the replaced refresh token gives the current session again while its successor is unused', async () => {
-		// The answer to a refresh was lost, or two clients of the session refreshed at once
+	await test('a consumed refresh token is refused without closing its current successor session', async () => {
 		const replay = await refresh(client.refreshToken);
-		assert(replay.ok, `the replaced refresh token was refused: ${replay.raw.slice(0, 200)}`);
-		assert(replay.refreshToken === refreshedB.refreshToken, 'the replay rotated the session again');
-		assert(await requestStatus(replay.token) === 200, 'the token of the replay does not work');
+		assert(replay.rejected, `expected an explicit refusal without new credentials, HTTP ${replay.status}`);
 		assert(await requestStatus(refreshedB.token) === 200, 'the replay closed the session');
 	});
 
@@ -192,11 +190,13 @@ runSuite({ name: 'WS token expiry', className: 'WsTokenExpiry', junitFile: 'juni
 	let latest = null;
 	await test('concurrent refreshes with one refresh token rotate it once', async () => {
 		const results = await Promise.all(Array.from({ length: 5 }, () => refresh(refreshedB.refreshToken)));
-		const refused = results.filter(r => !r.ok);
-		assert(refused.length === 0, `${refused.length} of the concurrent refreshes were refused`);
-		const rotated = new Set(results.map(r => r.refreshToken));
-		assert(rotated.size === 1 && !rotated.has(refreshedB.refreshToken), `rotated to ${rotated.size} tokens`);
-		latest = results[0];
+		const issued = results.filter(r => r.ok);
+		const refused = results.filter(r => r.rejected);
+		assert(issued.length === 1 && refused.length === 4,
+			`expected one success and four explicit refusals, got ${issued.length} successes and ${refused.length} refusals`);
+		latest = issued[0];
+		assert(latest.refreshToken && latest.refreshToken !== refreshedB.refreshToken, 'the winner did not rotate the refresh token');
+		assert(jwtClaim(latest.token, 'sessionId') === jwtClaim(refreshedB.token, 'sessionId'), 'the winner opened a different session');
 		assert(await requestStatus(latest.token) === 200, 'the new token does not work');
 	});
 
@@ -231,6 +231,7 @@ runSuite({ name: 'WS token expiry', className: 'WsTokenExpiry', junitFile: 'juni
 	});
 
 	await test('a refresh before the end of the session keeps the subscription past its first end', async () => {
+		assert(latest, 'the parallel refresh did not produce a valid successor');
 		// The session ends sessionLifetime after the last refresh
 		const firstEnd = jwtClaim(latest.token, 'exp') - jwtLifetime + sessionLifetime;
 		await waitUntil(firstEnd - 15);
@@ -243,6 +244,7 @@ runSuite({ name: 'WS token expiry', className: 'WsTokenExpiry', junitFile: 'juni
 	});
 
 	await test('the end of the session ends the subscription as Unauthorized', async () => {
+		assert(latest, 'the parallel refresh did not produce a valid successor');
 		main.expectError(subB);
 		const mark = main.mark();
 		const ended = await main.waitFor(f => f.type === 'error' && f.id === subB, (sessionLifetime + 40) * 1000, mark);
