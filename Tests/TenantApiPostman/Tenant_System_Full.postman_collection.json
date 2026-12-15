@@ -5357,13 +5357,24 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation CreateTenant { CreateTenant(input: { name: \"tenant_b_main\", description: \"duplicate\", ownerId: \"{{a_owner_user_id}}\" }) { tenantId errorMessage } }",
+                                "query": "mutation CreateTenant { CreateTenant(input: { name: \"{{fixtureTenantBCaseVariant}}\", description: \"duplicate\", ownerId: \"{{a_owner_user_id}}\" }) { tenantId errorMessage } }",
                                 "variables": ""
                             }
                         }
                     },
                     "response": [],
                     "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const name = pm.environment.get('fixtureTenantBName');",
+                                    "if (typeof name !== 'string' || !name) throw new Error('fixtureTenantBName missing');",
+                                    "pm.variables.set('fixtureTenantBCaseVariant', name.toLowerCase());"
+                                ]
+                            }
+                        },
                         {
                             "listen": "test",
                             "script": {
