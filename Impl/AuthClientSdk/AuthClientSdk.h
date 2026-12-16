@@ -1006,7 +1006,11 @@ public:
 		\note After creating the superuser, you can login with username
 		      "superuser" (or as defined by the server) and the provided password.
 	
-		\see SuperuserExists()
+		\note A server that requires a setup token refuses this call unless this machine can read the token file of
+		      the server. Use CreateSuperuser(const QByteArray&, const QByteArray&, QString&) to pass the token and
+		      get the reason of a refusal.
+	
+		\see SuperuserExists(), IsSetupTokenRequired()
 	*/
 	virtual bool CreateSuperuser(const QByteArray& password) const;
 
@@ -1613,6 +1617,45 @@ public:
 	*/
 	virtual PersonalAccessTokenValidation ValidatePersonalAccessToken(
 		const QByteArray& token) const;
+
+	// The two methods of the setup token are declared last, so that the virtual table of the methods above stays
+	// as it was
+
+	/**
+		\brief Checks whether creating the superuser needs a setup token from the user.
+	
+		A server can require a one-time setup token for creating the superuser. It writes the token to a file on its
+		machine that only its owner can read, and its log names the file. Whoever creates the superuser must prove
+		access to that machine by the token.
+	
+		\return true if no superuser exists, the server requires a setup token and this machine cannot read the token
+		        file of the server. Ask the user for the token then and pass it to
+		        CreateSuperuser(const QByteArray&, const QByteArray&, QString&).
+		\return false if the server requires no token, a superuser exists, the token is read from the file on this
+		        machine, or the status could not be determined (CreateSuperuser() reports the error then).
+	
+		\see CreateSuperuser(const QByteArray&, const QByteArray&, QString&), SuperuserExists()
+	*/
+	virtual bool IsSetupTokenRequired() const;
+
+	/**
+		\brief Creates the superuser account with the setup token of the server.
+	
+		Like CreateSuperuser(const QByteArray&), with the setup token entered by the user and the reason of a
+		refusal.
+	
+		\param password Superuser password.
+		\param setupToken The setup token from the file of the server. If it is empty, the token is read from the
+		       file on this machine, if there is one; a server that requires no token ignores it.
+		\param[out] errorMessage Receives the reason if the superuser was not created, e.g. a wrong or missing
+		       setup token, a password that does not meet the requirements, or an unreachable server.
+	
+		\return true if the superuser was created.
+		\return false otherwise; errorMessage says why.
+	
+		\see IsSetupTokenRequired(), SuperuserExists()
+	*/
+	virtual bool CreateSuperuser(const QByteArray& password, const QByteArray& setupToken, QString& errorMessage) const;
 
 private:
 	/**
