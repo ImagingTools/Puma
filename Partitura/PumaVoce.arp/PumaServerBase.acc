@@ -113,6 +113,9 @@
                     <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="OfferResetUserPassword" Type="Boolean" ExportId="">
+                        <Data IsEnabled="true" Value="true"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="OrganizationsPermissionsProvider" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="TenantController/OrganizationsPermissionsProvider"/>
                     </AttributeInfo>
