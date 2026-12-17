@@ -304,6 +304,11 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
+        <Element Id="PendingConfirmationStore" PackageId="ImtAuthPck" ComponentId="PendingConfirmationStore">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap/>
+            </Data>
+        </Element>
         <Element Id="PermissionTree" PackageId="ImtLicensePck" ComponentId="IdentifiableProductInfo">
             <Data IsEnabled="true" Flags="1">
                 <AttributeInfoMap/>
@@ -329,6 +334,18 @@
                     </AttributeInfo>
                     <AttributeInfo Id="VersionInfo" Type="Reference" ExportId="VersionInfo">
                         <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="ProfileVerificationController" PackageId="ImtAuthPck" ComponentId="UserVerificationController">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="CodeValidityPeriod" Type="Integer" ExportId="">
+                        <Data IsEnabled="true" Value="600"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="UserVerificationCollection" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="UserVerificationRepository"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -412,6 +429,15 @@
                     </AttributeInfo>
                     <AttributeInfo Id="PasswordHistoryDepthParam" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/PasswordHistoryDepth"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="PendingConfirmationStore" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PendingConfirmationStore"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="SharedProfileVerificationController" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ProfileVerificationController"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="SharedUserVerificationController" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="UserVerificationController"/>
                     </AttributeInfo>
                     <AttributeInfo Id="PersonalAccessTokenManager" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PersonalAccessTokenController/PersonalAccessTokenManager"/>
@@ -858,6 +884,18 @@
                     </AttributeInfo>
                     <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
                         <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="UserVerificationController" PackageId="ImtAuthPck" ComponentId="UserVerificationController">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="CodeValidityPeriod" Type="Integer" ExportId="">
+                        <Data IsEnabled="true" Value="180"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="UserVerificationCollection" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="UserVerificationRepository"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
