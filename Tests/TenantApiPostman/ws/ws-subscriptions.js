@@ -37,21 +37,21 @@ const quietMs = 1000;
 
 const runTag = Date.now().toString(36);
 
-function tenantRepresentation(seedId, tenantName, userId, description) {
+function tenantRepresentation(seedId, tenantName, member, description) {
 	return ` tenant: { id: ${gqlString(seedId)}, name: ${gqlString(tenantName)},` +
 		` description: ${gqlString(description)},` +
 		// The owner has to be among the members, as in "01A Tenant document-service
 		// create/update" - the document validator rejects a tenant without it and
 		// the later SaveDocument then fails with a bare "Failed to save document".
-		` ownerId: ${gqlString(userId)},` +
-		` isActive: true, members: [{ id: ${gqlString(userId)}, name: ${gqlString(suLogin)} }],` +
+		` ownerId: ${gqlString(member.userId)},` +
+		` isActive: true, members: [{ id: ${gqlString(member.userId)}, name: ${gqlString(member.login)} }],` +
 		' memberOrganizationPermissions: [], tenantPermissions: [] }';
 }
 
-async function updateTenant(documentId, seedId, tenantName, userId, description, token) {
+async function updateTenant(documentId, seedId, tenantName, member, description, token) {
 	const status = await mutate('UpdateTenantFromRepresentation',
 		'mutation UpdateTenantFromRepresentation { UpdateTenantFromRepresentation(input: {' +
-		` documentId: ${gqlString(documentId)},` + tenantRepresentation(seedId, tenantName, userId, description) + ' })' +
+		` documentId: ${gqlString(documentId)},` + tenantRepresentation(seedId, tenantName, member, description) + ' })' +
 		' { status message documentName } }', token);
 	assert(status.status === 'Success',
 		`UpdateTenantFromRepresentation reported ${JSON.stringify(status).slice(0, 300)}`);
@@ -87,13 +87,32 @@ async function closeDocument(collectionId, documentId, token) {
 	assert(status.status === 'Success', `CloseDocument reported ${JSON.stringify(status).slice(0, 300)}`);
 }
 
-async function addUser(id, loginName, password, token) {
+async function addUser(id, loginName, password, token, roleIds = []) {
+	const roles = roleIds.map(roleId => `{ id: ${gqlString(roleId)}, direct: true }`).join(', ');
 	await mutate('UserAdd',
 		`mutation UserAdd { UserAdd(input: { id: ${gqlString(id)}, typeId: "User", productId: ${gqlString(productId)},` +
 		` item: { id: ${gqlString(id)}, productId: ${gqlString(productId)}, name: ${gqlString(loginName)},` +
 		` username: ${gqlString(loginName)}, password: ${gqlString(password)}, email: ${gqlString(loginName + '@ws.test')},` +
-		' groups: [], roles: [], permissions: [], systemInfos: [] } }) { id } }', token);
+		` groups: [], roles: [${roles}], permissions: [], systemInfos: [] } }) { id } }`, token);
 }
+
+async function addRole(id, roleCode, permissions, token) {
+	const list = permissions.map(permission => `{ id: ${gqlString(permission)}, direct: true }`).join(', ');
+	return mutate('RoleAdd',
+		`mutation RoleAdd { RoleAdd(input: { id: ${gqlString(id)}, typeId: "Role", productId: ${gqlString(productId)},` +
+		` item: { id: ${gqlString(id)}, name: ${gqlString(roleCode)}, roleId: ${gqlString(roleCode)},` +
+		` productId: ${gqlString(productId)}, parentRoles: [], permissions: [${list}] } }) { id } }`, token);
+}
+
+// The administrator of the cases below holds these through a role, never as su: su bypasses the access checks
+// and would hide a delivery that an ordinary user does not get.
+const adminPermissions = [
+	'/Administration/Users/View', '/Administration/Users/Edit/Add',
+	'/Administration/Groups/View', '/Administration/Groups/Edit/Add',
+	'/Administration/Roles/View', '/Administration/Roles/Edit/Add',
+	'/OrganizationManagement/View', '/OrganizationManagement/Add'
+];
+const adminPassword = 'WsAdministrator_2026!';
 
 // ---------------------------------------------------------------- the suite
 
@@ -109,13 +128,20 @@ async function main() {
 	const su = await login(suLogin, suPassword);
 	console.log(`Authenticated as '${suLogin}' (userId=${su.userId})\n`);
 
+	const adminRoleId = crypto.randomUUID();
+	await addRole(adminRoleId, `WS_ADMIN_${runTag}`, adminPermissions, su.token);
+	const adminLogin = `ws_admin_${runTag}`;
+	await addUser(crypto.randomUUID(), adminLogin, adminPassword, su.token, [adminRoleId]);
+	const admin = await login(adminLogin, adminPassword);
+	admin.login = adminLogin;
+
 	// Acquiring the first organization changes the global permission fingerprint. Establish it before subscribing.
 	const bootstrapTenant = await mutate('CreateTenant',
 		`mutation CreateTenant { CreateTenant(input: { name: ${gqlString('WS_Bootstrap_' + runTag)},` +
-		` ownerId: ${gqlString(su.userId)} }) { tenantId errorMessage } }`, su.token);
+		` ownerId: ${gqlString(admin.userId)} }) { tenantId errorMessage } }`, admin.token);
 	assert(bootstrapTenant.tenantId && !bootstrapTenant.errorMessage, 'Unable to establish the administrator organization fixture');
 
-	const session = new SubscriptionSession('main', wsUrl, su.token);
+	const session = new SubscriptionSession('main', wsUrl, admin.token);
 	await session.connect();
 
 	await test('connection_init is acknowledged', async () => {
@@ -163,7 +189,7 @@ async function main() {
 	await test('CreateNewDocument notifies OnDocumentManagerChanged', async () => {
 		requires(managerSubId, 'a live OnDocumentManagerChanged subscription');
 
-		const info = await createTenantDocument(seedId, su.token);
+		const info = await createTenantDocument(seedId, admin.token);
 		documentId = info.documentId;
 		documentName = info.documentName;
 
@@ -204,7 +230,7 @@ async function main() {
 		// A never-saved document is already dirty on creation, so only frames the edit caused count.
 		const editMark = session.mark();
 
-		const status = await updateTenant(documentId, seedId, tenantName, su.userId, 'created by ws-subscriptions.js', su.token);
+		const status = await updateTenant(documentId, seedId, tenantName, admin, 'created by ws-subscriptions.js', admin.token);
 		if (status.documentName) { documentName = status.documentName; }
 
 		const frame = await session.waitForData(undoSubId, f => {
@@ -227,14 +253,14 @@ async function main() {
 		requires(documentId, 'a created document id');
 		requires(docSubId, 'a live OnDocumentChanged subscription');
 
-		const other = await createTenantDocument(crypto.randomUUID(), su.token);
+		const other = await createTenantDocument(crypto.randomUUID(), admin.token);
 		const otherSubId = await session.subscribe('OnDocumentChanged',
 			'subscription OnDocumentChanged { OnDocumentChanged(input: { __typename: "DocumentId",' +
 			` collectionId: "Tenants", id: ${gqlString(other.documentId)} })` +
 			' { documentOperation documentId documentName objectId isDirty isLoading } }');
 
 		const editMark = session.mark();
-		await updateTenant(documentId, seedId, tenantName, su.userId, 'edited again by ws-subscriptions.js', su.token);
+		await updateTenant(documentId, seedId, tenantName, admin, 'edited again by ws-subscriptions.js', admin.token);
 
 		await session.waitForData(docSubId,
 			f => documentNotification(f, 'OnDocumentChanged', documentId, 'DocumentChanged'), editMark);
@@ -249,7 +275,7 @@ async function main() {
 			.filter(n => !n || n.documentId !== documentId);
 
 		await session.stop(otherSubId);
-		await closeDocument('Tenants', other.documentId, su.token);
+		await closeDocument('Tenants', other.documentId, admin.token);
 
 		assert(foreign.length === 0,
 			`the subscription for document "${other.documentId}" received the edit of "${documentId}": ` +
@@ -279,7 +305,7 @@ async function main() {
 		const status = await mutate('SaveDocument',
 			'mutation SaveDocument { SaveDocument(input: { collectionId: "Tenants",' +
 			` documentId: ${gqlString(documentId)}, documentName: ${gqlString(currentName)} })` +
-			' { status message documentName } }', su.token);
+			' { status message documentName } }', admin.token);
 
 		assert(status.status === 'Success', `SaveDocument reported ${JSON.stringify(status).slice(0, 300)}`);
 		assert(status.documentName === tenantName,
@@ -412,7 +438,7 @@ async function main() {
 
 	await test('OnUsersCollectionChanged announces an added user', async () => {
 		const id = crypto.randomUUID();
-		await expectInsertion('OnUsersCollectionChanged', () => addUser(id, probeLogin, probePassword, su.token), () => id);
+		await expectInsertion('OnUsersCollectionChanged', () => addUser(id, probeLogin, probePassword, admin.token), () => id);
 		probeUserId = id;
 	});
 
@@ -427,16 +453,13 @@ async function main() {
 		await expectInsertion('OnGroupsCollectionChanged', () => mutate('GroupAdd',
 			`mutation GroupAdd { GroupAdd(input: { id: ${gqlString(id)}, typeId: "Group", productId: ${gqlString(productId)},` +
 			` item: { id: ${gqlString(id)}, productId: ${gqlString(productId)}, name: ${gqlString('WS_GROUP_' + runTag)},` +
-			' description: "ws-subscriptions.js", roles: [], users: [], parentGroups: [] } }) { id } }', su.token), () => id);
+			' description: "ws-subscriptions.js", roles: [], users: [], parentGroups: [] } }) { id } }', admin.token), () => id);
 	});
 
 	await test('OnRolesCollectionChanged announces an added role', async () => {
 		const id = crypto.randomUUID();
 		const roleCode = `WS_ROLE_${runTag}`;
-		await expectInsertion('OnRolesCollectionChanged', () => mutate('RoleAdd',
-			`mutation RoleAdd { RoleAdd(input: { id: ${gqlString(id)}, typeId: "Role", productId: ${gqlString(productId)},` +
-			` item: { id: ${gqlString(id)}, name: ${gqlString(roleCode)}, roleId: ${gqlString(roleCode)},` +
-			` productId: ${gqlString(productId)}, parentRoles: [], permissions: [] } }) { id } }`, su.token), () => id);
+		await expectInsertion('OnRolesCollectionChanged', () => addRole(id, roleCode, [], admin.token), () => id);
 	});
 
 	// --- routing contract the ProLife -> Puma bridge depends on
@@ -512,7 +535,7 @@ async function main() {
 
 	// SelectTenant replaces the session the plain token belonged to, so every call
 	// after the case below goes out with the token it handed back.
-	let suActiveToken = su.token;
+	let adminActiveToken = admin.token;
 
 	await test('stop of a live subscription is completed and ends delivery', async () => {
 		requires(docSubId, 'a live OnDocumentChanged subscription');
@@ -520,7 +543,7 @@ async function main() {
 		requires(managerSubId, 'a live OnDocumentManagerChanged subscription');
 
 		// The wait for the control check below lasts as long as the close timeout: another session keeps the document open
-		keeper = new SubscriptionSession('keeper', wsUrl, (await login(suLogin, suPassword)).token);
+		keeper = new SubscriptionSession('keeper', wsUrl, (await login(adminLogin, adminPassword)).token);
 		await keeper.connect();
 		await keeper.init();
 		keeperSubId = await keeper.subscribe('OnDocumentChanged',
@@ -543,10 +566,10 @@ async function main() {
 		oldSubscriptions.forEach(([id]) => session.expectError(id));
 		const selected = await mutate('SelectTenant',
 			`mutation SelectTenant { SelectTenant(input: { tenantId: ${gqlString(seedId)} }) { ok userSession { accessToken } errorMessage } }`,
-			su.token);
+			admin.token);
 		const tenantToken = selected.userSession && selected.userSession.accessToken;
 		assert(tenantToken, `SelectTenant gave no token: ${JSON.stringify(selected).slice(0, 300)}`);
-		suActiveToken = tenantToken;
+		adminActiveToken = tenantToken;
 		session.token = tenantToken;
 		for (const [id, commandId] of oldSubscriptions){
 			const closed = await session.waitFor(f => f.id === id && f.type === 'error', controlCheckTimeoutMs, selectionMark);
@@ -575,7 +598,7 @@ async function main() {
 
 		const managerMark = session.mark();
 
-		await updateTenant(tenantDocumentId, seedId, tenantName, su.userId, 'edit after stop', tenantToken);
+		await updateTenant(tenantDocumentId, seedId, tenantName, admin, 'edit after stop', tenantToken);
 
 		// The still-live collection subscription proves the edit did reach the
 		// publisher, so the absence below is a real unregistration and not a
@@ -624,18 +647,18 @@ async function main() {
 			`a repeated stop answered ${JSON.stringify(second).slice(0, 250)} instead of an idempotent "complete"`);
 
 		// The session must still serve new subscriptions afterwards, proven by delivery as well as start_ack.
-		// A new organization is created only outside of any organization, so su signs in again.
-		suActiveToken = (await login(suLogin, suPassword)).token;
-		session.token = suActiveToken;
+		// A new organization is created only outside of any organization, so the administrator signs in again.
+		adminActiveToken = (await login(adminLogin, adminPassword)).token;
+		session.token = adminActiveToken;
 		const probeId = await session.subscribe('OnDocumentManagerChanged',
 			collectionQuery('OnDocumentManagerChanged', 'Tenants'));
 		const probeMark = session.mark();
 
-		const probe = await createTenantDocument(crypto.randomUUID(), suActiveToken);
+		const probe = await createTenantDocument(crypto.randomUUID(), adminActiveToken);
 		await session.waitForData(probeId,
 			f => documentNotification(f, 'OnDocumentManagerChanged', probe.documentId, 'NewDocumentCreated'), probeMark);
 
-		await closeDocument('Tenants', probe.documentId, suActiveToken);
+		await closeDocument('Tenants', probe.documentId, adminActiveToken);
 		await session.waitForData(probeId,
 			f => documentNotification(f, 'OnDocumentManagerChanged', probe.documentId, 'DocumentClosed'), probeMark);
 
@@ -691,15 +714,16 @@ async function main() {
 		if (keeperSubId){
 			await keeper.stop(keeperSubId);
 		}
-		await closeDocument('Tenants', documentId, suActiveToken);
+		await closeDocument('Tenants', documentId, adminActiveToken);
 	});
 
 	// ---------------------------------------------------------------- the servers of products
 	// A product server watches Puma with its own token; the token decides the channels and ends them when it changes.
 
 	const tokenServers = [];
-	// The session token of the start may have expired by now
+	// The session tokens of the start may have expired by now
 	const suNow = await login(suLogin, suPassword);
+	const adminNow = await login(adminLogin, adminPassword);
 	const probeServers = [];
 	const issueToken = async (scopes) => {
 		const server = await enrollServer(`WsProbe${runTag}`, scopes, suNow.token);
@@ -736,7 +760,7 @@ async function main() {
 		const mark = narrowedServer.mark();
 		const revokedMark = revokedServer.mark();
 		const userId = crypto.randomUUID();
-		await addUser(userId, `ws_server_push_${runTag}`, 'WsServerPush_2026!', suNow.token);
+		await addUser(userId, `ws_server_push_${runTag}`, 'WsServerPush_2026!', adminNow.token);
 		await narrowedServer.waitForData(narrowedSubId,
 			f => { const n = notificationOf(f, 'OnUsersCollectionChanged'); return !!n && n.itemId === userId && n.typeOperation === 'inserted'; }, mark);
 		await revokedServer.waitForData(revokedSubId,
