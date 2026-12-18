@@ -15,6 +15,21 @@ endif()
 
 include(${ACFDIR}/Config/CMake/CustomBuild.cmake)
 include(${ACFDIR}/Config/CMake/ApplicationConfig.cmake)
+
+# SettingsConfigurator.qml in the resources of the service: Agentino gets the settings of the service (path of the
+# settings file, connections, tracing level) from it, see ImtCore/Config/CMake/SettingsConfiguratorQml.cmake.
+include(${IMTCOREDIR}/Config/CMake/SettingsConfiguratorQml.cmake)
+imt_add_settings_configurator_qml(
+	TARGET ${PROJECT_NAME}
+	SETTINGS_ACC "${PROJECT_SOURCE_DIR}/../../../Partitura/PumaVoce.arp/PumaSettings.acc"
+	SETTINGS_ELEMENT FileAutoPersistence
+	APPLICATION_ACC "${PROJECT_SOURCE_DIR}/../${PROJECT_NAME}.acc"
+	APPLICATION_ELEMENT Application
+	CONNECTIONS_ELEMENT ConnectionCollection
+	RESOURCE_PATH "Puma/SettingsConfigurator.qml"
+	OUTPUT_DIR "${AUX_INCLUDE_DIR}/${PROJECT_NAME}/SettingsConfigurator"
+)
+
 include(${IMTCOREDIR}/Config/CMake/OpenSSL.cmake)
 include(${IMTCOREDIR}/Config/CMake/Quazip.cmake)
 include(${ACFDIR}/Config/CMake/DeployQt.cmake)

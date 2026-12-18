@@ -20,6 +20,20 @@ endif()
 include(${ACFDIR}/Config/CMake/CustomBuild.cmake)
 include(${ACFDIR}/Config/CMake/ApplicationConfig.cmake)
 
+# SettingsConfigurator.qml: path of the server settings file from the ACC files, reading and writing of the file.
+# Available as qrc:/qml/Puma/SettingsConfigurator.qml.
+include(${IMTCOREDIR}/Config/CMake/SettingsConfiguratorQml.cmake)
+imt_add_settings_configurator_qml(
+	TARGET ${PROJECT_NAME}
+	SETTINGS_ACC "${PROJECT_SOURCE_DIR}/../../../Partitura/PumaVoce.arp/PumaSettings.acc"
+	SETTINGS_ELEMENT FileAutoPersistence
+	APPLICATION_ACC "${PROJECT_SOURCE_DIR}/../${PROJECT_NAME}.acc"
+	APPLICATION_ELEMENT Application
+	SETTINGS_INSTANCE_ELEMENT PumaSettings
+	RESOURCE_PATH "Puma/SettingsConfigurator.qml"
+	OUTPUT_DIR "${AUX_INCLUDE_DIR}/${PROJECT_NAME}/SettingsConfigurator"
+)
+
 include(${IMTCOREDIR}/Config/CMake/OpenSSL.cmake)
 include(${IMTCOREDIR}/Config/CMake/Quazip.cmake)
 include(${ACFDIR}/Config/CMake/DeployQt.cmake)
