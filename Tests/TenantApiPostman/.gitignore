@@ -4,3 +4,8 @@ junit-report-ws.xml
 junit-report-ws-notifications.xml
 server-sqlite-stdout.log
 server-sqlite-stderr.log
+contracts-load-report.json
+contracts-load-explain.json
+contracts-creator-report.json
+junit-report-contracts-*.xml
+server-load-*.log
