@@ -44,6 +44,10 @@ const wsUrl = args.ws || process.env.WS_TEST_WS_URL || deriveWsUrl(httpUrl);
 const suLogin = args['su-login'] || envValues.su_login || 'su';
 const suPassword = args['su-password'] || envValues.su_password || '';
 const productId = args['product-id'] || envValues.product_id || '';
+// The setup token of a server that requires one to create the superuser (ImtCore Docs/Security/SetupToken.md),
+// read from the token file of the server. The server removes the file once the superuser exists: then, and
+// without a file, no token is sent.
+const setupToken = readSetupToken(args['setup-token-file'] || process.env.SETUP_TOKEN_PATH || '');
 let junitPath = args.junit || '';
 let reportName = '';
 let reportClass = '';
@@ -71,6 +75,19 @@ function deriveWsUrl(httpEndpoint) {
 // Values reach a query through JSON.stringify rather than bare interpolation: a
 // quote in a document name the server handed back would otherwise produce a
 // syntactically broken query and a failure that reads like a protocol fault.
+function readSetupToken(filePath) {
+	if (!filePath || !fs.existsSync(filePath)) {
+		return '';
+	}
+
+	const token = fs.readFileSync(filePath, 'utf8').split(/\r?\n/)[0].trim();
+	if (!/^imt_stp_[A-Za-z0-9_-]{32}$/.test(token)) {
+		throw new Error(`The setup token file does not hold a setup token: ${filePath}`);
+	}
+
+	return token;
+}
+
 function gqlString(value) {
 	return JSON.stringify(String(value));
 }
@@ -638,7 +655,7 @@ function runSuite(options, main) {
 }
 
 module.exports = {
-	httpUrl, wsUrl, suLogin, suPassword, productId, frameTimeoutMs, controlCheckTimeoutMs, registrationGraceMs, envValues,
+	httpUrl, wsUrl, suLogin, suPassword, productId, setupToken, frameTimeoutMs, controlCheckTimeoutMs, registrationGraceMs, envValues,
 	gqlString, gql, mutate, login, enrollServer, removeServer,
 	SubscriptionSession, notificationOf,
 	assert, assertRefusalReason, assertRoutingRefusal, documentNotification, jwtClaim, delay,

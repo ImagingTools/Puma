@@ -308,7 +308,43 @@ Creates the initial superuser account.
 - `true` if superuser created successfully
 - `false` on failure
 
-**Note**: Typically called only once during initial system setup.
+**Note**: Typically called only once during initial system setup. A server that requires a setup token refuses this call unless this machine can read the token file of the server; use the overload below.
+
+#### `IsSetupTokenRequired()`
+```cpp
+virtual bool IsSetupTokenRequired() const;
+```
+Checks whether creating the superuser needs a setup token from the user. A server can require a one-time setup token: it writes the token to a file on its machine that only its owner can read, and its log names the file (ImtCore `Docs/Security/SetupToken.md`).
+
+**Returns:**
+- `true` if no superuser exists, the server requires a setup token and this machine cannot read the token file of the server: ask the user for the token
+- `false` if no token is needed, the token is read from the file on this machine, or the status could not be determined
+
+#### `CreateSuperuser()` with setup token
+```cpp
+virtual bool CreateSuperuser(const QByteArray& password, const QByteArray& setupToken, QString& errorMessage) const;
+```
+Creates the superuser with the setup token entered by the user.
+
+**Parameters:**
+- `password`: Superuser password
+- `setupToken`: The token from the file of the server; if empty, the token file on this machine is used, if there is one
+- `errorMessage`: Receives the reason of a refusal (wrong or missing setup token, password requirements, server not reachable, ...)
+
+**Returns:**
+- `true` if superuser created successfully
+- `false` on failure, with `errorMessage` set
+
+```cpp
+QString errorMessage;
+QByteArray setupToken;
+if (authController.IsSetupTokenRequired()) {
+    setupToken = AskUserForSetupToken(); // e.g. a dialog of the application
+}
+if (!authController.CreateSuperuser(password, setupToken, errorMessage)) {
+    qWarning() << "Superuser not created:" << errorMessage;
+}
+```
 
 ### User Management
 
