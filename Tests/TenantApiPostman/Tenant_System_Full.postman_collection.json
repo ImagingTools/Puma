@@ -74589,6 +74589,166 @@
                     "response": []
                 },
                 {
+                    "name": "GC The journal of C1 a record at a time",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetContractEvents : null;",
+                                    "pm.test(\"GetContractEvents answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('one record of several', function () { pm.expect(payload.events, JSON.stringify(payload)).to.have.lengthOf(1); pm.expect(payload.totalCount).to.be.above(2); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetContractEvents { GetContractEvents(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC1Id}}\", offset: 0, count: 1 }) { totalCount events { eventType time } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC The journal of C1 narrowed to the answers",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetContractEvents : null;",
+                                    "pm.test(\"GetContractEvents answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('the two answers only', function () { const types = (payload.events || []).map(function (e) { return e.eventType; }).sort(); pm.expect(types, JSON.stringify(payload)).to.eql(['TermsAccepted', 'TermsDeclined']); pm.expect(payload.totalCount).to.eql(2); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetContractEvents { GetContractEvents(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC1Id}}\", eventTypes: [TermsAccepted, TermsDeclined] }) { totalCount events { eventType } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC The journal of C1 narrowed to the reminders as the GUI asks",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetContractEvents : null;",
+                                    "pm.test(\"GetContractEvents answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('reminders only', function () { const types = (payload.events || []).map(function (e) { return e.eventType; }); pm.expect(types.length, JSON.stringify(payload)).to.be.above(0); pm.expect(types.every(function (t) { return t === 'ReminderSent'; }), JSON.stringify(types)).to.eql(true); pm.expect(payload.totalCount).to.eql(types.length); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetContractEvents { GetContractEvents(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC1Id}}\", eventTypes: [\"ReminderSent\"], offset: 0, count: 50 }) { totalCount events { eventType } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC The journal of C1 behind its end",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetContractEvents : null;",
+                                    "pm.test(\"GetContractEvents answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('no records, the count stays', function () { pm.expect(payload.events || [], JSON.stringify(payload)).to.have.lengthOf(0); pm.expect(payload.totalCount).to.be.above(2); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetContractEvents { GetContractEvents(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC1Id}}\", offset: 100000, count: 50 }) { totalCount events { eventType } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
                     "name": "GC X creates the internal contract C2",
                     "event": [
                         {
