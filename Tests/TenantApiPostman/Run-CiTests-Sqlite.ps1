@@ -36,6 +36,13 @@
     CompositeMigrationController, matching Run-CiTests.ps1's Postgres
     drop-and-let-the-exe-recreate-it behavior.
 
+.PARAMETER SetupTokenPath
+    The file holding the one-time setup token of the server (ImtCore
+    Docs/Security/SetupToken.md). Needed only once the server requires a setup
+    token to create the superuser; the bootstrap then sends it with
+    CreateSuperuser. Defaults to the SETUP_TOKEN_PATH environment variable;
+    empty, or a file the server has already removed, sends no token.
+
 .PARAMETER JUnitReportPath
     Where newman writes the JUnit XML report. Point TeamCity's "XML Report
     Processing" (JUnit) build feature at this same path.
@@ -89,7 +96,10 @@ param(
     [string]$ServerStdOutPath = (Join-Path $ScriptDir "server-sqlite-stdout.log"),
     [string]$ServerStdErrPath = (Join-Path $ScriptDir "server-sqlite-stderr.log"),
     [int]$StartupTimeoutSeconds = 60,
-    [string]$SettingsPath = (Join-Path $env:PUBLIC "ImagingTools\Puma\Puma Server\PumaServerSlTestSettings.xml")
+    [string]$SettingsPath = (Join-Path $env:PUBLIC "ImagingTools\Puma\Puma Server\PumaServerSlTestSettings.xml"),
+    # The token file of the server, for a server that requires a setup token to create the superuser
+    # (see .PARAMETER SetupTokenPath); defaults to the SETUP_TOKEN_PATH environment variable.
+    [string]$SetupTokenPath = $env:SETUP_TOKEN_PATH
 )
 
 $ErrorActionPreference = "Stop"
@@ -168,6 +178,26 @@ function Start-TestServer {
     Write-Host "Server is accepting connections on port $HttpPort"
 }
 
+function Get-SetupToken {
+    # The setup token of the server, read from the file it wrote (ImtCore Docs/Security/SetupToken.md).
+    # Only a server that requires one needs it, and only until the superuser exists: then the server
+    # removes the file (or never wrote it), and no token is sent. Never printed.
+    if ([string]::IsNullOrWhiteSpace($SetupTokenPath)) {
+        return ""
+    }
+    if (-not (Test-Path -LiteralPath $SetupTokenPath -PathType Leaf)) {
+        Write-Host "No setup token file at $SetupTokenPath - no token sent (the server has none once the superuser exists)"
+        return ""
+    }
+    $line = Get-Content -LiteralPath $SetupTokenPath -TotalCount 1
+    $token = if ($line) { "$line".Trim() } else { "" }
+    # Checked, because the token goes into the GraphQL text as it is
+    if ($token -cnotmatch '^imt_stp_[A-Za-z0-9_-]{32}$') {
+        throw "The setup token file does not hold a setup token: $SetupTokenPath"
+    }
+    return $token
+}
+
 function Install-NewmanIfNeeded {
     # newman is pinned as a local devDependency in this folder's package.json
     # rather than assumed to be installed globally on the agent - a fresh or
@@ -210,6 +240,9 @@ function Invoke-NewmanSuite(
         "--reporter-junit-export", $JUnitReport,
         "--reporter-json-export", $JsonReport
     )
+    # Only given to a server that requires a setup token (the bootstrap puts it into CreateSuperuser)
+    $setupToken = Get-SetupToken
+    if ($setupToken) { $newmanArgs += @("--env-var", "setup_token=$setupToken") }
     & $newmanCmd @newmanArgs | Out-Host
     return $LASTEXITCODE
 }

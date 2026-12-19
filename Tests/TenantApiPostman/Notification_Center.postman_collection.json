@@ -93,13 +93,28 @@
 						"body": {
 							"mode": "graphql",
 							"graphql": {
-								"query": "mutation CreateSuperuser { CreateSuperuser(input: { password: \"{{su_password}}\", mail: \"su@imagingtools.local\", name: \"Super User\" }) { success message } }",
+								"query": "mutation CreateSuperuser { CreateSuperuser(input: { password: \"{{su_password}}\", mail: \"su@imagingtools.local\", name: \"Super User\"{{setup_token_input}} }) { success message } }",
 								"variables": ""
 							}
 						}
 					},
 					"response": [],
 					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// A server that requires a setup token to create the superuser gets it from Run-CiTests.ps1",
+									"// (-SetupTokenPath, passed as the variable setup_token). Without it the input stays as it was.",
+									"const setupToken = pm.variables.get('setup_token');",
+									"if (setupToken && !/^imt_stp_[A-Za-z0-9_-]{32}$/.test(setupToken)) {",
+									"  throw new Error('The variable setup_token does not hold a setup token');",
+									"}",
+									"pm.variables.set('setup_token_input', setupToken ? ', setupToken: \"' + setupToken + '\"' : '');"
+								]
+							}
+						},
 						{
 							"listen": "test",
 							"script": {
