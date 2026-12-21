@@ -16,18 +16,24 @@ endif()
 include(${ACFDIR}/Config/CMake/CustomBuild.cmake)
 include(${ACFDIR}/Config/CMake/ApplicationConfig.cmake)
 
-# SettingsConfigurator.qml in the resources of the service: Agentino gets the settings of the service (path of the
-# settings file, connections, tracing level) from it, see ImtCore/Config/CMake/SettingsConfiguratorQml.cmake.
-include(${IMTCOREDIR}/Config/CMake/SettingsConfiguratorQml.cmake)
-imt_add_settings_configurator_qml(
+# Settings resources of the service, PumaServerPg.settingsResources.zip next to the binary: SettingsConfigurator.qml
+# (Agentino gets the path of the settings file, the connections and the tracing level of the service from it) and the
+# main QML of the GUI of the settings, see ImtCore/Config/CMake/SettingsResources.cmake.
+set(settingsResourcesInstall "")
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+	set(settingsResourcesInstall INSTALL_DESTINATION bin INSTALL_COMPONENT ${PROJECT_NAME})
+endif()
+include(${IMTCOREDIR}/Config/CMake/SettingsResources.cmake)
+imt_add_settings_resources(
 	TARGET ${PROJECT_NAME}
 	SETTINGS_ACC "${PROJECT_SOURCE_DIR}/../../../Partitura/PumaVoce.arp/PumaSettings.acc"
 	SETTINGS_ELEMENT FileAutoPersistence
 	APPLICATION_ACC "${PROJECT_SOURCE_DIR}/../${PROJECT_NAME}.acc"
 	APPLICATION_ELEMENT Application
 	CONNECTIONS_ELEMENT ConnectionCollection
-	RESOURCE_PATH "Puma/SettingsConfigurator.qml"
-	OUTPUT_DIR "${AUX_INCLUDE_DIR}/${PROJECT_NAME}/SettingsConfigurator"
+	VIEW_QML "${PROJECT_SOURCE_DIR}/../../PumaServerConfigurator/Qml/PumaServerConfigurator.qml"
+	OUTPUT_DIR "${AUX_INCLUDE_DIR}/${PROJECT_NAME}/SettingsResources"
+	${settingsResourcesInstall}
 )
 
 include(${IMTCOREDIR}/Config/CMake/OpenSSL.cmake)
