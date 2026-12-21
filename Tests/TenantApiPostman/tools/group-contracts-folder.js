@@ -400,6 +400,24 @@ const items = [
 		auth: SESSIONS.A,
 		test: accepted('GetContractEvents', ["pm.test('accepted once, declined once', function () { const types = (payload.events || []).map(function (e) { return e.eventType; }); pm.expect(types.filter(function (t) { return t === 'TermsAccepted'; }), JSON.stringify(types)).to.have.lengthOf(1); pm.expect(types.filter(function (t) { return t === 'TermsDeclined'; })).to.have.lengthOf(1); pm.expect(types).to.include('ReminderSent'); });"])
 	}),
+	// The journal is read a page at a time, the newest first, and narrowed to kinds of records
+	item('The journal of C1 a record at a time', 'query GetContractEvents { GetContractEvents(input: { tenantId: "{{gcXId}}", contractId: "{{gcC1Id}}", offset: 0, count: 1 }) { totalCount events { eventType time } errorMessage } }', {
+		auth: SESSIONS.A,
+		test: accepted('GetContractEvents', ["pm.test('one record of several', function () { pm.expect(payload.events, JSON.stringify(payload)).to.have.lengthOf(1); pm.expect(payload.totalCount).to.be.above(2); });"])
+	}),
+	item('The journal of C1 narrowed to the answers', 'query GetContractEvents { GetContractEvents(input: { tenantId: "{{gcXId}}", contractId: "{{gcC1Id}}", eventTypes: [TermsAccepted, TermsDeclined] }) { totalCount events { eventType } errorMessage } }', {
+		auth: SESSIONS.A,
+		test: accepted('GetContractEvents', ["pm.test('the two answers only', function () { const types = (payload.events || []).map(function (e) { return e.eventType; }).sort(); pm.expect(types, JSON.stringify(payload)).to.eql(['TermsAccepted', 'TermsDeclined']); pm.expect(payload.totalCount).to.eql(2); });"])
+	}),
+	// The client of the GUI sends the kinds as text
+	item('The journal of C1 narrowed to the reminders as the GUI asks', 'query GetContractEvents { GetContractEvents(input: { tenantId: "{{gcXId}}", contractId: "{{gcC1Id}}", eventTypes: ["ReminderSent"], offset: 0, count: 50 }) { totalCount events { eventType } errorMessage } }', {
+		auth: SESSIONS.A,
+		test: accepted('GetContractEvents', ["pm.test('reminders only', function () { const types = (payload.events || []).map(function (e) { return e.eventType; }); pm.expect(types.length, JSON.stringify(payload)).to.be.above(0); pm.expect(types.every(function (t) { return t === 'ReminderSent'; }), JSON.stringify(types)).to.eql(true); pm.expect(payload.totalCount).to.eql(types.length); });"])
+	}),
+	item('The journal of C1 behind its end', 'query GetContractEvents { GetContractEvents(input: { tenantId: "{{gcXId}}", contractId: "{{gcC1Id}}", offset: 100000, count: 50 }) { totalCount events { eventType } errorMessage } }', {
+		auth: SESSIONS.A,
+		test: accepted('GetContractEvents', ["pm.test('no records, the count stays', function () { pm.expect(payload.events || [], JSON.stringify(payload)).to.have.lengthOf(0); pm.expect(payload.totalCount).to.be.above(2); });"])
+	}),
 
 	// C2 replaces C1: neither accepting nor declining C1 answers C2
 	createInternal('C2', ['gcG1Id'], '', 'C1'),
