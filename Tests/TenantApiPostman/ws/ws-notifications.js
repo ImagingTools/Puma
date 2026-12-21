@@ -116,37 +116,30 @@ async function createUser(role, displayName, suToken) {
 	return people.get(role);
 }
 
-// One live session per participant, subscribed to every channel the GUI listens to.
-async function openSessions(spyInput) {
-	const sessions = [];
-	for (const p of people.values()) {
-		p.session = new SubscriptionSession(p.role, wsUrl, p.token);
-		await p.session.connect();
-		await p.session.init();
-		for (const commandId of CHANNELS) {
-			p.subIds.set(commandId, p.session.beginSubscribe(commandId, subscriptionQuery(commandId)));
-		}
-		sessions.push(p);
-	}
-
-	// The bystander's second session names the invited user in "input": routing has to
-	// follow the authenticated user, not what the subscriber claims to be.
-	const spy = { role: 'spy', name: 'subscriber naming another user', token: person('bystander').token, subIds: new Map() };
-	spy.session = new SubscriptionSession('spy', wsUrl, spy.token);
-	await spy.session.connect();
-	await spy.session.init();
+async function openSession(p, input) {
+	p.session = new SubscriptionSession(p.role, wsUrl, p.token);
+	await p.session.connect();
+	await p.session.init();
 	for (const commandId of CHANNELS) {
-		spy.subIds.set(commandId, spy.session.beginSubscribe(commandId, subscriptionQuery(commandId, spyInput)));
+		p.subIds.set(commandId, p.session.beginSubscribe(commandId, subscriptionQuery(commandId, input)));
 	}
-	sessions.push(spy);
+	await Promise.all(Array.from(p.subIds.values(), id => p.session.settle(id)));
+	for (const id of p.subIds.values()) {
+		p.session.confirmAccepted(id);
+	}
+}
 
-	for (const p of sessions) {
-		await Promise.all(Array.from(p.subIds.values(), id => p.session.settle(id)));
-		for (const commandId of CHANNELS) {
-			p.subIds.set(commandId, p.session.confirmAccepted(p.subIds.get(commandId)));
-		}
+async function openSessions(spyInput) {
+	// The second session names another user. Routing must follow the authenticated user.
+	const spy = { role: 'spy', name: 'subscriber naming another user', token: person('bystander').token, subIds: new Map() };
+	const sessions = [...people.values(), spy];
+	try {
+		await Promise.all(sessions.map(p => openSession(p, p === spy ? spyInput : undefined)));
+		return sessions;
+	} catch (error) {
+		for (const p of sessions) { p.session.close(); }
+		throw error;
 	}
-	return sessions;
 }
 
 let everyone = [];
@@ -377,12 +370,7 @@ async function main() {
 		const auth = await login(member.login, password);
 		assert(auth.userId === member.userId, 'The returning user must be the same recipient');
 		member.token = auth.token;
-		member.session = new SubscriptionSession(member.role, wsUrl, member.token);
-		await member.session.connect();
-		await member.session.init();
-		for (const commandId of CHANNELS){
-			member.subIds.set(commandId, await member.session.subscribe(commandId, subscriptionQuery(commandId)));
-		}
+		await openSession(member);
 
 		const membership = await gql(
 			`query FindMembership { FindMembership(input: { userId: ${gqlString(member.userId)}, tenantId: ${gqlString(tenantA)} }) { membership { id } errorMessage } }`,
