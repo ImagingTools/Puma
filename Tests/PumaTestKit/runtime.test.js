@@ -14,17 +14,20 @@ const { createSessionClient } = require('./session-client');
 const { createSuite } = require('./suite');
 
 test('HTTP status, routing, invalid JSON and timeouts are distinguishable', async t => {
+	let received;
 	const server = http.createServer((req, res) => {
 		if (req.url === '/wait') { return; }
 		if (req.url === '/error') { return res.writeHead(500).end('{}'); }
 		if (req.url === '/deny') { return res.writeHead(401).end('denied'); }
-		res.end(JSON.stringify({ url: req.url, product: req.headers.productid, extra: req.headers.extra }));
+		received = { url: req.url, product: req.headers.productid, extra: req.headers.extra };
+		res.writeHead(200, { 'Content-Type': 'application/json' }).end('{"data":{"ok":true}}');
 	});
 	server.listen(0, 'localhost');
 	t.after(() => { server.close(); server.closeAllConnections(); });
 	await once(server, 'listening');
 	const url = 'http://localhost:' + server.address().port;
-	assert.deepEqual(await request(url + '/graphql?lang=en', 'query', null, 'A', { extra: 'B' }),
+	assert.deepEqual(await request(url + '/graphql?lang=en', 'query', null, 'A', { extra: 'B' }), { data: { ok: true } });
+	assert.deepEqual(received,
 		{ url: '/graphql?lang=en', product: 'A', extra: 'B' });
 	assert.equal((await postGraphQl(url + '/deny', 'query')).status, 401);
 	const target = { name: 'local', port: server.address().port, path: '/error' };
