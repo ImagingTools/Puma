@@ -88,7 +88,8 @@ param(
     [string]$NotificationCenterJsonReportPath = (Join-Path $ScriptDir "run-report-notification-center-sqlite.json"),
     [string]$ServerStdOutPath = (Join-Path $ScriptDir "server-sqlite-stdout.log"),
     [string]$ServerStdErrPath = (Join-Path $ScriptDir "server-sqlite-stderr.log"),
-    [int]$StartupTimeoutSeconds = 60
+    [int]$StartupTimeoutSeconds = 60,
+    [string]$SettingsPath = (Join-Path $env:PUBLIC "ImagingTools\Puma\Puma Server\PumaServerSlTestSettings.xml")
 )
 
 $ErrorActionPreference = "Stop"
@@ -97,6 +98,9 @@ $exitCode = 1
 
 . (Join-Path $ScriptDir "ServerLogCheck.ps1")
 . (Join-Path $ScriptDir "SimSmtp.ps1")
+. (Join-Path $ScriptDir "ServerSettings.ps1")
+$settingsBackup = $null
+$isSettingsChanged = $false
 $simSmtpProcess = $null
 
 if ([string]::IsNullOrWhiteSpace($ServerExePath)) {
@@ -225,6 +229,8 @@ Write-Host "EnvironmentPath: $EnvironmentPath"
 
 try {
     Stop-TestServer
+    $settingsBackup = Set-ServerSettings $SettingsPath (Get-ShortSessionSettings 3600 86400)
+    $isSettingsChanged = $true
     Reset-TestDatabase
     # The test server mails the codes of self-registrations to it, the suites read them there
     $simSmtpProcess = Start-SimSmtp (Resolve-ImtCoreRoot $RepoRoot) (Join-Path $ScriptDir "sim-smtp-sqlite.log")
@@ -234,6 +240,16 @@ try {
     $contractSuite = Join-Path $ScriptDir "contracts-product-isolation\run.js"
     if (-not (Test-Path $contractSuite)) { throw "Contract product isolation suite not found: $contractSuite" }
     & node $contractSuite --http "http://localhost:$HttpPort/Puma/graphql" --ws "ws://localhost:$($HttpPort + 1000)" --env $EnvironmentPath --junit (Join-Path $ScriptDir "junit-report-contract-product-isolation-sqlite.xml")
+    if ($exitCode -eq 0) { $exitCode = $LASTEXITCODE }
+
+    $contractScaleSuite = Join-Path $ScriptDir "contracts-scale\run.js"
+    if (-not (Test-Path $contractScaleSuite)) { throw "Contract list scale suite not found: $contractScaleSuite" }
+    & node $contractScaleSuite --http "http://localhost:$HttpPort/Puma/graphql" --ws "ws://localhost:$($HttpPort + 1000)" --env $EnvironmentPath --junit (Join-Path $ScriptDir "junit-report-contracts-scale-sqlite.xml")
+    if ($exitCode -eq 0) { $exitCode = $LASTEXITCODE }
+
+    $groupWsSuite = Join-Path $ScriptDir "ws\ws-group-contracts.js"
+    if (-not (Test-Path $groupWsSuite)) { throw "Group contract WebSocket isolation suite not found: $groupWsSuite" }
+    & node $groupWsSuite --http "http://localhost:$HttpPort/Puma/graphql" --ws "ws://localhost:$($HttpPort + 1000)" --env $EnvironmentPath --junit (Join-Path $ScriptDir "junit-report-ws-group-contracts-sqlite.xml")
     if ($exitCode -eq 0) { $exitCode = $LASTEXITCODE }
 
     # The notification center on SQLite: the same collection, its own users and organizations
@@ -246,6 +262,9 @@ finally {
         Stop-Process -Id $serverProcess.Id -Force -ErrorAction SilentlyContinue
     }
     Stop-SimSmtp $simSmtpProcess
+    if ($isSettingsChanged) {
+        Restore-ServerSettings $SettingsPath $settingsBackup
+    }
 }
 
 if (-not (Test-ServerLogs @($ServerStdOutPath, $ServerStdErrPath)) -and $exitCode -eq 0) { $exitCode = 1 }

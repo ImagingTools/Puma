@@ -59,8 +59,8 @@ look the product scope up with - see `Docs/AuthClientSdk.md`.
 
 - Built `pumatest.exe` and `PumaServerSlTest.exe` (e.g.
   `Bin\Debug_Qt6_VC17_x64\`). Rebuild after pulling these changes - the new
-  `CAuthServerLifecycleTest.cpp/.h` files are picked up automatically by both
-  the QMake (`$$files(...)`) and CMake (`file(GLOB ...)`) build configs, but
+  `CAuthServerLifecycleTest.cpp/.h` files are picked up automatically by the
+  CMake (`file(GLOB ...)`) build config, but
   **CMake's `GLOB` is evaluated at configure time**, so re-run CMake
   configure (not just build) if you don't see them compiled in.
 - PowerShell (Windows).

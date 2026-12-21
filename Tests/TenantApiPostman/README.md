@@ -45,12 +45,24 @@ Run with the usual lifetimes, before the short sessions. A user holding a role g
 
 ### Short sessions (`ws/ws-token-expiry.js`, `ws/ws-session-security.js`)
 
-The last step of `Run-CiTests.ps1` starts the server again with short sessions: `ServerSettings.ps1` puts the group `Sessions` (`AccessTokenLifetime` 20 s, `SessionLifetime` 75 s; `-JwtLifetime`, `-SessionLifetime`) into the settings file of the test server and restores the file afterwards. A server reads these settings at its start; by default a token lives 3600 s and a session 86400 s.
+Both CI runners start the ordinary suites with a 3600 s access token and an 86400 s session, even if a previous interrupted run left shorter values in the test settings file. The PostgreSQL runner restarts the server with short sessions only for the final WebSocket expiry and session security suites (20 s and 75 s by default, configurable via `-JwtLifetime` and `-SessionLifetime`). Both runners restore the test settings file as it was before the run.
 
 - `ws-token-expiry.js`: an expired token is refused with 401 and a new subscription with code `Unauthorized`, while an established subscription lives on until its session ends; refresh keeps the session and rotates the refresh token once, also under concurrency; stop and start move the delivery to the new token; a sign-out ends the subscriptions; a refresh moves the end of the session, and at that end the subscription ends as `Unauthorized`. It takes about three minutes of real time.
 - `ws-session-security.js`: `Logout` naming the token of another user, an anonymous `Logout` or `RemoveSession`, `RemoveSession` and `GetSession` of the session of another user, and a forged token end or read nothing; each refusal has a positive control.
 
 `Run-CiTests.ps1` (Postgres) and `Run-CiTests-Sqlite.ps1` also fail the run if the server log (`server-stdout.log`/`server-stderr.log`, `server-sqlite-*.log` for SQLite) has a database error - see `ServerLogCheck.ps1`. A server can answer every request correctly while it loses data behind them; the log is the only place that shows it.
+
+### Contracts under load (`contracts-load/`)
+
+Not part of the CI runners: a run takes from 30 minutes to over an hour and a database of its own. `contracts-load/Run-LoadTests.ps1` starts `PumaServerPgTest.exe` on the local PostgreSQL with the database `-DbName` (never the database of the test settings), points the test settings file at it for the run and restores the file afterwards.
+
+- **Measurements** (`seed.js`, `run.js`; ImtCore `Docs/Organizations/PeopleContractsPlan.ru.md`, 7.5): an empty database is seeded first - organization X with 100 000 members, half of them created by X, 50 000 contracts of X with organization B, 10 000 connected users. One row of each kind is made through the API; the rest are its copies made by SQL. `run.js` then measures the target times on warm requests (the median against the target) and the operations with 50 000 users of one contract, with a probe request that must keep answering meanwhile. Without `-SkipExplain` a second pass logs every plan with `auto_explain` (switched on for this database only) and fails on a scan of a big table. Reports: `contracts-load-report.json`, `contracts-load-explain.json`.
+- **Users of the creator** (`creator.js`, switch `-Creator`, a database without users): X creates users that are not its members through the API, copies them by SQL to `--users`, and makes one contract with each of them through the API (`CreateContract`, `AddContractAudience`, `SubmitContract`, `SignContract`, `--parallel` at a time), without a connection code. X adds its own users; a user of nobody and a user of another organization are refused. A created user sees its contract and accepts it without becoming a member. Report: `contracts-creator-report.json`.
+
+```powershell
+.\contracts-load\Run-LoadTests.ps1 -BuildConfig Release_Qt6_VC17_x64 -DbName puma_load
+.\contracts-load\Run-LoadTests.ps1 -BuildConfig Release_Qt6_VC17_x64 -DbName puma_creator -Creator -CreatorArguments @('--users', '50000', '--api-users', '1000', '--parallel', '8')
+```
 
 ## Scenario Coverage Summary
 

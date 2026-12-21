@@ -201,16 +201,6 @@ Puma relies on several external libraries and frameworks to provide its authenti
 
 ## Optional Dependencies
 
-### QMake (OPTIONAL)
-
-**Version**: Included with Qt  
-**License**: Same as Qt  
-**Purpose**: Alternative build system  
-
-**Note**: QMake build system is supported as an alternative to CMake. See `Build/QMake/` directory.
-
----
-
 ## Dependency Management
 
 ### Updating Dependencies
@@ -233,7 +223,7 @@ To update dependencies:
 
 ```bash
 # Qt version
-qmake --version
+qtpaths --qt-version
 
 # OpenSSL version
 openssl version

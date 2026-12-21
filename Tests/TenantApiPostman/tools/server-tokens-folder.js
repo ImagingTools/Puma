@@ -215,7 +215,7 @@ st.push(item('ST: su reads the permissions a server may get', 'query GetServerTo
 	test: accepted('GetServerTokenReceiver', [
 		'const ids = []; (payload.groups || []).forEach(function (g) { (g.entries || []).forEach(function (e) { ids.push(e.permissionId); }); });',
 		"pm.test('this server receives', function () { pm.expect(payload.productId).to.eql('Puma'); });",
-		"pm.test('the receiver offers its administration permission leaves', function () { pm.expect(ids).to.include.members(['/Administration/Users/View', '/Administration/Roles/Edit/Change', '/OrganizationManagement/View']); });"
+		"pm.test('the receiver offers separate product and organization administration scopes', function () { pm.expect(ids).to.include.members(['/Administration/Users/View', '/Administration/Roles/Edit/Change', '/OrganizationManagement/View', '/OrganizationManagement/Groups/View', '/OrganizationManagement/Groups/Edit/Add', '/OrganizationManagement/Groups/Edit/Change', '/OrganizationManagement/Roles/Edit/Add', '/OrganizationManagement/Roles/Edit/Change']); });"
 	])
 }));
 st.push(item('ST: an ordinary user does not read the permissions', 'query GetServerTokenReceiver { GetServerTokenReceiver { productId } }', { auth: '{{stUserToken}}', test: refused(superuserOnly) }));
@@ -263,7 +263,7 @@ st.push(item('ST: a server holding its token gets no other', enroll('stProbe', '
 }));
 st.push(item('ST: the catalog shows a product that has never connected', catalogList, {
 	auth: '{{su_token}}',
-	test: [...catalogEntry('StProbe'), "pm.test('never connected', function () { pm.expect(entry.status).to.eql('Never connected'); pm.expect(entry.tokenCreatedAt).to.match(/^\\d{2}\\.\\d{2}\\.\\d{4}$/); pm.expect(entry.lastUsedAt).to.eql(undefined); });"]
+	test: [...catalogEntry('StProbe'), "pm.test('never connected', function () { pm.expect(entry.status).to.eql('Never connected'); pm.expect(entry.tokenCreatedAt).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$/); pm.expect(new Date(entry.tokenCreatedAt).toISOString()).to.eql(entry.tokenCreatedAt.slice(0, -1) + '.000Z'); pm.expect(entry.lastUsedAt).to.eql(undefined); });"]
 }));
 st.push(item('ST: a second server of StProbe registers itself', enroll('stSecond', 'StProbe'), { test: accepted('RequestServerEnrollment', pending('stSecond')) }));
 st.push(item('ST: su authorizes the second server without permissions', authorize('stSecond', '[]'), {
@@ -298,7 +298,7 @@ st.push(item('ST: the server reads what is open to everybody', appInfo, {
 }));
 st.push(item('ST: the catalog shows the product online once its server is heard', catalogList, {
 	auth: '{{su_token}}',
-	test: [...catalogEntry('StProbe'), "pm.test('online', function () { pm.expect(entry.status).to.eql('Online'); pm.expect(entry.lastUsedAt).to.match(/^\\d{2}\\.\\d{2}\\.\\d{4} \\d{2}:\\d{2}:\\d{2}$/); });"]
+	test: [...catalogEntry('StProbe'), "pm.test('online', function () { pm.expect(entry.status).to.eql('Online'); pm.expect(entry.lastUsedAt).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$/); const lastUsedAt = new Date(entry.lastUsedAt); pm.expect(lastUsedAt.toISOString()).to.eql(entry.lastUsedAt.slice(0, -1) + '.000Z'); pm.expect(lastUsedAt.getTime()).to.be.at.least(Date.parse(entry.tokenCreatedAt)); });"]
 }));
 st.push(item('ST: a service principal reads with its own view permission', readUsers, {
 	auth: '{{stToken}}', product: 'StProbe',

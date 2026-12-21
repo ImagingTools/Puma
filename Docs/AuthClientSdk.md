@@ -1671,7 +1671,6 @@ void assignRolesToUsers(
 
 ### Build Systems
 - CMake: `Impl/AuthClientSdk/CMake`
-- QMake: `Impl/AuthClientSdk/QMake`
 
 ### UI Components
 The SDK includes QML widgets for login and administration:

@@ -117,7 +117,8 @@ param(
     [string]$WsSessionSecurityJUnitReportPath = (Join-Path $ScriptDir "junit-report-ws-session-security.xml"),
     [string]$WsAccessChangeJUnitReportPath = (Join-Path $ScriptDir "junit-report-ws-access-change.xml"),
     [string]$ShortSessionServerStdOutPath = (Join-Path $ScriptDir "server-short-sessions-stdout.log"),
-    [string]$ShortSessionServerStdErrPath = (Join-Path $ScriptDir "server-short-sessions-stderr.log")
+    [string]$ShortSessionServerStdErrPath = (Join-Path $ScriptDir "server-short-sessions-stderr.log"),
+    [string]$WsGroupContractsJUnitReportPath = (Join-Path $ScriptDir "junit-report-ws-group-contracts.xml")
 )
 
 $ErrorActionPreference = "Stop"
@@ -308,6 +309,9 @@ Write-Host "EnvironmentPath: $EnvironmentPath"
 
 try {
     Stop-TestServer
+    # Do not inherit short lifetimes left by a previous interrupted expiry run.
+    $settingsBackup = Set-ServerSettings $SettingsPath (Get-ShortSessionSettings 3600 86400)
+    $isSettingsChanged = $true
     Reset-TestDatabase
     # The test server mails the codes of self-registrations to it, the suites read them there
     $simSmtpProcess = Start-SimSmtp (Resolve-ImtCoreRoot $RepoRoot) (Join-Path $ScriptDir "sim-smtp.log")
@@ -315,6 +319,9 @@ try {
     $exitCode = Invoke-NewmanSuite
 
     $contractExitCode = Invoke-WsSuite "..\contracts-product-isolation\run.js" "Contract product isolation suite" (Join-Path $ScriptDir "junit-report-contract-product-isolation.xml")
+    if ($exitCode -eq 0) { $exitCode = $contractExitCode }
+
+    $contractExitCode = Invoke-WsSuite "..\contracts-scale\run.js" "Contract list scale suite" (Join-Path $ScriptDir "junit-report-contracts-scale.xml")
     if ($exitCode -eq 0) { $exitCode = $contractExitCode }
 
     # Runs against the same live server, after newman has seeded users/tenants.
@@ -329,14 +336,16 @@ try {
     $wsExitCode = Invoke-WsSuite "ws-notification-center.js" "WebSocket notification center suite" $WsNotificationCenterJUnitReportPath
     if ($exitCode -eq 0) { $exitCode = $wsExitCode }
 
+    $wsExitCode = Invoke-WsSuite "ws-group-contracts.js" "Group contract WebSocket isolation suite" $WsGroupContractsJUnitReportPath
+    if ($exitCode -eq 0) { $exitCode = $wsExitCode }
+
     # Changed permissions apply at once, told to the session too; with the usual lifetimes, a token expiring mid-case would hide it
     $wsExitCode = Invoke-WsSuite "ws-access-change.js" "Access change suite" $WsAccessChangeJUnitReportPath
     if ($exitCode -eq 0) { $exitCode = $wsExitCode }
 
     # Short sessions, read by the server at its start: the token of a subscriber expires within the suite
     Stop-TestServer
-    $settingsBackup = Set-ServerSettings $SettingsPath (Get-ShortSessionSettings $JwtLifetime $SessionLifetime)
-    $isSettingsChanged = $true
+    $null = Set-ServerSettings $SettingsPath (Get-ShortSessionSettings $JwtLifetime $SessionLifetime)
     Start-TestServer $ShortSessionServerStdOutPath $ShortSessionServerStdErrPath
     $lifetimeArguments = @("--jwt-lifetime", "$JwtLifetime", "--session-lifetime", "$SessionLifetime")
     $wsExitCode = Invoke-WsSuite "ws-token-expiry.js" "WebSocket token expiry suite" $WsTokenExpiryJUnitReportPath $lifetimeArguments
