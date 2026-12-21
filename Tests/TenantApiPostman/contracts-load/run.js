@@ -16,9 +16,9 @@ const isExplain = process.argv.includes('--explain');
 const samples = isExplain ? 1 : Number(arg('samples', 15));
 const warmups = isExplain ? 0 : 2;
 const reportPath = arg('report', path.join(__dirname, '..', isExplain ? 'contracts-load-explain.json' : 'contracts-load-report.json'));
-// --only <regex>: the measurements whose names match, e.g. while one of them is being fixed
-const only = arg('only', '') ? new RegExp(arg('only', ''), 'i') : null;
-const isSelected = name => !only || only.test(name);
+// --only <text>: the measurements whose names contain it (case ignored), e.g. while one of them is being fixed
+const only = arg('only', '').toLowerCase();
+const isSelected = name => !only || name.toLowerCase().includes(only);
 const report = { mode: isExplain ? 'explain' : 'measure', startedAt: new Date().toISOString(), measurements: [], operations: [], plans: [] };
 
 // The ID seed.js gave to copy i of a row

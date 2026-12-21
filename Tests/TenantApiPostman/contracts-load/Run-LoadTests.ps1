@@ -30,7 +30,7 @@ param(
     [string]$SettingsPath = (Join-Path $env:PUBLIC "ImagingTools\Puma\Puma Server\PumaServerPgTestSettings.xml"),
     [switch]$Reseed,
     [switch]$SkipExplain,
-    # Only the measurements whose names match, e.g. while one of them is being fixed
+    # Only the measurements whose names contain this text (case ignored), e.g. while one of them is being fixed
     [string]$Only = "",
     [switch]$SkipMeasure,
     # Instead of the seed and the measurements: creator.js on a database without users
