@@ -336,14 +336,57 @@ public:
 
 	bool IsSetupTokenRequired()
 	{
-		imtauth::ISuperuserSetupController* setupControllerPtr = m_sdk.GetInterface<imtauth::ISuperuserSetupController>();
-		if (setupControllerPtr != nullptr){
-			return setupControllerPtr->IsSetupTokenInputRequired();
+		QString errorMessage;
+		const SetupStatus status = GetSetupStatus(errorMessage);
+		if (status == SetupStatus::Unknown){
+			qWarning() << "[IsSetupTokenRequired] Failed:" << errorMessage;
 		}
 
-		qWarning() << "[IsSetupTokenRequired] Failed: imtauth::ISuperuserSetupController interface not found";
+		return status == SetupStatus::TokenInputRequired;
+	}
 
-		return false;
+	SetupStatus GetSetupStatus(QString& errorMessage)
+	{
+		errorMessage.clear();
+
+		imtauth::ISuperuserSetupController* setupControllerPtr = m_sdk.GetInterface<imtauth::ISuperuserSetupController>();
+		if (setupControllerPtr == nullptr){
+			// A client without the setup controller cannot read a setup token; it only tells whether a superuser exists
+			switch (SuperuserExists(errorMessage)){
+			case SuperuserStatus::Exists:
+				return SetupStatus::SuperuserExists;
+			case SuperuserStatus::NotExists:
+				return SetupStatus::NoTokenRequired;
+			default:
+				break;
+			}
+
+			if (errorMessage.isEmpty()){
+				errorMessage = QStringLiteral("The superuser status cannot be determined");
+			}
+
+			return SetupStatus::Unknown;
+		}
+
+		using ImtSetupStatus = imtauth::ISuperuserSetupController::SetupStatus;
+		switch (setupControllerPtr->GetSetupStatus(errorMessage)){
+		case ImtSetupStatus::ExistingUser:
+			return SetupStatus::SuperuserExists;
+		case ImtSetupStatus::NoTokenRequired:
+			return SetupStatus::NoTokenRequired;
+		case ImtSetupStatus::LocalToken:
+			return SetupStatus::TokenFromFile;
+		case ImtSetupStatus::InputRequired:
+			return SetupStatus::TokenInputRequired;
+		case ImtSetupStatus::Error:
+			break;
+		}
+
+		if (errorMessage.isEmpty()){
+			errorMessage = QStringLiteral("The superuser status cannot be determined");
+		}
+
+		return SetupStatus::Unknown;
 	}
 
 	bool CreateSuperuser(const QByteArray& password, const QByteArray& setupToken, QString& errorMessage)
@@ -1390,6 +1433,20 @@ bool CAuthorizationController::CreateSuperuser(const QByteArray& password, const
 	errorMessage = QStringLiteral("The SDK is not initialized");
 
 	return false;
+}
+
+
+SetupStatus CAuthorizationController::GetSetupStatus(QString& errorMessage) const
+{
+	errorMessage.clear();
+
+	if (m_implPtr != nullptr){
+		return m_implPtr->GetSetupStatus(errorMessage);
+	}
+
+	errorMessage = QStringLiteral("The SDK is not initialized");
+
+	return SetupStatus::Unknown;
 }
 
 

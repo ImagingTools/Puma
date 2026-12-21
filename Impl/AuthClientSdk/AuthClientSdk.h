@@ -534,6 +534,22 @@ enum class SuperuserStatus
 
 
 /**
+	\brief Status of the creation of the superuser, with the setup token.
+
+	Returned by CAuthorizationController::GetSetupStatus(). It says whether a superuser exists and, if not, whether
+	the user must enter the setup token of the server to create it.
+*/
+enum class SetupStatus
+{
+	Unknown,             /**< Status cannot be determined (server unreachable, setup token not issued, ...); the error message says why*/
+	SuperuserExists,     /**< Superuser account exists; nothing to set up*/
+	NoTokenRequired,     /**< No superuser exists and the server requires no setup token*/
+	TokenFromFile,       /**< No superuser exists; the server requires a setup token and it is read from the file on this machine*/
+	TokenInputRequired   /**< No superuser exists; the server requires a setup token that the user must enter*/
+};
+
+
+/**
 	\brief SSL/TLS client configuration.
 
 	Defines SSL parameters for secure communication with the server.
@@ -1634,7 +1650,10 @@ public:
 		\return false if the server requires no token, a superuser exists, the token is read from the file on this
 		        machine, or the status could not be determined (CreateSuperuser() reports the error then).
 	
-		\see CreateSuperuser(const QByteArray&, const QByteArray&, QString&), SuperuserExists()
+		\note Use GetSetupStatus() to tell these cases apart and to get the reason if the status could not be
+		      determined.
+	
+		\see GetSetupStatus(), CreateSuperuser(const QByteArray&, const QByteArray&, QString&), SuperuserExists()
 	*/
 	virtual bool IsSetupTokenRequired() const;
 
@@ -1653,9 +1672,29 @@ public:
 		\return true if the superuser was created.
 		\return false otherwise; errorMessage says why.
 	
-		\see IsSetupTokenRequired(), SuperuserExists()
+		\see GetSetupStatus(), IsSetupTokenRequired(), SuperuserExists()
 	*/
 	virtual bool CreateSuperuser(const QByteArray& password, const QByteArray& setupToken, QString& errorMessage) const;
+
+	/**
+		\brief Checks in one request whether a superuser exists and whether the user must enter the setup token.
+	
+		Unlike IsSetupTokenRequired(), it tells a server that cannot be asked, or that could not issue its setup
+		token, from a server that requires no token. Offer the user to try again then.
+	
+		\param[out] errorMessage Receives the reason if the status is SetupStatus::Unknown; empty otherwise.
+	
+		\return SetupStatus::SuperuserExists if a superuser exists.
+		\return SetupStatus::NoTokenRequired or SetupStatus::TokenFromFile if the superuser can be created without
+		        input: pass an empty token to CreateSuperuser(const QByteArray&, const QByteArray&, QString&).
+		\return SetupStatus::TokenInputRequired if the user must enter the token from the file of the server.
+		\return SetupStatus::Unknown if the status could not be determined; errorMessage says why.
+	
+		\note Declared after the other methods of the setup token, so that their place in the virtual table stays.
+	
+		\see IsSetupTokenRequired(), CreateSuperuser(const QByteArray&, const QByteArray&, QString&)
+	*/
+	virtual SetupStatus GetSetupStatus(QString& errorMessage) const;
 
 private:
 	/**

@@ -320,6 +320,24 @@ Checks whether creating the superuser needs a setup token from the user. A serve
 - `true` if no superuser exists, the server requires a setup token and this machine cannot read the token file of the server: ask the user for the token
 - `false` if no token is needed, the token is read from the file on this machine, or the status could not be determined
 
+Use `GetSetupStatus()` to tell these cases apart and to get the reason of an error.
+
+#### `GetSetupStatus()`
+```cpp
+virtual SetupStatus GetSetupStatus(QString& errorMessage) const;
+```
+Checks in one request whether a superuser exists and whether the user must enter the setup token. Unlike `IsSetupTokenRequired()`, it tells a server that cannot be asked, or that could not issue its setup token, from a server that requires no token.
+
+**Parameters:**
+- `errorMessage`: Receives the reason if the status is `SetupStatus::Unknown`; empty otherwise
+
+**Returns:**
+- `SetupStatus::SuperuserExists`: a superuser exists
+- `SetupStatus::NoTokenRequired`: no superuser exists, the server requires no setup token
+- `SetupStatus::TokenFromFile`: no superuser exists, the token is read from the file of the server on this machine
+- `SetupStatus::TokenInputRequired`: no superuser exists, the user must enter the token from the file of the server
+- `SetupStatus::Unknown`: the status could not be determined (server not reachable, setup token not issued, ...); offer to try again
+
 #### `CreateSuperuser()` with setup token
 ```cpp
 virtual bool CreateSuperuser(const QByteArray& password, const QByteArray& setupToken, QString& errorMessage) const;
@@ -338,8 +356,17 @@ Creates the superuser with the setup token entered by the user.
 ```cpp
 QString errorMessage;
 QByteArray setupToken;
-if (authController.IsSetupTokenRequired()) {
+switch (authController.GetSetupStatus(errorMessage)) {
+case SetupStatus::SuperuserExists:
+    return; // nothing to set up
+case SetupStatus::Unknown:
+    qWarning() << "Superuser status unknown:" << errorMessage; // offer to try again
+    return;
+case SetupStatus::TokenInputRequired:
     setupToken = AskUserForSetupToken(); // e.g. a dialog of the application
+    break;
+default:
+    break; // NoTokenRequired, TokenFromFile: no input needed
 }
 if (!authController.CreateSuperuser(password, setupToken, errorMessage)) {
     qWarning() << "Superuser not created:" << errorMessage;
