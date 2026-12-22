@@ -632,8 +632,10 @@
         <Component ExportedId="ServerTokensEnabled" ComponentId="ServerTokensEnabled"/>
         <Component ExportedId="SessionLifetime" ComponentId="Sessions/SessionLifetime"/>
         <Component ExportedId="SecretStore" ComponentId="Secrets/SecretStore"/>
+        <Component ExportedId="SmtpEncryptionParam" ComponentId="SmtpServerParams/SmtpEncryptionParam"/>
         <Component ExportedId="SmtpPasswordParam" ComponentId="SmtpServerParams/SmtpPasswordParam"/>
         <Component ExportedId="SmtpPortParam" ComponentId="SmtpServerParams/SmtpPortParam"/>
+        <Component ExportedId="SmtpSenderParam" ComponentId="SmtpServerParams/SmtpSenderParam"/>
         <Component ExportedId="SmtpServerAddressParam" ComponentId="SmtpServerParams/SmtpServerAddressParam"/>
         <Component ExportedId="SmtpUsernameParam" ComponentId="SmtpServerParams/SmtpUsernameParam"/>
         <Component ExportedId="SystemUseNotificationAcknowledgmentParam" ComponentId="Security/SystemUseNotificationAcknowledgment"/>
