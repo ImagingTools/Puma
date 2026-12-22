@@ -621,11 +621,17 @@
                     <AttributeInfo Id="AuditedSettings" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="DataLocation" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/CompanyDataLocation"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="SecurityAuditLog" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="SecurityAuditLog"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="SettingsFilePath" Type="String" ExportId="SettingsFilePath">
+                        <Data IsEnabled="true" Value="Puma/Puma Server/PumaServerSettings.xml"/>
                     </AttributeInfo>
                     <AttributeInfo Id="SmtpClient" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="SmtpClient"/>
