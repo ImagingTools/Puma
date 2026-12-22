@@ -107,7 +107,7 @@
                         <Data IsEnabled="true">
                             <Values>
                                 <Value>SchedulerParams</Value>
-                                <Value>RelativeFileNameParam</Value>
+                                <Value>BackupFolder</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -543,17 +543,23 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="RelativeFileNameParam" PackageId="FilePck" ComponentId="RelativeFileNameParam">
+        <Element Id="BackupFolder" PackageId="ImtSettingsPck" ComponentId="ScriptedFileNameParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultPath" Type="String" ExportId="">
                         <Data IsEnabled="true" Value="Backups"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Backup/BackupFolder"/>
                     </AttributeInfo>
                     <AttributeInfo Id="PathType" Type="Integer" ExportId="">
                         <Data IsEnabled="true" Value="2"/>
                     </AttributeInfo>
                     <AttributeInfo Id="ReferencePath" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="CompanyDataLocation"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>

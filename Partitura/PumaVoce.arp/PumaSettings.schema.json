@@ -243,6 +243,15 @@
 							"type": "boolean",
 							"default": true,
 							"legacyPath": "Security/SecurityAudit/SecurityAuditEnabled"
+						},
+						{
+							"id": "SecurityAuditFile",
+							"name": "Security audit file",
+							"description": "Audit file in the data folder; rotated at 10 MiB, 10 files kept",
+							"type": "path",
+							"pathType": "file",
+							"default": "Logs/SecurityAudit.log",
+							"legacyPath": "Security/SecurityAudit/SecurityAuditFile"
 						}
 					]
 				}
@@ -297,6 +306,23 @@
 					"description": "Kept in the secret store of the server; empty keeps the current password",
 					"type": "password",
 					"secret": "smtp/password"
+				}
+			]
+		},
+		{
+			"id": "Backup",
+			"name": "Backup",
+			"type": "group",
+			"parameters": [
+				{
+					"id": "BackupFolder",
+					"name": "Backup Folder",
+					"description": "Folder of the database backups; also out of the data folder on a local drive, not in the network",
+					"type": "path",
+					"pathType": "directory",
+					"default": "Backups",
+					"allowAbsolute": true,
+					"legacyPath": "Backup/BackupFolder"
 				}
 			]
 		}

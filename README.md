@@ -93,10 +93,12 @@ Server configuration can be managed through:
 - Settings plugins for advanced customization
 
 Part of the settings is described by a schema instead of `.acc` files (prototype): LDAP, the session lifetimes, the
-sign-in, password policy and request limit settings, the switch of the security audit, the tracing level, the mail server
-(SMTP: address, port, encryption SSL/TLS, STARTTLS or none, login) and the database password, see
+sign-in, password policy and request limit settings, the security audit (switch and file), the backup folder, the tracing
+level, the mail server (SMTP: address, port, encryption SSL/TLS, STARTTLS or none, login) and the database password, see
 `Partitura/PumaVoce.arp/PumaSettings.schema.json`. Their values are kept in `PumaServerSettings.json` next to
-`PumaServerSettings.xml` (taken over from it at the first start), the passwords in the secret store. The test servers
+`PumaServerSettings.xml` (taken over from it at the first start; a setting added to the schema later is taken over once
+when it is missing in the JSON file), the passwords in the secret store. A path in the data folder is kept relative to
+it. The security audit file must be in the data folder; the backup folder may be any local folder, not a network path. The test servers
 keep theirs next to their own settings files (`PumaServerSlTestSettings.json`, `PumaServerPgTestSettings.json`). Agentino reads and writes them without running PumaServerConfigurator. How such a schema is written
 and connected: ImtCore `Docs/Settings/SettingsSchema.ru.md` (in Russian, ImtCore branch
 `feature/settings-schema-prototype`).
