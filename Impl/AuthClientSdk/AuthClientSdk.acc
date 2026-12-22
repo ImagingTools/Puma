@@ -405,6 +405,7 @@
                 <ExportedInterfaces>
                     <Interface InterfaceId="imtauth::ISuperuserController" ComponentId="RemoteSuperuserController"/>
                     <Interface InterfaceId="imtauth::ISuperuserProvider" ComponentId="SuperuserProvider"/>
+                    <Interface InterfaceId="imtauth::ISuperuserSetupController" ComponentId="RemoteSuperuserController"/>
                     <Interface InterfaceId="imtauth::IUserInfoProvider" ComponentId="ClientRequestUserInfoProvider"/>
                     <Interface InterfaceId="imtauth::IUserManager" ComponentId="ClientRequestUserManager"/>
                 </ExportedInterfaces>
@@ -424,6 +425,7 @@
         <Interface InterfaceId="imtauth::ISecondFactorLogin" ComponentId="SimpleLoginWrap"/>
         <Interface InterfaceId="imtauth::ISuperuserController" ComponentId="UserRequests"/>
         <Interface InterfaceId="imtauth::ISuperuserProvider" ComponentId="UserRequests"/>
+        <Interface InterfaceId="imtauth::ISuperuserSetupController" ComponentId="UserRequests"/>
         <Interface InterfaceId="imtauth::IUserGroupInfoProvider" ComponentId="GroupRequests"/>
         <Interface InterfaceId="imtauth::IUserGroupManager" ComponentId="GroupRequests"/>
         <Interface InterfaceId="imtauth::IUserInfoProvider" ComponentId="UserRequests"/>

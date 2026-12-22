@@ -67,6 +67,12 @@ void CAuthClientSdkTest::SuperuserExistsTest()
 
 	if (status == SuperuserStatus::NotExists){
 		qDebug() << "Superuser not found — creating new superuser...";
+		// The test server has no setup token configured
+		QVERIFY(!m_authorizationController.IsSetupTokenRequired());
+		QString setupError;
+		QCOMPARE(m_authorizationController.GetSetupStatus(setupError), SetupStatus::NoTokenRequired);
+		QVERIFY2(setupError.isEmpty(), qPrintable(setupError));
+
 		bool created = m_authorizationController.CreateSuperuser(s_superuserPassword);
 		QVERIFY2(created, "Failed to create superuser");
 
@@ -78,6 +84,15 @@ void CAuthClientSdkTest::SuperuserExistsTest()
 		qDebug() << "Superuser already exists — trying to recreate (should fail)";
 		bool created = m_authorizationController.CreateSuperuser(s_superuserPassword);
 		QVERIFY(!created);
+
+		// The overload with the setup token gives the reason of the refusal
+		QString createError;
+		QVERIFY(!m_authorizationController.CreateSuperuser(s_superuserPassword, QByteArray(), createError));
+		QVERIFY(!createError.isEmpty());
+		QVERIFY(!m_authorizationController.IsSetupTokenRequired());
+		QString setupError;
+		QCOMPARE(m_authorizationController.GetSetupStatus(setupError), SetupStatus::SuperuserExists);
+		QVERIFY2(setupError.isEmpty(), qPrintable(setupError));
 	}
 	else{
 		qWarning("Superuser status is Unknown — skipping create test");

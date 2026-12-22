@@ -27,6 +27,11 @@ feasible, free of charge and separate from feature releases. The supported versi
 
 ### Added
 
+- `AuthClientSdk`: `IsSetupTokenRequired()`, `GetSetupStatus(errorMessage)` and
+  `CreateSuperuser(password, setupToken, errorMessage)` for servers that require a one-time setup token to create the
+  superuser (ImtCore #1340); `GetSetupStatus()` also reports why the status could not be determined, e.g. when the
+  server could not issue its token. The login window of the SDK asks for the token by itself. The new methods are declared at the end of `CAuthorizationController`, so the existing virtual
+  methods keep their place.
 - Every build writes its SBOM (SPDX 2.3) with the exact versions of all components, ImtCore and ACF included;
   the CMake build collects them, release builds (`PUMA_SBOM_STRICT=ON`) fail if a version is missing. See
   [Security/Sbom.md](Security/Sbom.md).

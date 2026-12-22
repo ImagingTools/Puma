@@ -22,7 +22,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation CreateSuperuser { CreateSuperuser(input: { password: \"{{su_password}}\", mail: \"su@imagingtools.local\", name: \"Super User\" }) { success message } }",
+                                "query": "mutation CreateSuperuser { CreateSuperuser(input: { password: \"{{su_password}}\", mail: \"su@imagingtools.local\", name: \"Super User\"{{setup_token_input}} }) { success message } }",
                                 "variables": ""
                             }
                         }
@@ -38,7 +38,14 @@
                                     "if (!pm.environment.get('su_login')) { pm.environment.set('su_login', 'su'); }",
                                     "if (!pm.environment.get('su_password')) { pm.environment.set('su_password', 'Su_ImtCore_2026!'); }",
                                     "pm.environment.set('fixture_run', pm.variables.replaceIn('{{$guid}}').replace(/-/g, ''));",
-                                    "['a_owner', 'b_owner', 'a_member', 'outsider'].forEach(function (name) { pm.environment.set(name + '_login', name + '_' + pm.environment.get('fixture_run')); });"
+                                    "['a_owner', 'b_owner', 'a_member', 'outsider'].forEach(function (name) { pm.environment.set(name + '_login', name + '_' + pm.environment.get('fixture_run')); });",
+                                    "// A server that requires a setup token to create the superuser gets it from Run-CiTests.ps1",
+                                    "// (-SetupTokenPath, passed as the variable setup_token). Without it the input stays as it was.",
+                                    "const setupToken = pm.variables.get('setup_token');",
+                                    "if (setupToken && !/^imt_stp_[A-Za-z0-9_-]{32}$/.test(setupToken)) {",
+                                    "  throw new Error('The variable setup_token does not hold a setup token');",
+                                    "}",
+                                    "pm.variables.set('setup_token_input', setupToken ? ', setupToken: \"' + setupToken + '\"' : '');"
                                 ],
                                 "_lastExecutionId": "358cd013-3650-4344-84d6-2c7ca8d28915"
                             }

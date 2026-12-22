@@ -39,6 +39,15 @@ Minimal run:
 newman run Tenant_System_Full.postman_collection.json -e Tenant_System_Full.postman_environment.json
 ```
 
+### Setup token
+
+A server that requires the one-time setup token to create the superuser (ImtCore `Docs/Security/SetupToken.md`)
+refuses `CreateSuperuser` without it. `Run-CiTests.ps1` and `Run-CiTests-Sqlite.ps1` take the token file of the
+server with `-SetupTokenPath` (default: the `SETUP_TOKEN_PATH` environment variable) and give the token to newman as
+`setup_token`; the bootstrap requests of both collections add it to `CreateSuperuser`, and `ws/ws-subscriptions.js`
+reads the same file (`--setup-token-file`, or `SETUP_TOKEN_PATH`). By hand: `--env-var setup_token=imt_stp_...`.
+Once the superuser exists the server removes the file, and no token is sent; without a file nothing changes.
+
 ### Access changes (`ws/ws-access-change.js`)
 
 Run with the usual lifetimes, before the short sessions. A user holding a role gets a right added to the role, loses it, then loses the role: each change applies to the very next request of the same token (no waiting, no polling), and the subscription `OnAccessChanged` of the session is told of it. A role the user does not hold tells nothing. With `--product-http`, `--product-ws`, `--product`, `--product-right`, `--product-check` and `--product-check-command` the same runs at the server of a product (ProLife runs it so).

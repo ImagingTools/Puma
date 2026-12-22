@@ -49,7 +49,9 @@ lib.runSuite({ name: 'Contract load seed', className: 'ContractsLoadSeed', junit
 	const existing = sql(`SELECT to_regclass('"LoadFixture"') IS NOT NULL`);
 	assert.equal(existing[0][0], 'f', 'The database is seeded already: measure it with run.js or drop it');
 
-	const created = await lib.gql(`mutation { CreateSuperuser(input: { password: ${str(lib.suPassword)}, mail: "su@imagingtools.local", name: "Super User" }) { success message } }`);
+	// A server that requires a setup token gets the one of its file (--setup-token-file or SETUP_TOKEN_PATH, see ws-lib.js)
+	const setupTokenInput = lib.setupToken ? `, setupToken: ${str(lib.setupToken)}` : '';
+	const created = await lib.gql(`mutation { CreateSuperuser(input: { password: ${str(lib.suPassword)}, mail: "su@imagingtools.local", name: "Super User"${setupTokenInput} }) { success message } }`);
 	assert.equal(created.errors, undefined, JSON.stringify(created.errors));
 	const auth = await lib.login(lib.suLogin, lib.suPassword);
 	const su = { product: 'Puma', token: auth.token };
