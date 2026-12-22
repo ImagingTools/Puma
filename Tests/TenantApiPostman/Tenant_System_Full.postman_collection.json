@@ -3993,12 +3993,8 @@
                             "script": {
                                 "type": "text/javascript",
                                 "exec": [
-                                    "// Space out re-polls. The Postman sandbox has no sleep primitive and",
-                                    "// newman's --delay-request would slow the whole 393-request suite, so a",
-                                    "// short bounded busy-wait is used, and only on actual retries.",
                                     "if (parseInt(pm.environment.get('docWaitAttempt_aMember') || '0', 10) > 0) {",
-                                    "    const until = Date.now() + 150;",
-                                    "    while (Date.now() < until) { /* spin */ }",
+                                    "    setTimeout(() => {}, 150);",
                                     "}"
                                 ]
                             }
@@ -8022,8 +8018,7 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "if (parseInt(pm.environment.get('docWaitAttempt_revokeMatrix') || '0', 10) > 0) {",
-                                    "    const until = Date.now() + 150;",
-                                    "    while (Date.now() < until) { /* spin */ }",
+                                    "    setTimeout(() => {}, 150);",
                                     "}"
                                 ]
                             }
@@ -9089,7 +9084,7 @@
                                     "  pm.expect(pm.environment.get('permReadX'), 'fixture permReadX missing').to.be.a('string').and.not.empty;",
                                     "  pm.expect(!!(json.errors && json.errors.length), 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.eql(false);",
                                     "  pm.expect(Array.isArray(payload && payload.permissions), 'GetPermissions payload: ' + JSON.stringify(payload)).to.eql(true);",
-                                    "  pm.expect(payload.permissions.slice().sort()).to.eql(['/Administration/Users/ViewPage', '/Administration/Users/View', '/Administration/Users/Edit/Add', '/Administration/Users/Edit/Change', '/Administration/Users/Edit/Remove', '/Administration/Roles/ViewPage', '/Administration/Roles/View', '/Administration/Roles/Edit/Add', '/Administration/Roles/Edit/Change', '/Administration/Roles/Edit/Remove', '/Administration/Groups/ViewPage', '/Administration/Groups/View', '/Administration/Groups/Edit/Add', '/Administration/Groups/Edit/Change', '/Administration/Groups/Edit/Remove', '/Administration/Users/Revisions/View', '/Administration/Roles/Revisions/View', '/Administration/Groups/Revisions/View'].concat(['/OrganizationManagement/View', '/OrganizationManagement/ViewPage']).sort());",
+                                    "  pm.expect(payload.permissions.slice().sort()).to.eql(['/Administration/Users/ViewPage', '/Administration/Users/View', '/Administration/Users/Edit/Add', '/Administration/Users/Edit/Change', '/Administration/Users/Edit/Remove', '/Administration/Roles/ViewPage', '/Administration/Roles/View', '/Administration/Roles/Edit/Add', '/Administration/Roles/Edit/Change', '/Administration/Roles/Edit/Remove', '/Administration/Groups/ViewPage', '/Administration/Groups/View', '/Administration/Groups/Edit/Add', '/Administration/Groups/Edit/Change', '/Administration/Groups/Edit/Remove', '/Administration/Users/Revisions/View', '/Administration/Roles/Revisions/View', '/Administration/Groups/Revisions/View', '/Administration/Assistant/ViewPage', '/Administration/Assistant/View', '/Administration/Assistant/Edit', '/Administration/Assistant/RollbackAny'].concat(['/OrganizationManagement/View', '/OrganizationManagement/ViewPage']).sort());",
                                     "});"
                                 ]
                             }
@@ -10452,11 +10447,8 @@
                             "script": {
                                 "type": "text/javascript",
                                 "exec": [
-                                    "// See \"Wait for A member document load\" for why this busy-waits instead",
-                                    "// of a real sleep, and only on actual retries.",
                                     "if (parseInt(pm.environment.get('docWaitAttempt_userRepr') || '0', 10) > 0) {",
-                                    "    const until = Date.now() + 150;",
-                                    "    while (Date.now() < until) { /* spin */ }",
+                                    "    setTimeout(() => {}, 150);",
                                     "}"
                                 ]
                             }
@@ -10609,11 +10601,8 @@
                             "script": {
                                 "type": "text/javascript",
                                 "exec": [
-                                    "// See \"Wait for A member document load\" for why this busy-waits instead",
-                                    "// of a real sleep, and only on actual retries.",
                                     "if (parseInt(pm.environment.get('docWaitAttempt_groupRepr') || '0', 10) > 0) {",
-                                    "    const until = Date.now() + 150;",
-                                    "    while (Date.now() < until) { /* spin */ }",
+                                    "    setTimeout(() => {}, 150);",
                                     "}"
                                 ]
                             }
@@ -18618,8 +18607,7 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "if (parseInt(pm.environment.get('docWaitAttempt_urtiMember') || '0', 10) > 0) {",
-                                    "    const until = Date.now() + 150;",
-                                    "    while (Date.now() < until) { /* spin */ }",
+                                    "    setTimeout(() => {}, 150);",
                                     "}"
                                 ]
                             }
@@ -18924,8 +18912,7 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "if (parseInt(pm.environment.get('docWaitAttempt_urtiB') || '0', 10) > 0) {",
-                                    "    const until = Date.now() + 150;",
-                                    "    while (Date.now() < until) { /* spin */ }",
+                                    "    setTimeout(() => {}, 150);",
                                     "}"
                                 ]
                             }
@@ -26951,8 +26938,7 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "if (parseInt(pm.environment.get('docWaitAttempt_orgX') || '0', 10) > 0) {",
-                                    "    const until = Date.now() + 150;",
-                                    "    while (Date.now() < until) { /* spin */ }",
+                                    "    setTimeout(() => {}, 150);",
                                     "}"
                                 ]
                             }
@@ -29826,8 +29812,7 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "if (parseInt(pm.environment.get('docWaitAttempt_audTransfer') || '0', 10) > 0) {",
-                                    "    const until = Date.now() + 150;",
-                                    "    while (Date.now() < until) { /* spin */ }",
+                                    "    setTimeout(() => {}, 150);",
                                     "}"
                                 ]
                             }
@@ -31487,8 +31472,7 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "if (parseInt(pm.environment.get('docWaitAttempt_audRole') || '0', 10) > 0) {",
-                                    "    const until = Date.now() + 150;",
-                                    "    while (Date.now() < until) { /* spin */ }",
+                                    "    setTimeout(() => {}, 150);",
                                     "}"
                                 ]
                             }
@@ -32021,8 +32005,7 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "if (parseInt(pm.environment.get('docWaitAttempt_audGroup') || '0', 10) > 0) {",
-                                    "    const until = Date.now() + 150;",
-                                    "    while (Date.now() < until) { /* spin */ }",
+                                    "    setTimeout(() => {}, 150);",
                                     "}"
                                 ]
                             }
@@ -36275,7 +36258,7 @@
                             "script": {
                                 "type": "text/javascript",
                                 "exec": [
-                                    "if (parseInt(pm.environment.get('docWaitAttempt_scS1DocId') || '0', 10) > 0){ const until = Date.now() + 150; while (Date.now() < until){} }"
+                                    "if (parseInt(pm.environment.get('docWaitAttempt_scS1DocId') || '0', 10) > 0){ setTimeout(() => {}, 150); }"
                                 ]
                             }
                         },
@@ -37373,7 +37356,7 @@
                             "script": {
                                 "type": "text/javascript",
                                 "exec": [
-                                    "if (parseInt(pm.environment.get('docWaitAttempt_scDsOwnerDocId') || '0', 10) > 0){ const until = Date.now() + 150; while (Date.now() < until){} }"
+                                    "if (parseInt(pm.environment.get('docWaitAttempt_scDsOwnerDocId') || '0', 10) > 0){ setTimeout(() => {}, 150); }"
                                 ]
                             }
                         },
@@ -74576,6 +74559,166 @@
                             "mode": "graphql",
                             "graphql": {
                                 "query": "query GetContractEvents { GetContractEvents(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC1Id}}\" }) { events { eventType userId } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC The journal of C1 a record at a time",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetContractEvents : null;",
+                                    "pm.test(\"GetContractEvents answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('one record of several', function () { pm.expect(payload.events, JSON.stringify(payload)).to.have.lengthOf(1); pm.expect(payload.totalCount).to.be.above(2); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetContractEvents { GetContractEvents(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC1Id}}\", offset: 0, count: 1 }) { totalCount events { eventType time } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC The journal of C1 narrowed to the answers",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetContractEvents : null;",
+                                    "pm.test(\"GetContractEvents answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('the two answers only', function () { const types = (payload.events || []).map(function (e) { return e.eventType; }).sort(); pm.expect(types, JSON.stringify(payload)).to.eql(['TermsAccepted', 'TermsDeclined']); pm.expect(payload.totalCount).to.eql(2); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetContractEvents { GetContractEvents(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC1Id}}\", eventTypes: [TermsAccepted, TermsDeclined] }) { totalCount events { eventType } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC The journal of C1 narrowed to the reminders as the GUI asks",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetContractEvents : null;",
+                                    "pm.test(\"GetContractEvents answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('reminders only', function () { const types = (payload.events || []).map(function (e) { return e.eventType; }); pm.expect(types.length, JSON.stringify(payload)).to.be.above(0); pm.expect(types.every(function (t) { return t === 'ReminderSent'; }), JSON.stringify(types)).to.eql(true); pm.expect(payload.totalCount).to.eql(types.length); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetContractEvents { GetContractEvents(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC1Id}}\", eventTypes: [\"ReminderSent\"], offset: 0, count: 50 }) { totalCount events { eventType } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "GC The journal of C1 behind its end",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetContractEvents : null;",
+                                    "pm.test(\"GetContractEvents answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('no records, the count stays', function () { pm.expect(payload.events || [], JSON.stringify(payload)).to.have.lengthOf(0); pm.expect(payload.totalCount).to.be.above(2); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{gcAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetContractEvents { GetContractEvents(input: { tenantId: \"{{gcXId}}\", contractId: \"{{gcC1Id}}\", offset: 100000, count: 50 }) { totalCount events { eventType } errorMessage } }",
                                 "variables": ""
                             }
                         },

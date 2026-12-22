@@ -2,7 +2,7 @@
 // A change of the permissions of a user applies at once: at Puma the next request of its session is answered with the new
 // ones, at a product server within a moment (its caches follow the notification of Puma), and the session hears of the change (OnAccessChanged), granted or taken. At Puma and, with --product-http, at a product server.
 const crypto = require('crypto');
-const http = require('http');
+const { postLocal: post } = require('../../PumaTestKit/graphql');
 const lib = require('./ws-lib.js');
 const { SubscriptionSession, gqlString, assert, delay, test, runSuite } = lib;
 
@@ -29,22 +29,6 @@ if (argument('product-http', '')) {
 
 // The changed access reaches the session within this time
 const accessChangeWaitMs = 3000;
-
-function post(target, query, token) {
-	return new Promise((resolve, reject) => {
-		const body = JSON.stringify({ query });
-		const headers = { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body), productId: target.productId };
-		if (token) { headers['x-authentication-token'] = token; }
-		const req = http.request({ hostname: 'localhost', port: target.port, path: target.path, method: 'POST', headers }, (res) => {
-			let data = '';
-			res.on('data', (c) => { data += c; });
-			res.on('end', () => { let json = null; try { json = data ? JSON.parse(data) : null; } catch (e) {} resolve({ status: res.statusCode, json, raw: data }); });
-		});
-		req.on('error', reject);
-		req.write(body);
-		req.end();
-	});
-}
 
 async function signIn(target, login, password) {
 	const res = await post(target, `query Authorization { Authorization(input: { login: ${gqlString(login)}, password: ${gqlString(password)}, productId: ${gqlString(target.productId)} }) { userId token } }`);
