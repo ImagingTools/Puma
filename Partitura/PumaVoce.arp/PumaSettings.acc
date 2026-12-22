@@ -617,6 +617,7 @@
         <Component ExportedId="LdapGroupFilter" ComponentId="LdapGroupFilter"/>
         <Component ExportedId="LdapGroupNameFilter" ComponentId="LdapGroupNameFilter"/>
         <Component ExportedId="LdapGroupSynchronizationEnabled" ComponentId="LdapGroupSynchronizationEnabled"/>
+        <Component ExportedId="ConnectionCodesEnabledParam" ComponentId="Security/ConnectionCodesEnabled"/>
         <Component ExportedId="MaxPasswordAge" ComponentId="Security/MaxPasswordAge"/>
         <Component ExportedId="MinPasswordAge" ComponentId="Security/MinPasswordAge"/>
         <Component ExportedId="MinPasswordLength" ComponentId="Security/MinPasswordLength"/>

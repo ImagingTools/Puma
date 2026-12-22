@@ -8,7 +8,9 @@
         </VersionInfos>
     </AcfHeader>
     <PositionMap>
+        <Element ComponentName="ConnectionCodesEnabled" X="1175" Y="375" Note=""/>
         <Element ComponentName="ExemptClients" X="925" Y="375" Note=""/>
+        <Element ComponentName="Organizations" X="1175" Y="225" Note=""/>
         <Element ComponentName="PasswordPolicy" X="425" Y="225" Note=""/>
         <Element ComponentName="RequestLimit" X="675" Y="225" Note=""/>
         <Element ComponentName="RequestRateLimitEnabled" X="425" Y="375" Note=""/>
