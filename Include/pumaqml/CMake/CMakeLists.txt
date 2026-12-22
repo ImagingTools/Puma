@@ -7,7 +7,7 @@ set(buildwebdir ${PUMADIR_BUILD}/AuxInclude/Web)
 
 if(DEFINED WEB_COMPILE AND WEB_COMPILE)
 	# overridden by JQML_VERSION and JQML_WEB_ALL_VERSIONS
-	set(jqmlversion "v4")
+	set(jqmlversion "v5")
 	set(jqmlallversions OFF)
 
 	set(resname "puma")
