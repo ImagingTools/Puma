@@ -54,6 +54,9 @@
                     <AttributeInfo Id="Settings" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="SettingsFilePath" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/SettingsFile"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="SettingsRepresentationController" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettingsRepresentation"/>
                     </AttributeInfo>
@@ -88,6 +91,9 @@
                     </AttributeInfo>
                     <AttributeInfo Id="RuntimeStatus" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="Application/RuntimeStatus"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="SettingsFromCommandLine" Type="Boolean" ExportId="">
+                        <Data IsEnabled="true" Value="true"/>
                     </AttributeInfo>
                     <AttributeInfo Id="VersionInfo" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="VersionInfo"/>

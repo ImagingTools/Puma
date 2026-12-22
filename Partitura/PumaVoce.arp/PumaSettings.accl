@@ -33,6 +33,7 @@
         <Element ComponentName="ServerTokens" X="1250" Y="325" Note=""/>
         <Element ComponentName="ServerTokensEnabled" X="1250" Y="450" Note=""/>
         <Element ComponentName="Sessions" X="1050" Y="325" Note=""/>
+        <Element ComponentName="SettingsFile" X="550" Y="775" Note=""/>
         <Element ComponentName="SmtpServerParams" X="650" Y="850" Note=""/>
     </PositionMap>
     <EmbeddedRegistries/>

@@ -276,6 +276,9 @@
                     <AttributeInfo Id="DefaultPath" Type="String" ExportId="SettingsFilePath">
                         <Data IsEnabled="true" Value="Puma/Puma Server/PumaServerSettings.xml"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="FilePath" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="SettingsFile"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="LocationType" Type="Integer" ExportId="">
                         <Data IsEnabled="true" Value="104"/>
                     </AttributeInfo>
@@ -579,6 +582,9 @@
                     <AttributeInfo Id="FindArchiveInFolder" Type="Boolean" ExportId="FindSettingsResourcesInFolder">
                         <Data IsEnabled="true" Value="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="FromCommandLine" Type="Boolean" ExportId="SettingsFromCommandLine">
+                        <Data IsEnabled="true" Value="false"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="LegacyFilePath" Type="String" ExportId="SettingsFilePath">
                         <Data IsEnabled="true" Value="Puma/Puma Server/PumaServerSettings.xml"/>
                     </AttributeInfo>
@@ -685,6 +691,24 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
+        <Element Id="SettingsFile" PackageId="ImtSettingsPck" ComponentId="SettingsFilePath">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultPath" Type="String" ExportId="SettingsFilePath">
+                        <Data IsEnabled="true" Value="Puma/Puma Server/PumaServerSettings.xml"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="FromCommandLine" Type="Boolean" ExportId="SettingsFromCommandLine">
+                        <Data IsEnabled="true" Value="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="PathType" Type="Integer" ExportId="">
+                        <Data IsEnabled="true" Value="1"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ReferencePath" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="CompanyDataLocation"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
         <Element Id="SmtpServerParams" PackageId="ImtHttpServerVoce" ComponentId="SmtpServerParams">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
@@ -733,6 +757,7 @@
         <Component ExportedId="SessionLifetime" ComponentId="Sessions/SessionLifetime"/>
         <Component ExportedId="ScriptedSettings" ComponentId="ScriptedSettings"/>
         <Component ExportedId="SecretStore" ComponentId="Secrets/SecretStore"/>
+        <Component ExportedId="SettingsFile" ComponentId="SettingsFile"/>
         <Component ExportedId="SmtpPasswordParam" ComponentId="SmtpServerParams/SmtpPasswordParam"/>
         <Component ExportedId="SmtpPortParam" ComponentId="SmtpServerParams/SmtpPortParam"/>
         <Component ExportedId="SmtpServerAddressParam" ComponentId="SmtpServerParams/SmtpServerAddressParam"/>
