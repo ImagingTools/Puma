@@ -61,6 +61,28 @@
 			]
 		},
 		{
+			"id": "Log",
+			"name": "Log",
+			"type": "group",
+			"parameters": [
+				{
+					"id": "TracingLevel",
+					"name": "Tracing level",
+					"description": "How much the server writes about its work into the log: Off keeps only warnings and errors",
+					"type": "enum",
+					"default": "off",
+					"legacyPath": "Log/TracingLevel",
+					"legacyAttribute": "TracingLevel",
+					"options": [
+						{ "id": "off", "name": "Off", "value": -1 },
+						{ "id": "operations", "name": "Main operations", "value": 0 },
+						{ "id": "steps", "name": "Detailed steps", "value": 1 },
+						{ "id": "details", "name": "All details", "value": 2 }
+					]
+				}
+			]
+		},
+		{
 			"id": "Sessions",
 			"name": "Sessions",
 			"type": "group",
