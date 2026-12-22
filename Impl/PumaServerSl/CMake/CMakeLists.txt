@@ -17,8 +17,9 @@ include(${ACFDIR}/Config/CMake/CustomBuild.cmake)
 include(${ACFDIR}/Config/CMake/ApplicationConfig.cmake)
 
 # Settings resources of the service, PumaServerSl.settingsResources.zip next to the binary: SettingsConfigurator.qml
-# (Agentino gets the path of the settings file, the connections and the tracing level of the service from it) and the
-# main QML of the GUI of the settings, see ImtCore/Config/CMake/SettingsResources.cmake.
+# (Agentino gets the path of the settings file, the connections and the tracing level of the service from it), the
+# main QML of the GUI of the settings and the schema of a part of the settings (sessions, database password),
+# see ImtCore/Config/CMake/SettingsResources.cmake.
 set(settingsResourcesInstall "")
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 	set(settingsResourcesInstall INSTALL_DESTINATION bin INSTALL_COMPONENT ${PROJECT_NAME})
@@ -32,6 +33,7 @@ imt_add_settings_resources(
 	APPLICATION_ELEMENT Application
 	CONNECTIONS_ELEMENT ConnectionCollection
 	VIEW_QML "${PROJECT_SOURCE_DIR}/../../PumaServerConfigurator/Qml/PumaServerConfigurator.qml"
+	SETTINGS_SCHEMA "${PROJECT_SOURCE_DIR}/../../../Partitura/PumaVoce.arp/PumaSettings.schema.json"
 	OUTPUT_DIR "${AUX_INCLUDE_DIR}/${PROJECT_NAME}/SettingsResources"
 	${settingsResourcesInstall}
 )
@@ -50,6 +52,7 @@ if(WEB_COMPILE)
 endif()
 
 target_link_libraries(PumaServerSl PRIVATE
+	ImtCore::imtsettings
 	pumaqml
 	PumaLoc
 	ImtCore::imtstyle

@@ -29,6 +29,7 @@ if(WEB_COMPILE)
 endif()
 
 target_link_libraries(PumaServerSlTest PRIVATE
+	ImtCore::imtsettings
 	pumaqml
 	PumaLoc
 	ImtCore::imtstyle

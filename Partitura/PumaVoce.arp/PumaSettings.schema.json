@@ -1,0 +1,52 @@
+{
+	"schemaVersion": 1,
+	"file": "Puma/Puma Server/PumaServerSettings.json",
+	"legacyFile": "Puma/Puma Server/PumaServerSettings.xml",
+	"secretStore": {
+		"storeFile": "Secrets/secrets.json",
+		"masterKeyFile": "Keys/master.key"
+	},
+	"parameters": [
+		{
+			"id": "Database",
+			"name": "Database",
+			"type": "group",
+			"parameters": [
+				{
+					"id": "DatabasePassword",
+					"name": "Database password",
+					"description": "Kept in the secret store of the server; empty keeps the current password",
+					"type": "password",
+					"secret": "database/password"
+				}
+			]
+		},
+		{
+			"id": "Sessions",
+			"name": "Sessions",
+			"type": "group",
+			"parameters": [
+				{
+					"id": "AccessTokenLifetime",
+					"name": "Access token lifetime (s)",
+					"description": "Seconds an access token is valid; the client refreshes it with its session",
+					"type": "integer",
+					"default": 3600,
+					"min": 1,
+					"max": 31536000,
+					"legacyPath": "Sessions/AccessTokenLifetime"
+				},
+				{
+					"id": "SessionLifetime",
+					"name": "Session lifetime (s)",
+					"description": "Seconds a session lives after its last refresh; then the user signs in again",
+					"type": "integer",
+					"default": 86400,
+					"min": 1,
+					"max": 31536000,
+					"legacyPath": "Sessions/SessionLifetime"
+				}
+			]
+		}
+	]
+}

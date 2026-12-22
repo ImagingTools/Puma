@@ -25,6 +25,7 @@ include(${IMTCOREDIR}/Config/CMake/Quazip.cmake)
 include(${ACFDIR}/Config/CMake/DeployQt.cmake)
 
 target_link_libraries(PumaServerConfigurator PRIVATE
+	ImtCore::imtsettings
 	pumaqml
 	PumaLoc
 	ImtCore::imtcontrolsqml
