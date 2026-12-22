@@ -21,7 +21,7 @@
         <Interface InterfaceId="imtdb::IDatabaseEngine" ComponentId="PumaHandlersTest"/>
         <Interface InterfaceId="imtgql::IGqlRequestHandler" ComponentId="PumaHandlersTest"/>
         <Interface InterfaceId="imtgql::IGqlRequestProvider" ComponentId="PumaHandlersTest"/>
-        <Interface InterfaceId="imtrest::IRequestServlet" ComponentId="PumaHandlersTest"/>
+        <Interface InterfaceId="imthttp::IRequestServlet" ComponentId="PumaHandlersTest"/>
     </ExportedInterfaces>
     <ExportedComponents/>
 </Acf>

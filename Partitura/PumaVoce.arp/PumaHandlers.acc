@@ -267,7 +267,7 @@
     <ExportedInterfaces>
         <Interface InterfaceId="imtgql::IGqlRequestHandler" ComponentId="RootDataController"/>
         <Interface InterfaceId="imtgql::IGqlRequestProvider" ComponentId="StandardGraphQlHandlers"/>
-        <Interface InterfaceId="imtrest::IRequestServlet" ComponentId="StandardGraphQlHandlers"/>
+        <Interface InterfaceId="imthttp::IRequestServlet" ComponentId="StandardGraphQlHandlers"/>
     </ExportedInterfaces>
     <ExportedComponents>
         <Component ExportedId="PasswordPolicy" ComponentId="RootDataController/PasswordPolicy"/>
