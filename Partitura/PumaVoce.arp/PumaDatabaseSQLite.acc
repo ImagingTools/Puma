@@ -85,6 +85,24 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
+        <Element Id="AuditLog" PackageId="ImtUserAdministrationVoce" ComponentId="AuditLog">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DatabaseEngine" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="DatabaseEngine"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="TracingConfiguration">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="VersionInfo" Type="Reference" ExportId="VersionInfo">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
     </ElementsList>
     <EmbeddedRegistriesList/>
     <ExportedInterfaces>
@@ -92,6 +110,7 @@
         <Interface InterfaceId="imtdb::IDatabaseServerConnectionChecker" ComponentId="DatabaseEngine"/>
     </ExportedInterfaces>
     <ExportedComponents>
+        <Component ExportedId="AuditLog" ComponentId="AuditLog"/>
         <Component ExportedId="DatabaseEngine" ComponentId="DatabaseEngine"/>
         <Component ExportedId="ProductRepository" ComponentId="ProductRepository"/>
         <Component ExportedId="SnapshotRepository" ComponentId="SnapshotRepository"/>

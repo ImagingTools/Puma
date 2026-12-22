@@ -9385,7 +9385,7 @@
                                     "});",
                                     "pm.test('The organization tree offers exactly its leaves, by full path', function(){",
                                     "  const entryIds = ((groups && groups[0] && groups[0].entries) || []).map(function(e){ return e.permissionId; }).sort();",
-                                    "  pm.expect(entryIds).to.eql([\"/OrganizationManagement/Connections/Edit/Connect\",\"/OrganizationManagement/Connections/Edit/Remove\",\"/OrganizationManagement/Connections/View\",\"/OrganizationManagement/Connections/ViewCode\",\"/OrganizationManagement/ContractTypes/Edit\",\"/OrganizationManagement/Contracts/Approve\",\"/OrganizationManagement/Contracts/Distribute\",\"/OrganizationManagement/Contracts/Edit\",\"/OrganizationManagement/Contracts/Give\",\"/OrganizationManagement/Contracts/Sign\",\"/OrganizationManagement/Contracts/View\",\"/OrganizationManagement/Directory/Edit\",\"/OrganizationManagement/Documents/Transfer\",\"/OrganizationManagement/Edit/ChangeDescription\",\"/OrganizationManagement/Edit/ChangeName\",\"/OrganizationManagement/Groups/Edit/Add\",\"/OrganizationManagement/Groups/Edit/Change\",\"/OrganizationManagement/Groups/Edit/Remove\",\"/OrganizationManagement/Groups/View\",\"/OrganizationManagement/Members/Edit/Add\",\"/OrganizationManagement/Members/Edit/Change\",\"/OrganizationManagement/Members/Edit/ChangeRole\",\"/OrganizationManagement/Members/Edit/Exclude\",\"/OrganizationManagement/Members/Edit/Invite\",\"/OrganizationManagement/Members/View\",\"/OrganizationManagement/PartyRoles/Edit\",\"/OrganizationManagement/Permissions/Change\",\"/OrganizationManagement/Permissions/View\",\"/OrganizationManagement/Roles/Edit/Add\",\"/OrganizationManagement/Roles/Edit/Change\",\"/OrganizationManagement/Roles/Edit/Remove\",\"/OrganizationManagement/Roles/View\"]);",
+                                    "  pm.expect(entryIds).to.eql([\"/OrganizationManagement/Audit/View\",\"/OrganizationManagement/Audit/ViewSecurity\",\"/OrganizationManagement/Connections/Edit/Connect\",\"/OrganizationManagement/Connections/Edit/Remove\",\"/OrganizationManagement/Connections/View\",\"/OrganizationManagement/Connections/ViewCode\",\"/OrganizationManagement/ContractTypes/Edit\",\"/OrganizationManagement/Contracts/Approve\",\"/OrganizationManagement/Contracts/Distribute\",\"/OrganizationManagement/Contracts/Edit\",\"/OrganizationManagement/Contracts/Give\",\"/OrganizationManagement/Contracts/Sign\",\"/OrganizationManagement/Contracts/View\",\"/OrganizationManagement/Directory/Edit\",\"/OrganizationManagement/Documents/Transfer\",\"/OrganizationManagement/Edit/ChangeDescription\",\"/OrganizationManagement/Edit/ChangeName\",\"/OrganizationManagement/Groups/Edit/Add\",\"/OrganizationManagement/Groups/Edit/Change\",\"/OrganizationManagement/Groups/Edit/Remove\",\"/OrganizationManagement/Groups/View\",\"/OrganizationManagement/Members/Edit/Add\",\"/OrganizationManagement/Members/Edit/Change\",\"/OrganizationManagement/Members/Edit/ChangeRole\",\"/OrganizationManagement/Members/Edit/Exclude\",\"/OrganizationManagement/Members/Edit/Invite\",\"/OrganizationManagement/Members/View\",\"/OrganizationManagement/PartyRoles/Edit\",\"/OrganizationManagement/Permissions/Change\",\"/OrganizationManagement/Permissions/View\",\"/OrganizationManagement/Roles/Edit/Add\",\"/OrganizationManagement/Roles/Edit/Change\",\"/OrganizationManagement/Roles/Edit/Remove\",\"/OrganizationManagement/Roles/View\"]);",
                                     "});"
                                 ],
                                 "_lastExecutionId": "new-uuid-001"
@@ -77517,6 +77517,3000 @@
                             "mode": "graphql",
                             "graphql": {
                                 "query": "mutation RemoveElements { RemoveElements(input: { collectionId: \"Tenants\", elementIds: [\"{{gcXId}}\", \"{{gcYId}}\"] }) { success } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "36 Organization access",
+            "description": "Roles and groups are opened and saved as documents only where they belong; each field of an organization is changed by its own right; the changes are in the audit log.",
+            "item": [
+                {
+                    "name": "OA Sign in SU",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const run = pm.variables.replaceIn('{{$timestamp}}');",
+                                    "pm.environment.set('oaRun', run);",
+                                    "['X', 'Y'].forEach(function (l) { pm.environment.set('oa' + l + 'Name', 'OA ' + l + ' ' + run); });",
+                                    "['W', 'P'].forEach(function (l) { pm.environment.set('oa' + l + 'Login', 'oa' + l.toLowerCase() + run); });",
+                                    "pm.environment.set('oaPassword', 'OaMember_2026!');",
+                                    "pm.environment.set(\"oaRoleX\", pm.variables.replaceIn('{{$guid}}'));",
+                                    "pm.environment.set(\"oaGroupX\", pm.variables.replaceIn('{{$guid}}'));",
+                                    "pm.environment.set(\"oaRoleY\", pm.variables.replaceIn('{{$guid}}'));",
+                                    "pm.environment.set(\"oaGroupY\", pm.variables.replaceIn('{{$guid}}'));",
+                                    "pm.environment.set(\"oaRoleP\", pm.variables.replaceIn('{{$guid}}'));",
+                                    "pm.environment.set(\"oaGroupP\", pm.variables.replaceIn('{{$guid}}'));",
+                                    "pm.environment.set(\"oaRoleAdmin\", pm.variables.replaceIn('{{$guid}}'));",
+                                    "pm.environment.set(\"oaWUser\", pm.variables.replaceIn('{{$guid}}'));",
+                                    "pm.environment.set(\"oaPUser\", pm.variables.replaceIn('{{$guid}}'));"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.Authorization : null;",
+                                    "pm.test(\"Authorization answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"oaSuToken\", payload.token); }",
+                                    "pm.test('signed in', function () { pm.expect(payload.token).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query Authorization { Authorization(input: { login: \"{{su_login}}\", password: \"{{su_password}}\", productId: \"{{product_id}}\" }) { userId token } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA SU creates X",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.CreateTenant : null;",
+                                    "pm.test(\"CreateTenant answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"oaXId\", payload.tenantId); }",
+                                    "pm.test('created', function () { pm.expect(payload.tenantId, JSON.stringify(payload)).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaSuToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation CreateTenant { CreateTenant(input: { name: \"{{oaXName}}\", description: \"Organization access\", ownerId: \"{{a_owner_user_id}}\" }) { tenantId errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA SU creates Y",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.CreateTenant : null;",
+                                    "pm.test(\"CreateTenant answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"oaYId\", payload.tenantId); }",
+                                    "pm.test('created', function () { pm.expect(payload.tenantId, JSON.stringify(payload)).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaSuToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation CreateTenant { CreateTenant(input: { name: \"{{oaYName}}\", description: \"Organization access\", ownerId: \"{{b_owner_user_id}}\" }) { tenantId errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA Sign in A",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.Authorization : null;",
+                                    "pm.test(\"Authorization answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"oaAToken\", payload.token); }",
+                                    "pm.test('signed in', function () { pm.expect(payload.token).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query Authorization { Authorization(input: { login: \"{{a_owner_login}}\", password: \"{{a_owner_password}}\", productId: \"{{product_id}}\" }) { userId token } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A works in X",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SelectTenant : null;",
+                                    "pm.test(\"SelectTenant answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"oaAToken\", payload.userSession ? payload.userSession.accessToken : \"\"); }",
+                                    "pm.test('works in the organization', function () { pm.expect(payload.ok, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SelectTenant { SelectTenant(input: { tenantId: \"{{oaXId}}\" }) { ok userSession { tenantId accessToken } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA Sign in B",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.Authorization : null;",
+                                    "pm.test(\"Authorization answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"oaBToken\", payload.token); }",
+                                    "pm.test('signed in', function () { pm.expect(payload.token).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query Authorization { Authorization(input: { login: \"{{b_owner_login}}\", password: \"{{b_owner_password}}\", productId: \"{{product_id}}\" }) { userId token } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA B works in Y",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SelectTenant : null;",
+                                    "pm.test(\"SelectTenant answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"oaBToken\", payload.userSession ? payload.userSession.accessToken : \"\"); }",
+                                    "pm.test('works in the organization', function () { pm.expect(payload.ok, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaBToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SelectTenant { SelectTenant(input: { tenantId: \"{{oaYId}}\" }) { ok userSession { tenantId accessToken } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A adds the role of X",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.RoleAdd : null;",
+                                    "pm.test(\"RoleAdd answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('stored', function () { pm.expect(payload.id, JSON.stringify(payload)).to.eql(pm.environment.get(\"oaRoleX\")); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation RoleAdd { RoleAdd(input: { id: \"{{oaRoleX}}\", typeId: \"Role\", productId: \"{{product_id}}\", item: { id: \"{{oaRoleX}}\", name: \"Role X {{oaRun}}\", roleId: \"OaRoleX{{oaRun}}\", productId: \"{{product_id}}\", parentRoles: [], permissions: [] } }) { id } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A adds the group of X",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GroupAdd : null;",
+                                    "pm.test(\"GroupAdd answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('stored', function () { pm.expect(payload.id, JSON.stringify(payload)).to.eql(pm.environment.get(\"oaGroupX\")); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation GroupAdd { GroupAdd(input: { id: \"{{oaGroupX}}\", typeId: \"Group\", productId: \"{{product_id}}\", item: { id: \"{{oaGroupX}}\", productId: \"{{product_id}}\", name: \"Group X {{oaRun}}\", description: \"Organization access\", roles: [], users: [], parentGroups: [] } }) { id } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA B adds the role of Y",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.RoleAdd : null;",
+                                    "pm.test(\"RoleAdd answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('stored', function () { pm.expect(payload.id, JSON.stringify(payload)).to.eql(pm.environment.get(\"oaRoleY\")); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaBToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation RoleAdd { RoleAdd(input: { id: \"{{oaRoleY}}\", typeId: \"Role\", productId: \"{{product_id}}\", item: { id: \"{{oaRoleY}}\", name: \"Role Y {{oaRun}}\", roleId: \"OaRoleY{{oaRun}}\", productId: \"{{product_id}}\", parentRoles: [], permissions: [] } }) { id } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA B adds the group of Y",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GroupAdd : null;",
+                                    "pm.test(\"GroupAdd answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('stored', function () { pm.expect(payload.id, JSON.stringify(payload)).to.eql(pm.environment.get(\"oaGroupY\")); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaBToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation GroupAdd { GroupAdd(input: { id: \"{{oaGroupY}}\", typeId: \"Group\", productId: \"{{product_id}}\", item: { id: \"{{oaGroupY}}\", productId: \"{{product_id}}\", name: \"Group Y {{oaRun}}\", description: \"Organization access\", roles: [], users: [], parentGroups: [] } }) { id } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA SU adds the role of P",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.RoleAdd : null;",
+                                    "pm.test(\"RoleAdd answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('stored', function () { pm.expect(payload.id, JSON.stringify(payload)).to.eql(pm.environment.get(\"oaRoleAdmin\")); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaSuToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation RoleAdd { RoleAdd(input: { id: \"{{oaRoleAdmin}}\", typeId: \"Role\", productId: \"{{product_id}}\", item: { id: \"{{oaRoleAdmin}}\", name: \"Role Admin {{oaRun}}\", roleId: \"OaRoleAdmin{{oaRun}}\", productId: \"{{product_id}}\", parentRoles: [], permissions: [{id: \"/Administration/Roles/View\", direct: true}, {id: \"/Administration/Roles/Edit/Add\", direct: true}, {id: \"/Administration/Roles/Edit/Change\", direct: true}, {id: \"/Administration/Groups/View\", direct: true}, {id: \"/Administration/Groups/Edit/Add\", direct: true}, {id: \"/Administration/Groups/Edit/Change\", direct: true}] } }) { id } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA SU creates P",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.UserAdd : null;",
+                                    "pm.test(\"UserAdd answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('stored', function () { pm.expect(payload.id, JSON.stringify(payload)).to.eql(pm.environment.get(\"oaPUser\")); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaSuToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation UserAdd { UserAdd(input: { id: \"{{oaPUser}}\", typeId: \"User\", productId: \"{{product_id}}\", item: { id: \"{{oaPUser}}\", productId: \"{{product_id}}\", name: \"User P\", username: \"{{oaPLogin}}\", password: \"{{oaPassword}}\", email: \"{{oaPLogin}}@oa.test\", groups: [], roles: [{id: \"{{oaRoleAdmin}}\", direct: true}], permissions: [], systemInfos: [] } }) { id } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA Sign in P",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.Authorization : null;",
+                                    "pm.test(\"Authorization answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"oaPToken\", payload.token); }",
+                                    "pm.test('signed in', function () { pm.expect(payload.token).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query Authorization { Authorization(input: { login: \"{{oaPLogin}}\", password: \"{{oaPassword}}\", productId: \"{{product_id}}\" }) { userId token } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA P adds a personal role",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.RoleAdd : null;",
+                                    "pm.test(\"RoleAdd answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('stored', function () { pm.expect(payload.id, JSON.stringify(payload)).to.eql(pm.environment.get(\"oaRoleP\")); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaPToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation RoleAdd { RoleAdd(input: { id: \"{{oaRoleP}}\", typeId: \"Role\", productId: \"{{product_id}}\", item: { id: \"{{oaRoleP}}\", name: \"Role P {{oaRun}}\", roleId: \"OaRoleP{{oaRun}}\", productId: \"{{product_id}}\", parentRoles: [], permissions: [] } }) { id } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA P adds a personal group",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GroupAdd : null;",
+                                    "pm.test(\"GroupAdd answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('stored', function () { pm.expect(payload.id, JSON.stringify(payload)).to.eql(pm.environment.get(\"oaGroupP\")); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaPToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation GroupAdd { GroupAdd(input: { id: \"{{oaGroupP}}\", typeId: \"Group\", productId: \"{{product_id}}\", item: { id: \"{{oaGroupP}}\", productId: \"{{product_id}}\", name: \"Group P {{oaRun}}\", description: \"Organization access\", roles: [], users: [], parentGroups: [] } }) { id } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A opens Role X",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.environment.set('oaWait', '0');"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.OpenDocument : null;",
+                                    "pm.test(\"OpenDocument answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"oaDoc\", payload.documentId); }",
+                                    "pm.test('opened', function () { pm.expect(payload.documentId, JSON.stringify(payload)).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation OpenDocument { OpenDocument(input: { collectionId: \"Roles\", id: \"{{oaRoleX}}\" }) { documentId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A waits for the document of Role X",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.environment.get('oaWait') !== '0') { setTimeout(function () {}, 250); }"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetRoleRepresentation : null;",
+                                    "const attempt = parseInt(pm.environment.get('oaWait'), 10);",
+                                    "if (!(payload && payload.id) && attempt < 60) {",
+                                    "  pm.environment.set('oaWait', String(attempt + 1));",
+                                    "  postman.setNextRequest(\"OA A waits for the document of Role X\");",
+                                    "} else {",
+                                    "  pm.test('loaded', function () { pm.expect(payload && payload.id, JSON.stringify(json)).to.eql(pm.environment.get(\"oaRoleX\")); });",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetRoleRepresentation { GetRoleRepresentation(input: { collectionId: \"Roles\", id: \"{{oaDoc}}\" }) { id name } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A renames Role X",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.UpdateRoleFromRepresentation : null;",
+                                    "pm.test(\"UpdateRoleFromRepresentation answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('done', function () { pm.expect(payload.status, JSON.stringify(payload)).to.eql('Success'); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation UpdateRoleFromRepresentation { UpdateRoleFromRepresentation(input: { documentId: \"{{oaDoc}}\", role: { id: \"{{oaRoleX}}\", name: \"Role X {{oaRun}} saved\", description: \"Organization access\", roleId: \"OaRoleX{{oaRun}}\", productId: \"{{product_id}}\", parentRoles: [], permissions: [], isDefault: false, isGuest: false } }) { status message } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A saves Role X",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SaveDocument : null;",
+                                    "pm.test(\"SaveDocument answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('done', function () { pm.expect(payload.status, JSON.stringify(payload)).to.eql('Success'); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SaveDocument { SaveDocument(input: { collectionId: \"Roles\", documentId: \"{{oaDoc}}\", documentName: \"\" }) { status message } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A closes Role X",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.CloseDocument : null;",
+                                    "pm.test(\"CloseDocument answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('done', function () { pm.expect(payload.status, JSON.stringify(payload)).to.eql('Success'); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation CloseDocument { CloseDocument(input: { collectionId: \"Roles\", id: \"{{oaDoc}}\" }) { status message } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA P opens Role P",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.environment.set('oaWait', '0');"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.OpenDocument : null;",
+                                    "pm.test(\"OpenDocument answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"oaDoc\", payload.documentId); }",
+                                    "pm.test('opened', function () { pm.expect(payload.documentId, JSON.stringify(payload)).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaPToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation OpenDocument { OpenDocument(input: { collectionId: \"Roles\", id: \"{{oaRoleP}}\" }) { documentId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA P waits for the document of Role P",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.environment.get('oaWait') !== '0') { setTimeout(function () {}, 250); }"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetRoleRepresentation : null;",
+                                    "const attempt = parseInt(pm.environment.get('oaWait'), 10);",
+                                    "if (!(payload && payload.id) && attempt < 60) {",
+                                    "  pm.environment.set('oaWait', String(attempt + 1));",
+                                    "  postman.setNextRequest(\"OA P waits for the document of Role P\");",
+                                    "} else {",
+                                    "  pm.test('loaded', function () { pm.expect(payload && payload.id, JSON.stringify(json)).to.eql(pm.environment.get(\"oaRoleP\")); });",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaPToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetRoleRepresentation { GetRoleRepresentation(input: { collectionId: \"Roles\", id: \"{{oaDoc}}\" }) { id name } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA P renames Role P",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.UpdateRoleFromRepresentation : null;",
+                                    "pm.test(\"UpdateRoleFromRepresentation answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('done', function () { pm.expect(payload.status, JSON.stringify(payload)).to.eql('Success'); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaPToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation UpdateRoleFromRepresentation { UpdateRoleFromRepresentation(input: { documentId: \"{{oaDoc}}\", role: { id: \"{{oaRoleP}}\", name: \"Role P {{oaRun}} saved\", description: \"Organization access\", roleId: \"OaRoleP{{oaRun}}\", productId: \"{{product_id}}\", parentRoles: [], permissions: [], isDefault: false, isGuest: false } }) { status message } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA P saves Role P",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SaveDocument : null;",
+                                    "pm.test(\"SaveDocument answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('done', function () { pm.expect(payload.status, JSON.stringify(payload)).to.eql('Success'); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaPToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SaveDocument { SaveDocument(input: { collectionId: \"Roles\", documentId: \"{{oaDoc}}\", documentName: \"\" }) { status message } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA P closes Role P",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.CloseDocument : null;",
+                                    "pm.test(\"CloseDocument answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('done', function () { pm.expect(payload.status, JSON.stringify(payload)).to.eql('Success'); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaPToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation CloseDocument { CloseDocument(input: { collectionId: \"Roles\", id: \"{{oaDoc}}\" }) { status message } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A cannot open Role Y",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.OpenDocument : null;",
+                                    "pm.test('no document', function () { pm.expect(payload && payload.documentId, JSON.stringify(json)).to.not.be.ok; });",
+                                    "pm.test('refused', function () { pm.expect((json.errors || []).map(function (e) { return e.message; }).join('; '), JSON.stringify(json)).to.match(/Document does not exist/); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation OpenDocument { OpenDocument(input: { collectionId: \"Roles\", id: \"{{oaRoleY}}\" }) { documentId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A cannot open Role P",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.OpenDocument : null;",
+                                    "pm.test('no document', function () { pm.expect(payload && payload.documentId, JSON.stringify(json)).to.not.be.ok; });",
+                                    "pm.test('refused', function () { pm.expect((json.errors || []).map(function (e) { return e.message; }).join('; '), JSON.stringify(json)).to.match(/Document does not exist/); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation OpenDocument { OpenDocument(input: { collectionId: \"Roles\", id: \"{{oaRoleP}}\" }) { documentId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA P cannot open Role X",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.OpenDocument : null;",
+                                    "pm.test('no document', function () { pm.expect(payload && payload.documentId, JSON.stringify(json)).to.not.be.ok; });",
+                                    "pm.test('refused', function () { pm.expect((json.errors || []).map(function (e) { return e.message; }).join('; '), JSON.stringify(json)).to.match(/Document does not exist/); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaPToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation OpenDocument { OpenDocument(input: { collectionId: \"Roles\", id: \"{{oaRoleX}}\" }) { documentId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A opens Group X",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.environment.set('oaWait', '0');"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.OpenDocument : null;",
+                                    "pm.test(\"OpenDocument answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"oaDoc\", payload.documentId); }",
+                                    "pm.test('opened', function () { pm.expect(payload.documentId, JSON.stringify(payload)).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation OpenDocument { OpenDocument(input: { collectionId: \"Groups\", id: \"{{oaGroupX}}\" }) { documentId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A waits for the document of Group X",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.environment.get('oaWait') !== '0') { setTimeout(function () {}, 250); }"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetGroupRepresentation : null;",
+                                    "const attempt = parseInt(pm.environment.get('oaWait'), 10);",
+                                    "if (!(payload && payload.id) && attempt < 60) {",
+                                    "  pm.environment.set('oaWait', String(attempt + 1));",
+                                    "  postman.setNextRequest(\"OA A waits for the document of Group X\");",
+                                    "} else {",
+                                    "  pm.test('loaded', function () { pm.expect(payload && payload.id, JSON.stringify(json)).to.eql(pm.environment.get(\"oaGroupX\")); });",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetGroupRepresentation { GetGroupRepresentation(input: { collectionId: \"Groups\", id: \"{{oaDoc}}\" }) { id name } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A renames Group X",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.UpdateGroupFromRepresentation : null;",
+                                    "pm.test(\"UpdateGroupFromRepresentation answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('done', function () { pm.expect(payload.status, JSON.stringify(payload)).to.eql('Success'); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation UpdateGroupFromRepresentation { UpdateGroupFromRepresentation(input: { documentId: \"{{oaDoc}}\", group: { id: \"{{oaGroupX}}\", productId: \"{{product_id}}\", name: \"Group X {{oaRun}} saved\", description: \"Organization access\", roles: [], users: [], parentGroups: [] } }) { status message } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A saves Group X",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SaveDocument : null;",
+                                    "pm.test(\"SaveDocument answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('done', function () { pm.expect(payload.status, JSON.stringify(payload)).to.eql('Success'); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SaveDocument { SaveDocument(input: { collectionId: \"Groups\", documentId: \"{{oaDoc}}\", documentName: \"\" }) { status message } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A closes Group X",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.CloseDocument : null;",
+                                    "pm.test(\"CloseDocument answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('done', function () { pm.expect(payload.status, JSON.stringify(payload)).to.eql('Success'); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation CloseDocument { CloseDocument(input: { collectionId: \"Groups\", id: \"{{oaDoc}}\" }) { status message } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA P opens Group P",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.environment.set('oaWait', '0');"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.OpenDocument : null;",
+                                    "pm.test(\"OpenDocument answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"oaDoc\", payload.documentId); }",
+                                    "pm.test('opened', function () { pm.expect(payload.documentId, JSON.stringify(payload)).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaPToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation OpenDocument { OpenDocument(input: { collectionId: \"Groups\", id: \"{{oaGroupP}}\" }) { documentId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA P waits for the document of Group P",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.environment.get('oaWait') !== '0') { setTimeout(function () {}, 250); }"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetGroupRepresentation : null;",
+                                    "const attempt = parseInt(pm.environment.get('oaWait'), 10);",
+                                    "if (!(payload && payload.id) && attempt < 60) {",
+                                    "  pm.environment.set('oaWait', String(attempt + 1));",
+                                    "  postman.setNextRequest(\"OA P waits for the document of Group P\");",
+                                    "} else {",
+                                    "  pm.test('loaded', function () { pm.expect(payload && payload.id, JSON.stringify(json)).to.eql(pm.environment.get(\"oaGroupP\")); });",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaPToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetGroupRepresentation { GetGroupRepresentation(input: { collectionId: \"Groups\", id: \"{{oaDoc}}\" }) { id name } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA P renames Group P",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.UpdateGroupFromRepresentation : null;",
+                                    "pm.test(\"UpdateGroupFromRepresentation answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('done', function () { pm.expect(payload.status, JSON.stringify(payload)).to.eql('Success'); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaPToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation UpdateGroupFromRepresentation { UpdateGroupFromRepresentation(input: { documentId: \"{{oaDoc}}\", group: { id: \"{{oaGroupP}}\", productId: \"{{product_id}}\", name: \"Group P {{oaRun}} saved\", description: \"Organization access\", roles: [], users: [], parentGroups: [] } }) { status message } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA P saves Group P",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SaveDocument : null;",
+                                    "pm.test(\"SaveDocument answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('done', function () { pm.expect(payload.status, JSON.stringify(payload)).to.eql('Success'); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaPToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SaveDocument { SaveDocument(input: { collectionId: \"Groups\", documentId: \"{{oaDoc}}\", documentName: \"\" }) { status message } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA P closes Group P",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.CloseDocument : null;",
+                                    "pm.test(\"CloseDocument answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('done', function () { pm.expect(payload.status, JSON.stringify(payload)).to.eql('Success'); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaPToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation CloseDocument { CloseDocument(input: { collectionId: \"Groups\", id: \"{{oaDoc}}\" }) { status message } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A cannot open Group Y",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.OpenDocument : null;",
+                                    "pm.test('no document', function () { pm.expect(payload && payload.documentId, JSON.stringify(json)).to.not.be.ok; });",
+                                    "pm.test('refused', function () { pm.expect((json.errors || []).map(function (e) { return e.message; }).join('; '), JSON.stringify(json)).to.match(/Document does not exist/); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation OpenDocument { OpenDocument(input: { collectionId: \"Groups\", id: \"{{oaGroupY}}\" }) { documentId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A cannot open Group P",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.OpenDocument : null;",
+                                    "pm.test('no document', function () { pm.expect(payload && payload.documentId, JSON.stringify(json)).to.not.be.ok; });",
+                                    "pm.test('refused', function () { pm.expect((json.errors || []).map(function (e) { return e.message; }).join('; '), JSON.stringify(json)).to.match(/Document does not exist/); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation OpenDocument { OpenDocument(input: { collectionId: \"Groups\", id: \"{{oaGroupP}}\" }) { documentId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA P cannot open Group X",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.OpenDocument : null;",
+                                    "pm.test('no document', function () { pm.expect(payload && payload.documentId, JSON.stringify(json)).to.not.be.ok; });",
+                                    "pm.test('refused', function () { pm.expect((json.errors || []).map(function (e) { return e.message; }).join('; '), JSON.stringify(json)).to.match(/Document does not exist/); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaPToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation OpenDocument { OpenDocument(input: { collectionId: \"Groups\", id: \"{{oaGroupX}}\" }) { documentId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA Sign in A once more, in the personal space",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.Authorization : null;",
+                                    "pm.test(\"Authorization answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"oaAPersonalToken\", payload.token); }",
+                                    "pm.test('signed in', function () { pm.expect(payload.token).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query Authorization { Authorization(input: { login: \"{{a_owner_login}}\", password: \"{{a_owner_password}}\", productId: \"{{product_id}}\" }) { userId token } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A opens Role X once more",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.environment.set('oaWait', '0');"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.OpenDocument : null;",
+                                    "pm.test(\"OpenDocument answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"oaDoc\", payload.documentId); }",
+                                    "pm.test('opened', function () { pm.expect(payload.documentId, JSON.stringify(payload)).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation OpenDocument { OpenDocument(input: { collectionId: \"Roles\", id: \"{{oaRoleX}}\" }) { documentId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A waits for the document of Role X once more",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.environment.get('oaWait') !== '0') { setTimeout(function () {}, 250); }"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetRoleRepresentation : null;",
+                                    "const attempt = parseInt(pm.environment.get('oaWait'), 10);",
+                                    "if (!(payload && payload.id) && attempt < 60) {",
+                                    "  pm.environment.set('oaWait', String(attempt + 1));",
+                                    "  postman.setNextRequest(\"OA A waits for the document of Role X once more\");",
+                                    "} else {",
+                                    "  pm.test('loaded', function () { pm.expect(payload && payload.id, JSON.stringify(json)).to.eql(pm.environment.get(\"oaRoleX\")); });",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetRoleRepresentation { GetRoleRepresentation(input: { collectionId: \"Roles\", id: \"{{oaDoc}}\" }) { id name } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A cannot save Role X from another place",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SaveDocument : null;",
+                                    "const text = [payload && payload.message].concat((json.errors || []).map(function (e) { return e.message; })).join('; ');",
+                                    "pm.test('not saved', function () { pm.expect(payload && payload.status, JSON.stringify(json)).to.not.eql('Success'); });",
+                                    "pm.test('refused', function () { pm.expect(text, JSON.stringify(json)).to.match(/Invalid user-ID/); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAPersonalToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SaveDocument { SaveDocument(input: { collectionId: \"Roles\", documentId: \"{{oaDoc}}\", documentName: \"\" }) { status message } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A opens Group X once more",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.environment.set('oaWait', '0');"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.OpenDocument : null;",
+                                    "pm.test(\"OpenDocument answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"oaDoc\", payload.documentId); }",
+                                    "pm.test('opened', function () { pm.expect(payload.documentId, JSON.stringify(payload)).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation OpenDocument { OpenDocument(input: { collectionId: \"Groups\", id: \"{{oaGroupX}}\" }) { documentId } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A waits for the document of Group X once more",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.environment.get('oaWait') !== '0') { setTimeout(function () {}, 250); }"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetGroupRepresentation : null;",
+                                    "const attempt = parseInt(pm.environment.get('oaWait'), 10);",
+                                    "if (!(payload && payload.id) && attempt < 60) {",
+                                    "  pm.environment.set('oaWait', String(attempt + 1));",
+                                    "  postman.setNextRequest(\"OA A waits for the document of Group X once more\");",
+                                    "} else {",
+                                    "  pm.test('loaded', function () { pm.expect(payload && payload.id, JSON.stringify(json)).to.eql(pm.environment.get(\"oaGroupX\")); });",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetGroupRepresentation { GetGroupRepresentation(input: { collectionId: \"Groups\", id: \"{{oaDoc}}\" }) { id name } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A cannot save Group X from another place",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SaveDocument : null;",
+                                    "const text = [payload && payload.message].concat((json.errors || []).map(function (e) { return e.message; })).join('; ');",
+                                    "pm.test('not saved', function () { pm.expect(payload && payload.status, JSON.stringify(json)).to.not.eql('Success'); });",
+                                    "pm.test('refused', function () { pm.expect(text, JSON.stringify(json)).to.match(/Invalid user-ID/); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAPersonalToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SaveDocument { SaveDocument(input: { collectionId: \"Groups\", documentId: \"{{oaDoc}}\", documentName: \"\" }) { status message } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A creates W in X",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.UserAdd : null;",
+                                    "pm.test(\"UserAdd answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('stored', function () { pm.expect(payload.id, JSON.stringify(payload)).to.eql(pm.environment.get(\"oaWUser\")); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation UserAdd { UserAdd(input: { id: \"{{oaWUser}}\", typeId: \"User\", productId: \"{{product_id}}\", item: { id: \"{{oaWUser}}\", productId: \"{{product_id}}\", name: \"User W\", username: \"{{oaWLogin}}\", password: \"{{oaPassword}}\", email: \"{{oaWLogin}}@oa.test\", groups: [], roles: [], permissions: [], systemInfos: [] } }) { id } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA Sign in W",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.Authorization : null;",
+                                    "pm.test(\"Authorization answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"oaWToken\", payload.token); }",
+                                    "pm.test('signed in', function () { pm.expect(payload.token).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query Authorization { Authorization(input: { login: \"{{oaWLogin}}\", password: \"{{oaPassword}}\", productId: \"{{product_id}}\" }) { userId token } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA W works in X",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SelectTenant : null;",
+                                    "pm.test(\"SelectTenant answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"oaWToken\", payload.userSession ? payload.userSession.accessToken : \"\"); }",
+                                    "pm.test('works in the organization', function () { pm.expect(payload.ok, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaWToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SelectTenant { SelectTenant(input: { tenantId: \"{{oaXId}}\" }) { ok userSession { tenantId accessToken } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A finds the membership of W",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.FindMembership : null;",
+                                    "pm.test(\"FindMembership answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"oaWMembershipId\", payload.membership ? payload.membership.id : \"\"); }",
+                                    "pm.test('a member', function () { pm.expect(payload.membership && payload.membership.isActive, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query FindMembership { FindMembership(input: { userId: \"{{oaWUser}}\", tenantId: \"{{oaXId}}\" }) { membership { id isActive } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A lets W change the name of X only",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.UpdateMembershipPermissions : null;",
+                                    "pm.test(\"UpdateMembershipPermissions answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test(\"given\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation UpdateMembershipPermissions { UpdateMembershipPermissions(input: { membershipId: \"{{oaWMembershipId}}\", permissions: [\"/OrganizationManagement/Edit/ChangeName\"] }) { success errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA W cannot become the owner",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.UpdateTenant : null;",
+                                    "pm.test(\"UpdateTenant answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('refused: ' + \"/owner/i\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.not.eql(true); pm.expect(payload.errorMessage).to.match(/owner/i); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaWToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation UpdateTenant { UpdateTenant(input: { tenantId: \"{{oaXId}}\", name: \"{{oaXName}}\", ownerId: \"{{oaWUser}}\" }) { success errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA W cannot change the description",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.UpdateTenant : null;",
+                                    "pm.test(\"UpdateTenant answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('refused: ' + \"/ChangeDescription/\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.not.eql(true); pm.expect(payload.errorMessage).to.match(/ChangeDescription/); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaWToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation UpdateTenant { UpdateTenant(input: { tenantId: \"{{oaXId}}\", name: \"{{oaXName}}\", description: \"By W\" }) { success errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA W cannot add a member",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.UpdateTenant : null;",
+                                    "pm.test(\"UpdateTenant answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('refused: ' + \"/Members/\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.not.eql(true); pm.expect(payload.errorMessage).to.match(/Members/); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaWToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation UpdateTenant { UpdateTenant(input: { tenantId: \"{{oaXId}}\", name: \"{{oaXName}}\", members: [{ id: \"{{a_owner_user_id}}\" }, { id: \"{{oaWUser}}\" }, { id: \"{{b_owner_user_id}}\" }] }) { success errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A refused field leaves the allowed one unchanged",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.UpdateTenant : null;",
+                                    "pm.test(\"UpdateTenant answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('refused: ' + \"/owner/i\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.not.eql(true); pm.expect(payload.errorMessage).to.match(/owner/i); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaWToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation UpdateTenant { UpdateTenant(input: { tenantId: \"{{oaXId}}\", name: \"{{oaXName}} refused\", ownerId: \"{{oaWUser}}\" }) { success errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA X is as it was",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetTenant : null;",
+                                    "pm.test(\"GetTenant answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('nothing changed', function () { const t = payload.tenant || {}; pm.expect(t.ownerId, JSON.stringify(payload)).to.eql(pm.environment.get('a_owner_user_id')); pm.expect(t.name).to.eql(pm.environment.get('oaXName')); pm.expect(t.description).to.eql('Organization access'); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetTenant { GetTenant(input: { tenantId: \"{{oaXId}}\" }) { tenant { name description ownerId } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA W renames X",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.UpdateTenant : null;",
+                                    "pm.test(\"UpdateTenant answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test(\"renamed\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaWToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation UpdateTenant { UpdateTenant(input: { tenantId: \"{{oaXId}}\", name: \"{{oaXName}} renamed\" }) { success errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A sees the rename and the new member in the application log",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetAuditMessages : null;",
+                                    "pm.test(\"GetAuditMessages answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test(\"OrganizationChanged is in the log\", function () { const found = (payload.messages || []).filter(function (m) { return m.eventId === \"OrganizationChanged\" && m.actorId === pm.environment.get(\"oaWLogin\") && m.subjectId === pm.environment.get(\"oaXId\"); }); pm.expect(payload.errorMessage || '').to.eql(''); pm.expect(found.length, JSON.stringify(payload)).to.be.above(0); });",
+                                    "pm.test(\"MemberAdded is in the log\", function () { const found = (payload.messages || []).filter(function (m) { return m.eventId === \"MemberAdded\" && m.actorId === pm.environment.get(\"a_owner_login\") && m.subjectId === pm.environment.get(\"oaWUser\"); }); pm.expect(payload.errorMessage || '').to.eql(''); pm.expect(found.length, JSON.stringify(payload)).to.be.above(0); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetAuditMessages { GetAuditMessages(input: { tenantId: \"{{oaXId}}\", logType: \"Application\", count: 100 }) { totalCount errorMessage messages { eventId actorId subjectId text } } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA Sign in W once more",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.Authorization : null;",
+                                    "pm.test(\"Authorization answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"oaWSecondToken\", payload.token); }",
+                                    "pm.test('signed in', function () { pm.expect(payload.token).to.be.a('string').and.not.empty; });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query Authorization { Authorization(input: { login: \"{{oaWLogin}}\", password: \"{{oaPassword}}\", productId: \"{{product_id}}\" }) { userId token } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA W works in X in the second session",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.SelectTenant : null;",
+                                    "pm.test(\"SelectTenant answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "if (payload) { pm.environment.set(\"oaWSecondToken\", payload.userSession ? payload.userSession.accessToken : \"\"); }",
+                                    "pm.test('works in the organization', function () { pm.expect(payload.ok, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaWSecondToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation SelectTenant { SelectTenant(input: { tenantId: \"{{oaXId}}\" }) { ok userSession { tenantId accessToken } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA W signs out of the second session",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.Logout : null;",
+                                    "pm.test(\"Logout answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('signed out', function () { pm.expect(payload.ok, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaWSecondToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation Logout { Logout(input: { accessToken: \"{{oaWSecondToken}}\" }) { ok } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA A sees the sign-out in the security log",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetAuditMessages : null;",
+                                    "pm.test(\"GetAuditMessages answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test(\"SignOut is in the log\", function () { const found = (payload.messages || []).filter(function (m) { return m.eventId === \"SignOut\" && m.actorId === pm.environment.get(\"oaWLogin\"); }); pm.expect(payload.errorMessage || '').to.eql(''); pm.expect(found.length, JSON.stringify(payload)).to.be.above(0); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetAuditMessages { GetAuditMessages(input: { tenantId: \"{{oaXId}}\", logType: \"Security\", count: 100 }) { totalCount errorMessage messages { eventId actorId subjectId text } } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA W cannot read the application log",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetAuditMessages : null;",
+                                    "pm.test(\"GetAuditMessages answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('no message is given', function () { pm.expect(payload.messages || [], JSON.stringify(payload)).to.eql([]); pm.expect(payload.errorMessage).to.match(/permission|access/i); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaWToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetAuditMessages { GetAuditMessages(input: { tenantId: \"{{oaXId}}\", logType: \"Application\", count: 100 }) { totalCount errorMessage messages { eventId actorId subjectId text } } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA B cannot read the log of X",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetAuditMessages : null;",
+                                    "pm.test(\"GetAuditMessages answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('no message is given', function () { pm.expect(payload.messages || [], JSON.stringify(payload)).to.eql([]); pm.expect(payload.errorMessage).to.match(/permission|access/i); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaBToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetAuditMessages { GetAuditMessages(input: { tenantId: \"{{oaXId}}\", logType: \"Application\", count: 100 }) { totalCount errorMessage messages { eventId actorId subjectId text } } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA The owner makes W the owner",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.UpdateTenant : null;",
+                                    "pm.test(\"UpdateTenant answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test(\"transferred\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation UpdateTenant { UpdateTenant(input: { tenantId: \"{{oaXId}}\", name: \"{{oaXName}} renamed\", ownerId: \"{{oaWUser}}\" }) { success errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA The new owner sees the transfer",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetAuditMessages : null;",
+                                    "pm.test(\"GetAuditMessages answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test(\"OwnershipTransferred is in the log\", function () { const found = (payload.messages || []).filter(function (m) { return m.eventId === \"OwnershipTransferred\" && m.actorId === pm.environment.get(\"a_owner_login\") && m.subjectId === pm.environment.get(\"oaWUser\"); }); pm.expect(payload.errorMessage || '').to.eql(''); pm.expect(found.length, JSON.stringify(payload)).to.be.above(0); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaWToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetAuditMessages { GetAuditMessages(input: { tenantId: \"{{oaXId}}\", logType: \"Application\", count: 100 }) { totalCount errorMessage messages { eventId actorId subjectId text } } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA The former owner cannot take X back",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.UpdateTenant : null;",
+                                    "pm.test(\"UpdateTenant answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test('refused: ' + \"/owner|Access denied/i\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.not.eql(true); pm.expect(payload.errorMessage).to.match(/owner|Access denied/i); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaAToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation UpdateTenant { UpdateTenant(input: { tenantId: \"{{oaXId}}\", name: \"{{oaXName}} renamed\", ownerId: \"{{a_owner_user_id}}\" }) { success errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}",
+                            "host": [
+                                "{{base_url}}"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "OA SU removes the organizations of this folder",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.RemoveElements : null;",
+                                    "pm.test(\"RemoveElements answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
+                                    "pm.test(\"removed\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.eql(true); });"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{oaSuToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "mutation RemoveElements { RemoveElements(input: { collectionId: \"Tenants\", elementIds: [\"{{oaXId}}\", \"{{oaYId}}\"] }) { success } }",
                                 "variables": ""
                             }
                         },

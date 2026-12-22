@@ -24,6 +24,7 @@
         <Element ComponentName="UserConnectionRepository" X="225" Y="125" Note=""/>
         <Element ComponentName="UserGroupSqlRepository" X="575" Y="575" Note=""/>
         <Element ComponentName="UserSqlRepository" X="950" Y="300" Note=""/>
+        <Element ComponentName="AuditLog" X="600" Y="900" Note=""/>
         <Element ComponentName="ContractPartyRecordSqlRepository" X="1300" Y="50" Note=""/>
         <Element ComponentName="ContractEventSqlRepository" X="1300" Y="225" Note=""/>
         <Element ComponentName="ContractPartyRoleSqlRepository" X="1300" Y="400" Note=""/>
