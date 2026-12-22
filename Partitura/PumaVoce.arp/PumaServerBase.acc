@@ -648,6 +648,9 @@
         <Element Id="SmtpClient" PackageId="ImtMailPck" ComponentId="SmtpClient">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
+                    <AttributeInfo Id="EncryptionParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/SmtpEncryptionParam"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="HostParam" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/SmtpServerAddressParam"/>
                     </AttributeInfo>

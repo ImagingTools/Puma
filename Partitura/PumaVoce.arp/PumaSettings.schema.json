@@ -247,6 +247,58 @@
 					]
 				}
 			]
+		},
+		{
+			"id": "SmtpServer",
+			"name": "SMTP",
+			"type": "group",
+			"parameters": [
+				{
+					"id": "ServerAddress",
+					"name": "Server address",
+					"description": "Host name of the mail server the codes and notifications are sent over, e.g. smtp.example.com",
+					"type": "text",
+					"default": "",
+					"legacyPath": "SmtpServer/ServerAddress"
+				},
+				{
+					"id": "Port",
+					"name": "Port",
+					"description": "Usually 465 for SSL/TLS, 587 for STARTTLS and 25 without encryption",
+					"type": "integer",
+					"default": 465,
+					"min": 1,
+					"max": 65535,
+					"legacyPath": "SmtpServer/Port"
+				},
+				{
+					"id": "Encryption",
+					"name": "Encryption",
+					"description": "How the connection to the mail server is encrypted; without encryption no user and password are sent",
+					"type": "enum",
+					"default": "ssl",
+					"options": [
+						{ "id": "ssl", "name": "SSL/TLS", "description": "Encrypted from the start of the connection (implicit TLS)" },
+						{ "id": "startTls", "name": "STARTTLS", "description": "Encrypted by STARTTLS before the login; a server without STARTTLS is refused" },
+						{ "id": "none", "name": "None", "description": "Not encrypted, only for a relay without a login in the local network" }
+					]
+				},
+				{
+					"id": "Username",
+					"name": "Username",
+					"description": "User of the mailbox; also the sender of the messages",
+					"type": "text",
+					"default": "",
+					"legacyPath": "SmtpServer/Username"
+				},
+				{
+					"id": "Password",
+					"name": "Password",
+					"description": "Kept in the secret store of the server; empty keeps the current password",
+					"type": "password",
+					"secret": "smtp/password"
+				}
+			]
 		}
 	]
 }
