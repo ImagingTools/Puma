@@ -613,7 +613,7 @@
             </Data>
         </Element>
         <Element Id="ServerSettingsAdministration" PackageId="ImtGraphQlVoce" ComponentId="ServerSettingsAdministration">
-            <Data IsEnabled="true" Flags="0">
+            <Data IsEnabled="true" Flags="1">
                 <AttributeInfoMap>
                     <AttributeInfo Id="AdminSettings" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/AdminSettings"/>
