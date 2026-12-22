@@ -27,6 +27,9 @@ feasible, free of charge and separate from feature releases. The supported versi
 
 ### Added
 
+- SMTP settings: `Encryption` to choose between TLS from the start (default) and STARTTLS, and `Sender` for servers
+  without sign-in. Existing settings keep the previous behavior. Requires ImtCore with `SmtpEncryptionParam` and
+  `SmtpSenderParam`. Puma now waits up to 5 seconds for each reply of the mail server instead of 1.
 - `AuthClientSdk`: `IsSetupTokenRequired()`, `GetSetupStatus(errorMessage)` and
   `CreateSuperuser(password, setupToken, errorMessage)` for servers that require a one-time setup token to create the
   superuser (ImtCore #1340); `GetSetupStatus()` also reports why the status could not be determined, e.g. when the
