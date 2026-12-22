@@ -364,8 +364,7 @@ async function main() {
 		'OnUsersCollectionChanged',
 		'OnGroupsCollectionChanged',
 		'OnRolesCollectionChanged',
-		'OnUserSessionsCollectionChanged',
-		'OnTenantsCollectionChanged'
+		'OnUserSessionsCollectionChanged'
 	];
 
 	const clientQuery = (commandId) =>
@@ -462,16 +461,6 @@ async function main() {
 		const id = crypto.randomUUID();
 		const roleCode = `WS_ROLE_${runTag}`;
 		await expectInsertion('OnRolesCollectionChanged', () => addRole(id, roleCode, [], admin.token), () => id);
-	});
-
-	await test('OnTenantsCollectionChanged announces a created organization', async () => {
-		await expectInsertion('OnTenantsCollectionChanged', async () => {
-			const created = await mutate('CreateTenant',
-				`mutation CreateTenant { CreateTenant(input: { name: ${gqlString('WS_Collection_' + runTag)},` +
-				` description: "ws-subscriptions.js", ownerId: ${gqlString(admin.userId)} }) { tenantId errorMessage } }`, admin.token);
-			assert(!created.errorMessage, `CreateTenant was refused: ${created.errorMessage}`);
-			return created;
-		}, created => created.tenantId);
 	});
 
 	// --- routing contract the ProLife -> Puma bridge depends on
@@ -829,129 +818,45 @@ async function main() {
 		assertRefusalReason(refusal, { absent: 'the revoked token watched the users again', mustMatch: /^Forbidden: The token is revoked, expired or unknown\.$/ });
 	});
 
-	// ---------------------------------------------------------------- the organizations channel
-	// Those who belong to an organization or administer them watch it; a change reaches only those who see the organization.
+	// ---------------------------------------------------------------- no organizations channel
+	// The clients no longer list the organizations, so nothing watches their collection: the command has no servlet.
 
-	const tenantsQuery = clientQuery('OnTenantsCollectionChanged');
-	const createTenant = async (name, ownerId, token = suNow.token) => {
-		const created = await mutate('CreateTenant',
-			`mutation CreateTenant { CreateTenant(input: { name: ${gqlString(name)}${ownerId ? `, ownerId: ${gqlString(ownerId)}` : ''} }) { tenantId errorMessage } }`, token);
-		assert(created.tenantId && !created.errorMessage, `CreateTenant answered ${JSON.stringify(created)}`);
-		return created.tenantId;
-	};
-	const orgPassword = 'WsOrganizations_2026!';
-	const outsiderLogin = `ws_org_outsider_${runTag}`;
-	await addUser(crypto.randomUUID(), outsiderLogin, orgPassword, suNow.token);
-	const outsider = await login(outsiderLogin, orgPassword);
-	const ownerLogin = `ws_org_owner_${runTag}`;
-	const ownerId = crypto.randomUUID();
-	await addUser(ownerId, ownerLogin, orgPassword, suNow.token);
-	const ownTenantId = await createTenant(`ws_org_own_${runTag}`, ownerId);
-	const owner = await login(ownerLogin, orgPassword);
-	const orgToken = await issueToken(['/OrganizationManagement/View']);
+	await test('the organizations collection is not watched any more', async () => {
+		const server = await serverSession('org collection', suNow.token);
+		const refusal = await server.subscribeExpectingRefusal('OnTenantsCollectionChanged', clientQuery('OnTenantsCollectionChanged'));
+		assertRoutingRefusal(refusal, 'OnTenantsCollectionChanged', 'the organizations collection is still watched');
+	});
+
+	// ---------------------------------------------------------------- forwarded sessions
+	const forwardPassword = 'WsForwarded_2026!';
+	const forwardLogin = `ws_forwarded_${runTag}`;
+	await addUser(crypto.randomUUID(), forwardLogin, forwardPassword, suNow.token);
+	const forwardUser = await login(forwardLogin, forwardPassword);
+	const forwardToken = await issueToken(['/Administration/Users/View']);
 	const productHeaders = (token) => ({ 'x-server-token': token, productId: `WsProbe${runTag}` });
 	const loginThroughServer = async (username, password) => {
 		const response = await gql(
 			`query Authorization { Authorization(input: { login: ${gqlString(username)}, password: ${gqlString(password)},` +
-			` productId: "WsProbe${runTag}" }) { token } }`, null, `WsProbe${runTag}`, { 'x-server-token': orgToken.token });
+			` productId: "WsProbe${runTag}" }) { token } }`, null, `WsProbe${runTag}`, { 'x-server-token': forwardToken.token });
 		const auth = response.data && response.data.Authorization;
 		assert(!response.errors && auth && auth.token, 'Authorization through the test product server failed');
 		return auth.token;
 	};
 
-	let ownerSession = null;
-	let ownerSubId = null;
-	let witness = null;
-	let witnessSubId = null;
-
-	await test('a user outside every organization does not watch the organizations', async () => {
-		const server = await serverSession('org outsider', outsider.token);
-		const refusal = await server.subscribeExpectingRefusal('OnTenantsCollectionChanged', tenantsQuery);
-		assertRefusalReason(refusal, { absent: 'a user outside the organizations watched them', mustMatch: notAllowed('OnTenantsCollectionChanged') });
-	});
-
-	await test('an anonymous request does not watch the organizations', async () => {
-		const server = await serverSession('org anonymous', null);
-		const refusal = await server.subscribeExpectingRefusal('OnTenantsCollectionChanged', tenantsQuery);
-		assertRefusalReason(refusal, { absent: 'an anonymous request watched the organizations', mustMatch: notAllowed('OnTenantsCollectionChanged') });
-	});
-
-	await test('the owner of an organization watches the organizations', async () => {
-		ownerSession = await serverSession('org owner', owner.token);
-		ownerSubId = await ownerSession.subscribe('OnTenantsCollectionChanged', tenantsQuery);
-		witness = await serverSession('org witness', adminNow.token);
-		witnessSubId = await witness.subscribe('OnTenantsCollectionChanged', tenantsQuery);
-	});
-
-	await test('the owner is told about a change of its organization', async () => {
-		requires(ownerSubId, 'the subscription of the owner');
-		// The owner renames it himself, from a second session of his inside the organization
-		const selected = await mutate('SelectTenant',
-			`mutation SelectTenant { SelectTenant(input: { tenantId: ${gqlString(ownTenantId)} }) { ok userSession { accessToken } errorMessage } }`,
-			(await login(ownerLogin, orgPassword)).token);
-		const ownerTenantToken = requires(selected.userSession && selected.userSession.accessToken, 'the token of the owner in the organization');
-		const mark = ownerSession.mark();
-		const updated = await mutate('UpdateTenant',
-			`mutation UpdateTenant { UpdateTenant(input: { tenantId: ${gqlString(ownTenantId)}, name: ${gqlString(`ws_org_own2_${runTag}`)} }) { success errorMessage } }`, ownerTenantToken);
-		assert(updated.success === true, `UpdateTenant answered ${JSON.stringify(updated)}`);
-		await ownerSession.waitForData(ownerSubId, f => {
-			const n = notificationOf(f, 'OnTenantsCollectionChanged');
-			return !!n && n.itemId === ownTenantId && n.typeOperation === 'updated';
-		}, mark);
-	});
-
-	// Muted until https://github.com/ImagingTools/ImtCore/issues/1091 is decided; keep recipient isolation strict.
-	await muted('the owner is not told about an organization it does not belong to', 'ImtCore#1091', async () => {
-		requires(ownerSubId, 'the subscription of the owner');
-		const ownerMark = ownerSession.mark();
-		const witnessMark = witness.mark();
-		const foreignId = await createTenant(`ws_org_foreign_${runTag}`, null, adminNow.token);
-		// The administrator is told, so the change was published
-		await witness.waitForData(witnessSubId, f => { const n = notificationOf(f, 'OnTenantsCollectionChanged'); return !!n && n.itemId === foreignId; }, witnessMark);
-		await delay(quietMs);
-		const leaked = ownerSession.frames.slice(ownerMark).filter(f => f.type === 'data' && f.id === ownerSubId)
-			.map(f => notificationOf(f, 'OnTenantsCollectionChanged')).filter(n => !!n && n.itemId === foreignId);
-		assert(leaked.length === 0, `the owner of another organization was told about ${foreignId}: ${JSON.stringify(leaked).slice(0, 300)}`);
-	});
-
-	await test('a member watches the organizations through the server of its product', async () => {
-		const token = await loginThroughServer(ownerLogin, orgPassword);
-		const server = await serverSession('org forwarded owner', token, productHeaders(orgToken.token));
-		await server.subscribe('OnTenantsCollectionChanged', tenantsQuery);
-	});
-
 	await test('a session opened directly at Puma cannot be forwarded by a product server', async () => {
-		const server = await serverSession('org local session forwarded', owner.token, productHeaders(orgToken.token));
-		const refusal = await server.subscribeExpectingRefusal('OnTenantsCollectionChanged', tenantsQuery);
+		const server = await serverSession('local session forwarded', forwardUser.token, productHeaders(forwardToken.token));
+		const refusal = await server.subscribeExpectingRefusal('OnUsersCollectionChanged', usersQuery);
 		assertRefusalReason(refusal, {
 			absent: 'a directly opened session was forwarded without product-origin proof',
 			mustMatch: new RegExp(`^Forbidden: The session was opened at this server and works only here, not through the server of 'WsProbe${runTag}'\\.$`)
 		});
 	});
 
-	await test('the server of a product does not lend the organizations to a user outside them', async () => {
-		const token = await loginThroughServer(outsiderLogin, orgPassword);
-		const server = await serverSession('org forwarded outsider', token, productHeaders(orgToken.token));
-		const refusal = await server.subscribeExpectingRefusal('OnTenantsCollectionChanged', tenantsQuery);
-		assertRefusalReason(refusal, { absent: 'a user outside the organizations watched them through a server', mustMatch: notAllowed('OnTenantsCollectionChanged') });
-	});
-
-	await test('an empty-scope token does not give a forwarded superuser organization access', async () => {
+	await test('an empty-scope token does not give a forwarded superuser the collections', async () => {
 		const token = await loginThroughServer(suLogin, suPassword);
-		const server = await serverSession('org forwarded without permission', token, productHeaders(plain.token));
-		const refusal = await server.subscribeExpectingRefusal('OnTenantsCollectionChanged', tenantsQuery);
-		assertRefusalReason(refusal, { absent: 'the forwarded superuser escaped the empty token boundary', mustMatch: notAllowed('OnTenantsCollectionChanged') });
-	});
-
-	await test('the server of a product watches organizations with its own view permission', async () => {
-		const server = await serverSession('org server itself', orgToken.token, { productId: `WsProbe${runTag}` });
-		const subId = await server.subscribe('OnTenantsCollectionChanged', tenantsQuery);
-		const mark = server.mark();
-		const tenantId = await createTenant(`ws_org_service_${runTag}`, null, adminNow.token);
-		await server.waitForData(subId, f => {
-			const n = notificationOf(f, 'OnTenantsCollectionChanged');
-			return !!n && n.itemId === tenantId && n.typeOperation === 'inserted';
-		}, mark);
+		const server = await serverSession('forwarded without permission', token, productHeaders(plain.token));
+		const refusal = await server.subscribeExpectingRefusal('OnUsersCollectionChanged', usersQuery);
+		assertRefusalReason(refusal, { absent: 'the forwarded superuser escaped the empty token boundary', mustMatch: notAllowed('OnUsersCollectionChanged') });
 	});
 
 	// Everything SubscriptionSession.audit() collected along the way: frames of an

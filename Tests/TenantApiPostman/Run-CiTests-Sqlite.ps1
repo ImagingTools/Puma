@@ -275,6 +275,11 @@ try {
     & node $contractSuite --http "http://localhost:$HttpPort/Puma/graphql" --ws "ws://localhost:$($HttpPort + 1000)" --env $EnvironmentPath --junit (Join-Path $ScriptDir "junit-report-contract-product-isolation-sqlite.xml")
     if ($exitCode -eq 0) { $exitCode = $LASTEXITCODE }
 
+    $contractScaleSuite = Join-Path $ScriptDir "contracts-scale\run.js"
+    if (-not (Test-Path $contractScaleSuite)) { throw "Contract list scale suite not found: $contractScaleSuite" }
+    & node $contractScaleSuite --http "http://localhost:$HttpPort/Puma/graphql" --ws "ws://localhost:$($HttpPort + 1000)" --env $EnvironmentPath --junit (Join-Path $ScriptDir "junit-report-contracts-scale-sqlite.xml")
+    if ($exitCode -eq 0) { $exitCode = $LASTEXITCODE }
+
     $groupWsSuite = Join-Path $ScriptDir "ws\ws-group-contracts.js"
     if (-not (Test-Path $groupWsSuite)) { throw "Group contract WebSocket isolation suite not found: $groupWsSuite" }
     & node $groupWsSuite --http "http://localhost:$HttpPort/Puma/graphql" --ws "ws://localhost:$($HttpPort + 1000)" --env $EnvironmentPath --junit (Join-Path $ScriptDir "junit-report-ws-group-contracts-sqlite.xml")

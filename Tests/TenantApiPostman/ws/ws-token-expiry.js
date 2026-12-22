@@ -2,7 +2,6 @@
 // The access token of a session expires while its client is subscribed: requests, subscriptions, refresh, sign-out and the end of the session.
 // The server runs with short sessions (Run-CiTests.ps1 puts them into its settings): --jwt-lifetime and --session-lifetime name them.
 const crypto = require('crypto');
-const http = require('http');
 const lib = require('./ws-lib.js');
 const { SubscriptionSession, gqlString, notificationOf, assert, jwtClaim, delay, test, runSuite } = lib;
 
@@ -11,57 +10,13 @@ function argument(name, fallback) {
 	return index > 0 && index + 1 < process.argv.length ? process.argv[index + 1] : fallback;
 }
 
-const suPassword = lib.suPassword;
 const jwtLifetime = Number(argument('jwt-lifetime', 20));
 const sessionLifetime = Number(argument('session-lifetime', 75));
 const started = Date.now();
 const nowSecs = () => Math.floor(Date.now() / 1000);
 const log = (text) => console.log(`  [t+${((Date.now() - started) / 1000).toFixed(1)}s] ${text}`);
 const rolesQuery = 'subscription OnRolesCollectionChanged { OnRolesCollectionChanged(input: {}) { notification { id } } }';
-const protectedQuery = 'query GetExternalIdentities { GetExternalIdentities { items { providerId } } }';
-
-function post(query, token) {
-	return new Promise((resolve, reject) => {
-		const u = new URL(lib.httpUrl);
-		const body = JSON.stringify({ query });
-		const headers = { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body), productId: lib.productId };
-		if (token) { headers['x-authentication-token'] = token; }
-		const req = http.request({ hostname: u.hostname, port: u.port, path: u.pathname, method: 'POST', headers }, (res) => {
-			let data = '';
-			res.on('data', (chunk) => { data += chunk; });
-			res.on('end', () => {
-				let json = null;
-				try { json = data ? JSON.parse(data) : null; } catch (e) { json = null; }
-				resolve({ status: res.statusCode, json, raw: data });
-			});
-		});
-		req.on('error', reject);
-		req.write(body);
-		req.end();
-	});
-}
-
-async function signIn() {
-	const res = await post(`query Authorization { Authorization(input: { login: ${gqlString(lib.suLogin)}, password: ${gqlString(suPassword)}, productId: ${gqlString(lib.productId)} }) { userId token refreshToken } }`);
-	const auth = res.json && res.json.data && res.json.data.Authorization;
-	assert(auth && auth.token && auth.refreshToken, `sign-in failed: ${res.raw.slice(0, 300)}`);
-	return { token: auth.token, refreshToken: auth.refreshToken };
-}
-
-// As the client does: without the expired access token
-async function refresh(refreshToken) {
-	const res = await post(`mutation RefreshToken { RefreshToken(input: { refreshToken: ${gqlString(refreshToken)} }) { ok userSession { userId accessToken refreshToken } } }`);
-	const payload = res.json && res.json.data && res.json.data.RefreshToken;
-	const ok = !!(payload && payload.ok && payload.userSession && payload.userSession.accessToken);
-	const rejected = res.status === 200 && !!payload && !res.json.errors && payload.ok === false && payload.userSession == null;
-	return { ok, rejected, status: res.status, raw: res.raw, token: ok ? payload.userSession.accessToken : null, refreshToken: ok ? payload.userSession.refreshToken : null };
-}
-
-async function requestStatus(token) {
-	const res = await post(protectedQuery, token);
-	if (res.status === 200 && res.json && res.json.errors) { return `200+errors ${JSON.stringify(res.json.errors).slice(0, 120)}`; }
-	return res.status;
-}
+const { post, signIn, refresh, requestStatus, waitUntil } = lib.createSessionClient(lib, log);
 
 async function addRole() {
 	const actor = await signIn();
@@ -100,11 +55,6 @@ async function startExpectingRefusal(session, token) {
 	session.send(session.startFrame(id, rolesQuery));
 	const frame = await session.settle(id);
 	return { id, frame };
-}
-
-async function waitUntil(secs) {
-	const ms = secs * 1000 - Date.now();
-	if (ms > 0) { log(`waiting ${(ms / 1000).toFixed(1)} s`); await delay(ms); }
 }
 
 runSuite({ name: 'WS token expiry', className: 'WsTokenExpiry', junitFile: 'junit-report-ws-token-expiry.xml' }, async () => {
