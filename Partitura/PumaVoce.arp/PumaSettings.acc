@@ -355,38 +355,62 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="LdapEnabled" PackageId="ImtCorePck" ComponentId="ThreadSafeEnableableParam">
+        <Element Id="LdapEnabled" PackageId="ImtSettingsPck" ComponentId="ScriptedEnableableParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="">
                         <Data IsEnabled="true" Value="true"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Ldap/LdapEnabled"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="LdapGroupFilter" PackageId="ImtCorePck" ComponentId="ThreadSafeTextParam">
+        <Element Id="LdapGroupFilter" PackageId="ImtSettingsPck" ComponentId="ScriptedTextParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
                         <Data IsEnabled="true" Value=""/>
                     </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Ldap/LdapGroupFilter"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="LdapGroupNameFilter" PackageId="ImtCorePck" ComponentId="ThreadSafeTextParam">
+        <Element Id="LdapGroupNameFilter" PackageId="ImtSettingsPck" ComponentId="ScriptedTextParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
                         <Data IsEnabled="true" Value=""/>
                     </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Ldap/LdapGroupNameFilter"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="LdapGroupSynchronizationEnabled" PackageId="ImtCorePck" ComponentId="ThreadSafeEnableableParam">
+        <Element Id="LdapGroupSynchronizationEnabled" PackageId="ImtSettingsPck" ComponentId="ScriptedEnableableParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="">
                         <Data IsEnabled="true" Value="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Ldap/LdapGroupSynchronizationEnabled"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -504,6 +528,12 @@
                     </AttributeInfo>
                     <AttributeInfo Id="DataLocation" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="CompanyDataLocation"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="FindArchiveInFolder" Type="Boolean" ExportId="FindSettingsResourcesInFolder">
+                        <Data IsEnabled="true" Value="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="LegacyFilePath" Type="String" ExportId="SettingsFilePath">
+                        <Data IsEnabled="true" Value="Puma/Puma Server/PumaServerSettings.xml"/>
                     </AttributeInfo>
                     <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
                         <Data IsEnabled="false"/>

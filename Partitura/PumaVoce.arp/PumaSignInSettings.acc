@@ -10,29 +10,47 @@
     <Description>Sign-in settings of the Puma-server: the second factor and the system use notification (IEC 62443-4-2 CR 1.12)</Description>
     <Keywords>Puma.Server</Keywords>
     <ElementsList>
-        <Element Id="MfaRequiredForAdministrators" PackageId="BasePck" ComponentId="EnableableParam">
+        <Element Id="MfaRequiredForAdministrators" PackageId="ImtSettingsPck" ComponentId="ScriptedEnableableParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="DefaultMfaRequiredForAdministrators">
                         <Data IsEnabled="true" Value="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Security/SignIn/MfaRequiredForAdministrators"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="ScriptedSettings">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="MfaRequiredForAll" PackageId="BasePck" ComponentId="EnableableParam">
+        <Element Id="MfaRequiredForAll" PackageId="ImtSettingsPck" ComponentId="ScriptedEnableableParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="">
                         <Data IsEnabled="true" Value="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Security/SignIn/MfaRequiredForAll"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="ScriptedSettings">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="RequireAcknowledgment" PackageId="BasePck" ComponentId="EnableableParam">
+        <Element Id="RequireAcknowledgment" PackageId="ImtSettingsPck" ComponentId="ScriptedEnableableParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="">
                         <Data IsEnabled="true" Value="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Security/SignIn/RequireAcknowledgment"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="ScriptedSettings">
+                        <Data IsEnabled="false"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -86,11 +104,17 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="Text" PackageId="BasePck" ComponentId="TextParam">
+        <Element Id="Text" PackageId="ImtSettingsPck" ComponentId="ScriptedTextParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
                         <Data IsEnabled="true" Value=""/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Security/SignIn/SystemUseNotification"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="ScriptedSettings">
+                        <Data IsEnabled="false"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>

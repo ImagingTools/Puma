@@ -139,7 +139,7 @@ function Reset-TestDatabase {
 }
 
 function Disable-TestLdapAuth {
-    # LdapEnabled defaults to true (Partitura/PumaVoce.arp/PumaSettings.acc) so that
+    # LdapEnabled defaults to true (Partitura/PumaVoce.arp/PumaSettings.schema.json) so that
     # production Puma installs can authenticate domain accounts out of the box - but
     # PumaServerSlTest only ever has DB-only test users, so every single login first
     # tries (and fails) a Windows LogonUser() call before falling back to the local
@@ -147,6 +147,18 @@ function Disable-TestLdapAuth {
     # patches an existing settings file (first-ever run on a machine still gets the
     # product default of enabled; rerun this script once and it will be disabled from
     # then on).
+    # LdapEnabled is described by the schema (PumaSettings.schema.json): the server keeps
+    # it in PumaServerSlTestSettings.json and takes it from the .xml only without that file.
+    $schemaSettingsPath = Join-Path (Split-Path -Parent $SqliteDbPath) "PumaServerSlTestSettings.json"
+    if (Test-Path $schemaSettingsPath) {
+        $content = [System.IO.File]::ReadAllText($schemaSettingsPath)
+        $patched = $content -replace '("LdapEnabled"\s*:\s*)true', '${1}false'
+        if ($patched -ne $content) {
+            Write-Host "Disabling LdapEnabled in '$schemaSettingsPath' (avoids per-login LogonUser noise in test runs)"
+            [System.IO.File]::WriteAllText($schemaSettingsPath, $patched, (New-Object System.Text.UTF8Encoding $false))
+        }
+        return
+    }
     $settingsPath = Join-Path (Split-Path -Parent $SqliteDbPath) "PumaServerSlTestSettings.xml"
     if (-not (Test-Path $settingsPath)) {
         return

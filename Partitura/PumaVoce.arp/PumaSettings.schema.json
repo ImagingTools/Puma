@@ -22,6 +22,45 @@
 			]
 		},
 		{
+			"id": "Ldap",
+			"name": "LDAP",
+			"type": "group",
+			"parameters": [
+				{
+					"id": "LdapEnabled",
+					"name": "Enable LDAP",
+					"description": "",
+					"type": "boolean",
+					"default": true,
+					"legacyPath": "Ldap/LdapEnabled"
+				},
+				{
+					"id": "LdapGroupSynchronizationEnabled",
+					"name": "Synchronize LDAP groups",
+					"description": "Mirror the LDAP groups into the user groups (requires ImtCore version 23950 or later)",
+					"type": "boolean",
+					"default": false,
+					"legacyPath": "Ldap/LdapGroupSynchronizationEnabled"
+				},
+				{
+					"id": "LdapGroupFilter",
+					"name": "LDAP group filter (base DN)",
+					"description": "Distinguished name of the directory subtree with the synchronized LDAP groups, e.g. DC=example,DC=com. If empty, the domain of the server is used",
+					"type": "text",
+					"default": "",
+					"legacyPath": "Ldap/LdapGroupFilter"
+				},
+				{
+					"id": "LdapGroupNameFilter",
+					"name": "LDAP group filter (name)",
+					"description": "Group name pattern, e.g. MyGroup*. The wildcard * matches any characters; empty matches all groups. Existing mirrored groups are retained if they no longer match",
+					"type": "text",
+					"default": "",
+					"legacyPath": "Ldap/LdapGroupNameFilter"
+				}
+			]
+		},
+		{
 			"id": "Sessions",
 			"name": "Sessions",
 			"type": "group",
@@ -53,6 +92,45 @@
 			"name": "Security",
 			"type": "group",
 			"parameters": [
+				{
+					"id": "SignIn",
+					"name": "Sign-in",
+					"type": "group",
+					"parameters": [
+						{
+							"id": "MfaRequiredForAdministrators",
+							"name": "Two-factor authentication for administrators",
+							"description": "Administrators and the superuser sign in with a password and a code of an authenticator app (TOTP); without a second factor they must set one up first",
+							"type": "boolean",
+							"default": false,
+							"legacyPath": "Security/SignIn/MfaRequiredForAdministrators"
+						},
+						{
+							"id": "MfaRequiredForAll",
+							"name": "Two-factor authentication for all users",
+							"description": "Every user signs in with a password and a code of an authenticator app (TOTP)",
+							"type": "boolean",
+							"default": false,
+							"legacyPath": "Security/SignIn/MfaRequiredForAll"
+						},
+						{
+							"id": "SystemUseNotification",
+							"name": "System use notification",
+							"description": "Shown on the sign-in page before anybody signs in, e.g. who may use the system and that its use is monitored. Empty: no notification",
+							"type": "text",
+							"default": "",
+							"legacyPath": "Security/SignIn/SystemUseNotification"
+						},
+						{
+							"id": "RequireAcknowledgment",
+							"name": "Require acceptance of the notification",
+							"description": "Users must accept the notification before they can sign in; API clients send systemUseNotificationAccepted",
+							"type": "boolean",
+							"default": false,
+							"legacyPath": "Security/SignIn/RequireAcknowledgment"
+						}
+					]
+				},
 				{
 					"id": "PasswordPolicy",
 					"name": "Password Policy",
@@ -97,6 +175,52 @@
 							"min": 0,
 							"max": 3650,
 							"legacyPath": "Security/PasswordPolicy/MaxPasswordAge"
+						}
+					]
+				},
+				{
+					"id": "RequestLimit",
+					"name": "Request Limit",
+					"type": "group",
+					"parameters": [
+						{
+							"id": "RequestRateLimitEnabled",
+							"name": "Limit requests per client",
+							"description": "Limit the requests of one client address per minute (600 in all, 10 sign-in and similar requests); more get HTTP 429. Behind a reverse proxy enter it as trusted proxy, product servers as exempt clients",
+							"type": "boolean",
+							"default": false,
+							"legacyPath": "Security/RequestLimit/RequestRateLimitEnabled"
+						},
+						{
+							"id": "TrustedProxies",
+							"name": "Trusted proxies",
+							"description": "Addresses of reverse proxies in front of the server, separated by commas; for their requests the client is taken from X-Forwarded-For",
+							"type": "text",
+							"default": "",
+							"legacyPath": "Security/RequestLimit/TrustedProxies"
+						},
+						{
+							"id": "ExemptClients",
+							"name": "Exempt clients",
+							"description": "Addresses whose requests are not limited, separated by commas, e.g. product servers that limit their own users",
+							"type": "text",
+							"default": "",
+							"legacyPath": "Security/RequestLimit/ExemptClients"
+						}
+					]
+				},
+				{
+					"id": "SecurityAudit",
+					"name": "Security Audit",
+					"type": "group",
+					"parameters": [
+						{
+							"id": "SecurityAuditEnabled",
+							"name": "Security audit enabled",
+							"description": "Record sign-ins, lockouts, tokens, password and rights changes in an own audit file (CRA); switch off only if another audit is in place",
+							"type": "boolean",
+							"default": true,
+							"legacyPath": "Security/SecurityAudit/SecurityAuditEnabled"
 						}
 					]
 				}

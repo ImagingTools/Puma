@@ -18,7 +18,7 @@ include(${ACFDIR}/Config/CMake/ApplicationConfig.cmake)
 
 # Settings resources of the service, PumaServerPg.settingsResources.zip next to the binary: SettingsConfigurator.qml
 # (Agentino gets the path of the settings file, the connections and the tracing level of the service from it), the
-# main QML of the GUI of the settings and the schema of a part of the settings (sessions, database password),
+# main QML of the GUI of the settings and the schema of a part of the settings (PumaSettings.schema.json),
 # see ImtCore/Config/CMake/SettingsResources.cmake.
 set(settingsResourcesInstall "")
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")

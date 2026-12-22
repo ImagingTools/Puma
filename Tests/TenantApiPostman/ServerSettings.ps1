@@ -13,13 +13,24 @@
     settings file holds for it:
 
         @{ Sessions = @{ AccessTokenLifetime = @{ Text = "20" } } }
+
+    The settings described by the schema (Partitura/PumaVoce.arp/PumaSettings.schema.json,
+    e.g. the sessions) are kept in the file of the same name with the extension .json
+    next to it; without that file the server takes them from this file at its start.
+    Set-ServerSettings therefore removes it, and Restore-ServerSettings puts it back.
 #>
 
+# The settings file of the schema next to the ACF settings file
+function Get-SchemaSettingsPath([string]$Path) {
+    return [System.IO.Path]::ChangeExtension($Path, ".json")
+}
+
 function Set-ServerSettings([string]$Path, [hashtable]$Groups) {
-    $backup = $null
+    # The original bytes of both files, $null for a file that did not exist
+    $backup = [pscustomobject]@{ Xml = $null; Json = $null }
     $document = New-Object System.Xml.XmlDocument
     if (Test-Path $Path) {
-        $backup = [System.IO.File]::ReadAllBytes($Path)
+        $backup.Xml = [System.IO.File]::ReadAllBytes($Path)
         $document.Load($Path)
     }
     else {
@@ -59,17 +70,35 @@ function Set-ServerSettings([string]$Path, [hashtable]$Groups) {
     $document.Save($Path)
     Write-Host "Settings $($Groups.Keys -join ', ') written to $Path"
 
-    # The original bytes, or $null for a file that did not exist
-    return ,$backup
+    # The values of the schema are taken from the ACF settings file again
+    $schemaSettingsPath = Get-SchemaSettingsPath $Path
+    if (Test-Path $schemaSettingsPath) {
+        $backup.Json = [System.IO.File]::ReadAllBytes($schemaSettingsPath)
+        Remove-Item -Path $schemaSettingsPath -Force
+        Write-Host "Removed $schemaSettingsPath, the server takes the settings from $Path"
+    }
+
+    return $backup
 }
 
-function Restore-ServerSettings([string]$Path, $Backup) {
-    if ($null -eq $Backup) {
+function Restore-File([string]$Path, $Bytes) {
+    if ($null -eq $Bytes) {
         Remove-Item -Path $Path -Force -ErrorAction SilentlyContinue
     }
     else {
-        [System.IO.File]::WriteAllBytes($Path, $Backup)
+        [System.IO.File]::WriteAllBytes($Path, $Bytes)
     }
+}
+
+function Restore-ServerSettings([string]$Path, $Backup) {
+    $xmlBytes = $null
+    $jsonBytes = $null
+    if ($null -ne $Backup) {
+        $xmlBytes = $Backup.Xml
+        $jsonBytes = $Backup.Json
+    }
+    Restore-File $Path $xmlBytes
+    Restore-File (Get-SchemaSettingsPath $Path) $jsonBytes
     Write-Host "Settings restored: $Path"
 }
 
