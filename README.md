@@ -92,6 +92,13 @@ Server configuration can be managed through:
 - Direct editing of configuration files in `Config/` directory
 - Settings plugins for advanced customization
 
+Part of the settings is described by a schema instead of `.acc` files (prototype): the session lifetimes and the
+database password, see `Partitura/PumaVoce.arp/PumaSettings.schema.json`. Their values are kept in
+`PumaServerSettings.json` next to `PumaServerSettings.xml` (taken over from it at the first start), the password in
+the secret store. Agentino reads and writes them without running PumaServerConfigurator. How such a schema is written
+and connected: ImtCore `Docs/Settings/SettingsSchema.ru.md` (in Russian, ImtCore branch
+`feature/settings-schema-prototype`).
+
 ## Version Management
 
 Puma includes an automated Git-based version management system. See [Build/Git/README.md](Build/Git/README.md) for details on:
@@ -110,6 +117,7 @@ Puma includes an automated Git-based version management system. See [Build/Git/R
 
 - **API Documentation** - Generate using Doxygen (see `Docs/Doxyfile`)
 - **Git Scripts** - [Build/Git/README.md](Build/Git/README.md)
+- **Settings described by a schema** - ImtCore `Docs/Settings/SettingsSchema.ru.md` (in Russian) - the schema `Partitura/PumaVoce.arp/PumaSettings.schema.json` and its use by the server, the configurator and Agentino
 - **Source Code** - Headers in `Include/`, implementations in `Impl/`
 
 ### Generating API Documentation
