@@ -27,6 +27,7 @@ imt_add_settings_resources(
 	SETTINGS_ELEMENT FileAutoPersistence
 	APPLICATION_ACC "${PROJECT_SOURCE_DIR}/../${PROJECT_NAME}.acc"
 	APPLICATION_ELEMENT Application
+	SETTINGS_INSTANCE_ELEMENT PumaServerBase/PumaSettings
 	CONNECTIONS_ELEMENT ConnectionCollection
 	VIEW_QML "${PROJECT_SOURCE_DIR}/../../PumaServerConfigurator/Qml/PumaServerConfigurator.qml"
 	SETTINGS_SCHEMA "${PROJECT_SOURCE_DIR}/../../../Partitura/PumaVoce.arp/PumaSettings.schema.json"
