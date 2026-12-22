@@ -92,8 +92,8 @@ Server configuration can be managed through:
 - Direct editing of configuration files in `Config/` directory
 - Settings plugins for advanced customization
 
-Part of the settings is described by a schema instead of `.acc` files (prototype): the session lifetimes and the
-database password, see `Partitura/PumaVoce.arp/PumaSettings.schema.json`. Their values are kept in
+Part of the settings is described by a schema instead of `.acc` files (prototype): the session lifetimes, the password
+policy and the database password, see `Partitura/PumaVoce.arp/PumaSettings.schema.json`. Their values are kept in
 `PumaServerSettings.json` next to `PumaServerSettings.xml` (taken over from it at the first start), the password in
 the secret store. Agentino reads and writes them without running PumaServerConfigurator. How such a schema is written
 and connected: ImtCore `Docs/Settings/SettingsSchema.ru.md` (in Russian, ImtCore branch

@@ -535,6 +535,9 @@
                     <AttributeInfo Id="DefaultRequestRateLimitEnabled" Type="Boolean" ExportId="DefaultRequestRateLimitEnabled">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="ScriptedSettings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
         </Element>

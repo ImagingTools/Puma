@@ -47,6 +47,60 @@
 					"legacyPath": "Sessions/SessionLifetime"
 				}
 			]
+		},
+		{
+			"id": "Security",
+			"name": "Security",
+			"type": "group",
+			"parameters": [
+				{
+					"id": "PasswordPolicy",
+					"name": "Password Policy",
+					"type": "group",
+					"parameters": [
+						{
+							"id": "MinPasswordLength",
+							"name": "Minimum password length",
+							"description": "Fewest characters of a new password; at least 8, 12 or more recommended (NIST SP 800-63B)",
+							"type": "integer",
+							"default": 12,
+							"min": 8,
+							"max": 128,
+							"legacyPath": "Security/PasswordPolicy/MinPasswordLength"
+						},
+						{
+							"id": "PasswordHistoryDepth",
+							"name": "Password history",
+							"description": "Number of previous passwords a user may not use again (0-24, 0 = off)",
+							"type": "integer",
+							"default": 5,
+							"min": 0,
+							"max": 24,
+							"legacyPath": "Security/PasswordPolicy/PasswordHistoryDepth"
+						},
+						{
+							"id": "MinPasswordAge",
+							"name": "Minimum password age (days)",
+							"description": "Days before users may change their password again (0 = off); keeps the history from being cycled through",
+							"type": "integer",
+							"default": 0,
+							"min": 0,
+							"max": 3650,
+							"legacyPath": "Security/PasswordPolicy/MinPasswordAge"
+						},
+						{
+							"id": "MaxPasswordAge",
+							"name": "Maximum password age (days)",
+							"description": "Days after which a password expires and must be changed (0 = never; NIST SP 800-63B advises against forced expiry)",
+							"type": "integer",
+							"default": 0,
+							"min": 0,
+							"max": 3650,
+							"legacyPath": "Security/PasswordPolicy/MaxPasswordAge"
+						}
+					]
+				}
+			]
 		}
 	]
 }

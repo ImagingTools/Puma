@@ -21,7 +21,11 @@
         </Element>
         <Element Id="PasswordPolicy" PackageId="PumaVoce" ComponentId="PumaPasswordPolicySettings">
             <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap/>
+                <AttributeInfoMap>
+                    <AttributeInfo Id="ScriptedSettings" Type="Reference" ExportId="ScriptedSettings">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
             </Data>
         </Element>
         <Element Id="RequestLimit" PackageId="BasePck" ComponentId="ComposedParamsSet">
