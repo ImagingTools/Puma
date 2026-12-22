@@ -34,7 +34,6 @@
                                 <Value>PumaServerBase/WebSocketServerFramework</Value>
                                 <Value>PumaServerBase/TenantNotificationPublisher</Value>
                                 <Value>PumaServerBase/ConnectionCodesNotificationPublisher</Value>
-                                <Value>PumaServerBase/CrossTenantMessageNotificationPublisher</Value>
                                 <Value>PumaServerBase/ContractNotificationPublisher</Value>
                             </Values>
                         </Data>
@@ -112,9 +111,6 @@
                     </AttributeInfo>
                     <AttributeInfo Id="ContractRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabasePostgres/ContractSqlRepository"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="CrossTenantMessageRepository" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="PumaDatabasePostgres/CrossTenantMessageSqlRepository"/>
                     </AttributeInfo>
                     <AttributeInfo Id="DatabaseConnectionChecker" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabasePostgres"/>

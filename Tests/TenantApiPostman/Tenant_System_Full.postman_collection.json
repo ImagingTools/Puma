@@ -3187,7 +3187,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetConnections { GetConnections(input: { tenantId: \"{{tenantAId}}\" }) { connections { id tenantAId tenantBId status } errorMessage } }",
+                                "query": "query GetAddressBook { GetAddressBook(input: { tenantId: \"{{tenantAId}}\" }) { entries { kind requestId connectionId partnerId } totalCount errorMessage } }",
                                 "variables": ""
                             }
                         }
@@ -3199,17 +3199,20 @@
                             "script": {
                                 "type": "text/javascript",
                                 "exec": [
+                                    "// The address book lists active connections only, as Partner.",
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.GetConnections : null;",
-                                    "const list = payload && Array.isArray(payload.connections) ? payload.connections : [];",
-                                    "const conn = list.find(c => c.id === pm.environment.get('connectionId'));",
-                                    "pm.test('The approved A-B connection is active', function () {",
-                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
-                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '').to.eql('');",
+                                    "const payload = json.data ? json.data.GetAddressBook : null;",
+                                    "const entries = (payload && payload.entries) || [];",
+                                    "const partner = entries.find(e => e.connectionId === pm.environment.get('connectionId'));",
+                                    "pm.test('The approved A-B connection is active', function(){",
                                     "  pm.expect(pm.environment.get('connectionId'), 'fixture connectionId missing').to.be.a('string').and.not.empty;",
-                                    "  pm.expect(!!conn, 'connection missing: ' + JSON.stringify(list)).to.eql(true);",
-                                    "  pm.expect([conn.tenantAId, conn.tenantBId].sort()).to.eql([pm.environment.get('tenantAId'), pm.environment.get('tenantBId')].sort());",
-                                    "  pm.expect(conn.status).to.eql('Active');",
+                                    "  pm.expect(pm.environment.get('tenantBId'), 'fixture tenantBId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
+                                    "  pm.expect(!!partner, 'connection missing: ' + JSON.stringify(entries)).to.eql(true);",
+                                    "  pm.expect(partner.kind).to.eql('Partner');",
+                                    "  pm.expect(partner.partnerId).to.eql(pm.environment.get('tenantBId'));",
+                                    "  pm.expect(entries.filter(e => e.partnerId === pm.environment.get('tenantBId')), 'the approved request is still pending').to.have.length(1);",
                                     "});"
                                 ]
                             }
@@ -4552,13 +4555,13 @@
                         "header": [
                             {
                                 "key": "x-authentication-token",
-                                "value": "{{a_owner_token}}"
+                                "value": "{{outsider_token}}"
                             }
                         ],
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetTenantInvitations { GetTenantInvitations(input: { tenantId: \"{{tenantAId}}\", statuses: [Pending, Accepted, Rejected, Revoked] }) { invitations { id userId status } errorMessage } }",
+                                "query": "query GetMyTenantInvitations { GetMyTenantInvitations(input: { statuses: [Pending, Accepted, Rejected, Revoked, Expired] }) { invitations { id userId tenantId status createdAt lastSentAt } errorMessage } }",
                                 "variables": ""
                             }
                         }
@@ -4571,20 +4574,62 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.GetTenantInvitations : null;",
-                                    "const invitations = payload && Array.isArray(payload.invitations) ? payload.invitations : [];",
-                                    "const memberInv = invitations.find(i => i.id === pm.environment.get('invitationAtoMemberId'));",
-                                    "const outsiderInvs = invitations.filter(i => i.userId === pm.environment.get('outsider_user_id'));",
-                                    "pm.test('Accepted member invitation is listed (control)', function(){",
-                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
-                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '').to.eql('');",
-                                    "  pm.expect(!!memberInv, 'member invitation missing: ' + JSON.stringify(invitations)).to.eql(true);",
-                                    "  pm.expect(memberInv.status).to.eql('Accepted');",
-                                    "});",
+                                    "const payload = json.data ? json.data.GetMyTenantInvitations : null;",
+                                    "const invitations = ((payload && payload.invitations) || []).filter(i => i.tenantId === pm.environment.get('tenantAId'));",
                                     "pm.test('The refused outsider call created no invitation', function(){",
-                                    "  pm.expect(pm.environment.get('outsider_user_id'), 'fixture outsider_user_id missing').to.be.a('string').and.not.empty;",
-                                    "  pm.expect(outsiderInvs.map(i => i.id), JSON.stringify(outsiderInvs)).to.eql([pm.environment.get('invitationAtoOutsiderId')]);",
-                                    "  pm.expect(outsiderInvs[0].status).to.eql('Rejected');",
+                                    "  pm.expect(pm.environment.get('tenantAId'), 'fixture tenantAId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(pm.environment.get('invitationAtoOutsiderId'), 'fixture invitationAtoOutsiderId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
+                                    "  pm.expect(invitations.map(i => i.id), JSON.stringify(invitations)).to.eql([pm.environment.get('invitationAtoOutsiderId')]);",
+                                    "  pm.expect(invitations[0].status).to.eql('Rejected');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "e53beba9-397f-4176-898c-3152dfd5b5a1",
+                    "name": "Tenant A invitations: the member has the accepted one (control)",
+                    "request": {
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{a_member_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetMyTenantInvitations { GetMyTenantInvitations(input: { statuses: [Pending, Accepted, Rejected, Revoked, Expired] }) { invitations { id userId tenantId status createdAt lastSentAt } errorMessage } }",
+                                "variables": ""
+                            }
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetMyTenantInvitations : null;",
+                                    "const invitation = ((payload && payload.invitations) || []).find(i => i.id === pm.environment.get('invitationAtoMemberId'));",
+                                    "pm.test('Accepted member invitation is listed (control)', function(){",
+                                    "  pm.expect(pm.environment.get('invitationAtoMemberId'), 'fixture invitationAtoMemberId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
+                                    "  pm.expect(invitation ? invitation.status : null, 'invitation: ' + JSON.stringify(payload)).to.eql('Accepted');",
                                     "});"
                                 ]
                             }
@@ -4639,7 +4684,7 @@
                 },
                 {
                     "id": "f1b737ab-18ec-4df7-b49a-e7ee356e7c72",
-                    "name": "Outsider cannot probe membership in Tenant A (IsMember)",
+                    "name": "Outsider cannot probe membership in Tenant A (FindMembership)",
                     "request": {
                         "url": {
                             "host": [
@@ -4658,7 +4703,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query IsMember { IsMember(input: { userId: \"{{a_member_user_id}}\", tenantId: \"{{tenantAId}}\" }) { isMember errorMessage } }",
+                                "query": "query FindMembership { FindMembership(input: { userId: \"{{a_member_user_id}}\", tenantId: \"{{tenantAId}}\" }) { membership { id userId tenantId isActive } errorMessage } }",
                                 "variables": ""
                             }
                         }
@@ -4670,15 +4715,15 @@
                             "script": {
                                 "type": "text/javascript",
                                 "exec": [
-                                    "// IsMember must not let a user outside tenant A learn who belongs to it.",
+                                    "// FindMembership must not let a user outside tenant A read the membership of its member.",
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.IsMember : null;",
+                                    "const payload = json.data ? json.data.FindMembership : null;",
                                     "pm.test('Outsider membership probe is refused', function(){",
                                     "  pm.expect(pm.environment.get('tenantAId'), 'fixture tenantAId missing').to.be.a('string').and.not.empty;",
                                     "  pm.expect(pm.environment.get('a_member_user_id'), 'fixture a_member_user_id missing').to.be.a('string').and.not.empty;",
                                     "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
-                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'membership of tenant A disclosed to an outsider: ' + JSON.stringify(json)).to.match(/^Access denied/);",
-                                    "  pm.expect(!!(payload && payload.isMember), 'isMember disclosed').to.eql(false);",
+                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'membership of tenant A disclosed to an outsider: ' + JSON.stringify(json)).to.eql('Access denied');",
+                                    "  pm.expect((payload && payload.membership) || null, 'membership disclosed').to.eql(null);",
                                     "});"
                                 ]
                             }
@@ -4880,7 +4925,7 @@
                 },
                 {
                     "id": "9423bf7b-2c66-4ec2-9bd1-106e7c45c47c",
-                    "name": "A owner GetConnections(B) denied",
+                    "name": "A owner GetAddressBook(B) denied",
                     "request": {
                         "url": {
                             "host": [
@@ -4899,7 +4944,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetConnections { GetConnections(input: { tenantId: \"{{tenantBId}}\" }) { connections { id tenantAId tenantBId } errorMessage } }",
+                                "query": "query GetAddressBook { GetAddressBook(input: { tenantId: \"{{tenantBId}}\" }) { entries { kind requestId connectionId partnerId } totalCount errorMessage } }",
                                 "variables": ""
                             }
                         }
@@ -4912,12 +4957,13 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.GetConnections : null;",
+                                    "const payload = json.data ? json.data.GetAddressBook : null;",
                                     "pm.test('A owner cannot enumerate B connections', function(){",
                                     "  pm.expect(pm.environment.get('tenantBId'), 'fixture tenantBId missing').to.be.a('string').and.not.empty;",
                                     "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
                                     "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', JSON.stringify(json)).to.eql('Access denied: requested tenant does not match current tenant context');",
-                                    "  pm.expect(!!(payload && Array.isArray(payload.connections) && payload.connections.length > 0), 'connections leaked').to.eql(false);",
+                                    "  pm.expect((payload && payload.entries) || [], 'connections leaked').to.eql([]);",
+                                    "  pm.expect((payload && payload.totalCount) || 0, 'number of connections leaked').to.eql(0);",
                                     "});"
                                 ]
                             }
@@ -4926,7 +4972,7 @@
                 },
                 {
                     "id": "8488f8c7-be8a-4033-9963-ed66914568bc",
-                    "name": "B owner GetConnections(A) denied",
+                    "name": "B owner GetAddressBook(A) denied",
                     "request": {
                         "url": {
                             "host": [
@@ -4945,7 +4991,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetConnections { GetConnections(input: { tenantId: \"{{tenantAId}}\" }) { connections { id tenantAId tenantBId } errorMessage } }",
+                                "query": "query GetAddressBook { GetAddressBook(input: { tenantId: \"{{tenantAId}}\" }) { entries { kind requestId connectionId partnerId } totalCount errorMessage } }",
                                 "variables": ""
                             }
                         }
@@ -4958,12 +5004,13 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.GetConnections : null;",
+                                    "const payload = json.data ? json.data.GetAddressBook : null;",
                                     "pm.test('B owner cannot enumerate A connections', function(){",
                                     "  pm.expect(pm.environment.get('tenantAId'), 'fixture tenantAId missing').to.be.a('string').and.not.empty;",
                                     "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
                                     "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', JSON.stringify(json)).to.eql('Access denied: requested tenant does not match current tenant context');",
-                                    "  pm.expect(!!(payload && Array.isArray(payload.connections) && payload.connections.length > 0), 'connections leaked').to.eql(false);",
+                                    "  pm.expect((payload && payload.entries) || [], 'connections leaked').to.eql([]);",
+                                    "  pm.expect((payload && payload.totalCount) || 0, 'number of connections leaked').to.eql(0);",
                                     "});"
                                 ]
                             }
@@ -5018,7 +5065,7 @@
                 },
                 {
                     "id": "f610e73b-1889-471b-84f3-bb17c441e2ed",
-                    "name": "Unknown UUID tenantId GetConnections (negative)",
+                    "name": "Unknown UUID tenantId GetAddressBook (negative)",
                     "request": {
                         "url": {
                             "host": [
@@ -5037,7 +5084,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetConnections { GetConnections(input: { tenantId: \"22222222-2222-2222-2222-222222222222\" }) { connections { id } errorMessage } }",
+                                "query": "query GetAddressBook { GetAddressBook(input: { tenantId: \"22222222-2222-2222-2222-222222222222\" }) { entries { kind requestId connectionId partnerId } totalCount errorMessage } }",
                                 "variables": ""
                             }
                         }
@@ -5050,11 +5097,12 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.GetConnections : null;",
-                                    "pm.test('Unknown UUID tenantId is rejected for GetConnections', function(){",
+                                    "const payload = json.data ? json.data.GetAddressBook : null;",
+                                    "pm.test('Unknown UUID tenantId is rejected for GetAddressBook', function(){",
                                     "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
                                     "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', JSON.stringify(json)).to.eql('Organization not found');",
-                                    "  pm.expect(!!(payload && Array.isArray(payload.connections) && payload.connections.length > 0)).to.eql(false);",
+                                    "  pm.expect((payload && payload.entries) || [], 'connections leaked').to.eql([]);",
+                                    "  pm.expect((payload && payload.totalCount) || 0, 'number of connections leaked').to.eql(0);",
                                     "});"
                                 ]
                             }
@@ -6358,7 +6406,7 @@
                                 "exec": [
                                     "const json = pm.response.json();",
                                     "const payload = json.data ? json.data.CreateTenantInvitation : null;",
-                                    "// No-side-effect read-back: folder 13 'GetTenantInvitations coverage' asserts a_member has exactly one invitation in A.",
+                                    "// No-side-effect read-back: folder 13 'Invitations of the A member are unchanged' asserts a_member has exactly one invitation in A.",
                                     "pm.test('Outsider is refused with Access denied and no invitation is created', function () {",
                                     "  pm.expect(!!(json.errors && json.errors.length), 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.eql(false);",
                                     "  pm.expect(payload ? payload.errorMessage : null, 'payload: ' + JSON.stringify(payload)).to.eql('Access denied');",
@@ -6510,7 +6558,7 @@
                             "script": {
                                 "type": "text/javascript",
                                 "exec": [
-                                    "// Read-back: folder 13 'GetTenantInvitations coverage' asserts the invitation is still Accepted.",
+                                    "// Read-back: folder 13 'Invitations of the A member are unchanged' asserts the invitation is still Accepted.",
                                     "const json = pm.response.json();",
                                     "const payload = json.data ? json.data.RejectTenantInvitation : null;",
                                     "pm.test('Reject after accept rejected', function () {",
@@ -6693,7 +6741,7 @@
                             "script": {
                                 "type": "text/javascript",
                                 "exec": [
-                                    "// Read-back: the next request (HasMinimumRole) proves the membership is still in place.",
+                                    "// Read-back: the next request (FindMembership) proves the membership is still in place.",
                                     "const json = pm.response.json();",
                                     "const payload = json.data ? json.data.RemoveMembership : null;",
                                     "pm.test('Outsider cannot remove membership', function () {",
@@ -6709,7 +6757,7 @@
                 },
                 {
                     "id": "eaa273ce-fe0e-47bf-9fa9-230210dc6303",
-                    "name": "HasMinimumRole matrix check",
+                    "name": "Membership survives the refused outsider removal",
                     "request": {
                         "url": {
                             "host": [
@@ -6728,7 +6776,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query HasMinimumRole { HasMinimumRole(input: { userId: \"{{a_member_user_id}}\", tenantId: \"{{tenantAId}}\", minimumRole: \"Member\" }) { hasRole } }",
+                                "query": "query FindMembership { FindMembership(input: { userId: \"{{a_member_user_id}}\", tenantId: \"{{tenantAId}}\" }) { membership { id userId tenantId isActive } errorMessage } }",
                                 "variables": ""
                             }
                         }
@@ -6742,14 +6790,17 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.HasMinimumRole : null;",
-                                    "// The probed user is an accepted member of this tenant, so the \"Member\"",
-                                    "// minimum-role check must actually come back true - asserting only that the",
-                                    "// field is a boolean passed even when the role logic was wrong.",
-                                    "pm.test(\"HasMinimumRole reports the member as having the Member role\", function () {",
-                                    "  pm.expect(!!(json.errors && json.errors.length)).to.eql(false);",
-                                    "  pm.expect(!!payload).to.eql(true);",
-                                    "  pm.expect(payload.hasRole).to.eql(true);",
+                                    "const payload = json.data ? json.data.FindMembership : null;",
+                                    "pm.test('The A member is still an active member of A', function(){",
+                                    "  pm.expect(pm.environment.get('a_member_user_id'), 'fixture a_member_user_id missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(pm.environment.get('tenantAId'), 'fixture tenantAId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
+                                    "  pm.expect(payload && payload.membership, 'membership missing: ' + JSON.stringify(json)).to.be.an('object');",
+                                    "  pm.expect(payload.membership.userId).to.eql(pm.environment.get('a_member_user_id'));",
+                                    "  pm.expect(payload.membership.tenantId).to.eql(pm.environment.get('tenantAId'));",
+                                    "  pm.expect(payload.membership.isActive, 'membership is not active').to.eql(true);",
+                                    "  pm.expect(payload.membership.id).to.eql(pm.environment.get('memberAMembershipId'));",
                                     "});"
                                 ],
                                 "_lastExecutionId": "665d3a6a-3715-4fb5-9e6b-cf83679df11e"
@@ -6901,7 +6952,7 @@
                 },
                 {
                     "id": "a3bf26f9-3384-407c-8fb5-33ad07cbdeea",
-                    "name": "Owner sees the revoked invitation as Revoked (positive control)",
+                    "name": "The revoked invitation is stored as Revoked (positive control)",
                     "request": {
                         "url": {
                             "host": [
@@ -6914,13 +6965,13 @@
                         "header": [
                             {
                                 "key": "x-authentication-token",
-                                "value": "{{a_owner_tenantA_token}}"
+                                "value": "{{outsider_token}}"
                             }
                         ],
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetTenantInvitations { GetTenantInvitations(input: { tenantId: \"{{tenantAId}}\", statuses: [Revoked] }) { invitations { id status } errorMessage } }",
+                                "query": "query GetMyTenantInvitations { GetMyTenantInvitations(input: { statuses: [Revoked] }) { invitations { id userId tenantId status createdAt lastSentAt } errorMessage } }",
                                 "variables": ""
                             }
                         }
@@ -6933,14 +6984,13 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.GetTenantInvitations : null;",
-                                    "const invitationId = pm.environment.get('invitationAtoOutsiderRevokeId');",
+                                    "const payload = json.data ? json.data.GetMyTenantInvitations : null;",
+                                    "const invitation = ((payload && payload.invitations) || []).find(i => i.id === pm.environment.get('invitationAtoOutsiderRevokeId'));",
                                     "pm.test('The revoke landed: the invitation is stored as Revoked', function(){",
-                                    "  pm.expect(invitationId, 'fixture invitationAtoOutsiderRevokeId missing').to.be.a('string').and.not.empty;",
-                                    "  pm.expect(!!(json.errors && json.errors.length), 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.eql(false);",
+                                    "  pm.expect(pm.environment.get('invitationAtoOutsiderRevokeId'), 'fixture invitationAtoOutsiderRevokeId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
                                     "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
-                                    "  const found = ((payload && payload.invitations) || []).find(i => i.id === invitationId);",
-                                    "  pm.expect(found ? found.status : null, 'revoked invitation missing: ' + JSON.stringify(payload)).to.eql('Revoked');",
+                                    "  pm.expect(invitation ? invitation.status : null, 'invitation: ' + JSON.stringify(payload)).to.eql('Revoked');",
                                     "});"
                                 ]
                             }
@@ -7090,7 +7140,7 @@
                 },
                 {
                     "id": "e87196a2-5498-4ae6-b05c-97a47ca20545",
-                    "name": "IsMember false after RemoveMembership (positive)",
+                    "name": "Membership is gone after RemoveMembership (positive)",
                     "request": {
                         "url": {
                             "host": [
@@ -7109,7 +7159,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query IsMember { IsMember(input: { userId: \"{{outsider_user_id}}\", tenantId: \"{{tenantAId}}\" }) { isMember errorMessage } }",
+                                "query": "query FindMembership { FindMembership(input: { userId: \"{{outsider_user_id}}\", tenantId: \"{{tenantAId}}\" }) { membership { id userId tenantId isActive } errorMessage } }",
                                 "variables": ""
                             }
                         }
@@ -7122,11 +7172,13 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const payload = json.data && json.data.IsMember ? json.data.IsMember : null;",
+                                    "const payload = json.data ? json.data.FindMembership : null;",
                                     "pm.test('Outsider is not member after positive removal', function(){",
-                                    "  pm.expect(!!(json.errors && json.errors.length), 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.eql(false);",
-                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
-                                    "  pm.expect(payload ? payload.isMember : null, 'payload: ' + JSON.stringify(payload)).to.eql(false);",
+                                    "  pm.expect(pm.environment.get('outsider_user_id'), 'fixture outsider_user_id missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(pm.environment.get('tenantAId'), 'fixture tenantAId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload ? payload.errorMessage : null, 'payload: ' + JSON.stringify(payload)).to.eql('Membership not found');",
+                                    "  pm.expect(payload.membership || null, 'membership returned').to.eql(null);",
                                     "});",
                                     "pm.environment.set('outsiderMembershipAForRemovalId', '00000000-0000-0000-0000-000000000000');"
                                 ]
@@ -7240,7 +7292,7 @@
                 },
                 {
                     "id": "ed850b56-79ed-41a4-a4c9-a735163971d8",
-                    "name": "Phantom membership is listed in tenant A before user removal",
+                    "name": "Phantom user is listed in tenant A before user removal",
                     "request": {
                         "url": {
                             "host": [
@@ -7259,7 +7311,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetMembershipsByTenant { GetMembershipsByTenant(input: { tenantId: \"{{tenantAId}}\" }) { membershipIds errorMessage } }",
+                                "query": "query GetOrganizationMembers { GetOrganizationMembers(input: { tenantId: \"{{tenantAId}}\" }) { rows { kind userId invitationId } totalCount errorMessage } }",
                                 "variables": ""
                             }
                         }
@@ -7271,13 +7323,16 @@
                             "script": {
                                 "type": "text/javascript",
                                 "exec": [
-                                    "// Positive control for the cascade check: the membership must exist before the user is deleted.",
+                                    "// Positive control for the cascade check: the member must be listed before the user is deleted.",
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.GetMembershipsByTenant : null;",
-                                    "pm.test('Tenant A lists the phantom membership', function(){",
+                                    "const payload = json.data ? json.data.GetOrganizationMembers : null;",
+                                    "const memberIds = ((payload && payload.rows) || []).filter(r => r.kind === 'Member').map(r => r.userId);",
+                                    "pm.test('Tenant A lists the phantom user as a member', function(){",
+                                    "  pm.expect(pm.environment.get('phantomDeleteUserId'), 'fixture phantomDeleteUserId missing').to.be.a('string').and.not.empty;",
                                     "  pm.expect(pm.environment.get('phantomDeleteMemId'), 'fixture phantomDeleteMemId missing').to.be.a('string').and.not.empty;",
-                                    "  pm.expect(!!(json.errors && json.errors.length), 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.eql(false);",
-                                    "  pm.expect((payload && payload.membershipIds) || [], 'membershipIds: ' + JSON.stringify(payload)).to.include(pm.environment.get('phantomDeleteMemId'));",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
+                                    "  pm.expect(memberIds, 'rows: ' + JSON.stringify(payload)).to.include(pm.environment.get('phantomDeleteUserId'));",
                                     "});"
                                 ]
                             }
@@ -7331,7 +7386,7 @@
                 },
                 {
                     "id": "phantom-verify-no-mem-001",
-                    "name": "Verify phantom user gone from memberships (GetMembershipsByUser and ByTenant)",
+                    "name": "Verify phantom user gone: no membership in tenant A",
                     "request": {
                         "url": {
                             "host": [
@@ -7350,7 +7405,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query VerifyPhantomGone { IsMember(input: { userId: \"{{phantomDeleteUserId}}\", tenantId: \"{{tenantAId}}\" }) { isMember errorMessage } }",
+                                "query": "query FindMembership { FindMembership(input: { userId: \"{{phantomDeleteUserId}}\", tenantId: \"{{tenantAId}}\" }) { membership { id userId tenantId isActive } errorMessage } }",
                                 "variables": ""
                             }
                         }
@@ -7362,13 +7417,15 @@
                             "script": {
                                 "type": "text/javascript",
                                 "exec": [
-                                    "// ByUser and ByTenant are checked by the two requests that follow (the API has no aliases for one query).",
+                                    "// The memberships of the user and the members of the tenant are checked by the two requests that follow.",
                                     "const json = pm.response.json();",
-                                    "const payload = json.data && json.data.IsMember ? json.data.IsMember : null;",
-                                    "pm.test('IsMember for deleted user in A is false (no phantom)', function(){",
+                                    "const payload = json.data ? json.data.FindMembership : null;",
+                                    "pm.test('Deleted user has no membership in A (no phantom)', function(){",
                                     "  pm.expect(pm.environment.get('phantomDeleteUserId'), 'fixture phantomDeleteUserId missing').to.be.a('string').and.not.empty;",
-                                    "  pm.expect(!!(json.errors && json.errors.length), 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.eql(false);",
-                                    "  pm.expect(payload ? payload.isMember : null, 'payload: ' + JSON.stringify(payload)).to.eql(false);",
+                                    "  pm.expect(pm.environment.get('tenantAId'), 'fixture tenantAId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload ? payload.errorMessage : null, 'payload: ' + JSON.stringify(payload)).to.eql('Membership not found');",
+                                    "  pm.expect(payload.membership || null, 'membership returned').to.eql(null);",
                                     "});"
                                 ]
                             }
@@ -7424,7 +7481,7 @@
                 },
                 {
                     "id": "8c8826a6-6777-45d1-892e-73bdc8b33a0b",
-                    "name": "Verify phantom user gone: tenant A no longer lists the phantom membership",
+                    "name": "Verify phantom user gone: tenant A no longer lists the phantom user",
                     "request": {
                         "url": {
                             "host": [
@@ -7443,7 +7500,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetMembershipsByTenant { GetMembershipsByTenant(input: { tenantId: \"{{tenantAId}}\" }) { membershipIds errorMessage } }",
+                                "query": "query GetOrganizationMembers { GetOrganizationMembers(input: { tenantId: \"{{tenantAId}}\" }) { rows { kind userId invitationId } totalCount errorMessage } }",
                                 "variables": ""
                             }
                         }
@@ -7456,14 +7513,15 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.GetMembershipsByTenant : null;",
-                                    "const ids = (payload && payload.membershipIds) || [];",
-                                    "pm.test('Phantom membership was cascaded away while real members remain', function(){",
-                                    "  pm.expect(pm.environment.get('phantomDeleteMemId'), 'fixture phantomDeleteMemId missing').to.be.a('string').and.not.empty;",
-                                    "  pm.expect(pm.environment.get('memberAMembershipId'), 'fixture memberAMembershipId missing').to.be.a('string').and.not.empty;",
-                                    "  pm.expect(!!(json.errors && json.errors.length), 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.eql(false);",
-                                    "  pm.expect(ids, 'positive control: a_member membership missing').to.include(pm.environment.get('memberAMembershipId'));",
-                                    "  pm.expect(ids, 'phantom membership survived the user deletion').to.not.include(pm.environment.get('phantomDeleteMemId'));",
+                                    "const payload = json.data ? json.data.GetOrganizationMembers : null;",
+                                    "const userIds = ((payload && payload.rows) || []).map(r => r.userId);",
+                                    "pm.test('Phantom user was cascaded away while real members remain', function(){",
+                                    "  pm.expect(pm.environment.get('phantomDeleteUserId'), 'fixture phantomDeleteUserId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(pm.environment.get('a_member_user_id'), 'fixture a_member_user_id missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
+                                    "  pm.expect(userIds, 'positive control: a_member missing').to.include(pm.environment.get('a_member_user_id'));",
+                                    "  pm.expect(userIds, 'phantom member survived the user deletion').to.not.include(pm.environment.get('phantomDeleteUserId'));",
                                     "});"
                                 ]
                             }
@@ -7646,7 +7704,7 @@
                             "script": {
                                 "type": "text/javascript",
                                 "exec": [
-                                    "// Read-back: folder 13 'GetConnectionRequests coverage' asserts the request is still Approved.",
+                                    "// Read-back: folder 13 'Address book of A' asserts A and B still have one connection and no pending request.",
                                     "const json = pm.response.json();",
                                     "const payload = json.data ? json.data.ApproveConnectionRequest : null;",
                                     "pm.test('Second approve rejected', function () {",
@@ -7772,7 +7830,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetConnections { GetConnections(input: { tenantId: \"{{tenantAId}}\" }) { connections { id } errorMessage } }",
+                                "query": "query GetAddressBook { GetAddressBook(input: { tenantId: \"{{tenantAId}}\" }) { entries { kind requestId connectionId partnerId } totalCount errorMessage } }",
                                 "variables": ""
                             }
                         }
@@ -7785,12 +7843,17 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.GetConnections : null;",
+                                    "const payload = json.data ? json.data.GetAddressBook : null;",
+                                    "const entries = (payload && payload.entries) || [];",
+                                    "const partner = entries.find(e => e.connectionId === pm.environment.get('connectionId'));",
                                     "pm.test('Tenant A still lists the A-B connection', function(){",
                                     "  pm.expect(pm.environment.get('connectionId'), 'fixture connectionId missing').to.be.a('string').and.not.empty;",
-                                    "  pm.expect(!!(json.errors && json.errors.length), 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.eql(false);",
+                                    "  pm.expect(pm.environment.get('tenantBId'), 'fixture tenantBId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
                                     "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
-                                    "  pm.expect(((payload && payload.connections) || []).map(c => c.id), 'connections: ' + JSON.stringify(payload)).to.include(pm.environment.get('connectionId'));",
+                                    "  pm.expect(!!partner, 'connection missing: ' + JSON.stringify(entries)).to.eql(true);",
+                                    "  pm.expect(partner.kind).to.eql('Partner');",
+                                    "  pm.expect(partner.partnerId).to.eql(pm.environment.get('tenantBId'));",
                                     "});"
                                 ]
                             }
@@ -9204,52 +9267,6 @@
             "name": "13 Coverage sweep - remaining tenant APIs",
             "item": [
                 {
-                    "id": "cb668d2c-e504-4ff0-8ffa-4364b1fdad1f",
-                    "name": "GetMembershipsByTenant coverage",
-                    "request": {
-                        "url": {
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "query": [],
-                            "variable": []
-                        },
-                        "header": [
-                            {
-                                "key": "x-authentication-token",
-                                "value": "{{a_owner_token}}"
-                            }
-                        ],
-                        "method": "POST",
-                        "body": {
-                            "mode": "graphql",
-                            "graphql": {
-                                "query": "query GetMembershipsByTenant { GetMembershipsByTenant(input: { tenantId: \"{{tenantAId}}\" }) { membershipIds errorMessage } }",
-                                "variables": ""
-                            }
-                        }
-                    },
-                    "response": [],
-                    "event": [
-                        {
-                            "listen": "test",
-                            "script": {
-                                "type": "text/javascript",
-                                "exec": [
-                                    "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.GetMembershipsByTenant : null;",
-                                    "pm.test('GetMembershipsByTenant lists the A member membership', function(){",
-                                    "  pm.expect(pm.environment.get('memberAMembershipId'), 'fixture memberAMembershipId missing').to.be.a('string').and.not.empty;",
-                                    "  pm.expect(!!(json.errors && json.errors.length), 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.eql(false);",
-                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
-                                    "  pm.expect((payload && payload.membershipIds) || [], 'membershipIds: ' + JSON.stringify(payload)).to.include(pm.environment.get('memberAMembershipId'));",
-                                    "});"
-                                ]
-                            }
-                        }
-                    ]
-                },
-                {
                     "id": "ade3013a-ff82-475a-94f8-7f1af160eaae",
                     "name": "GetMembershipsByUser coverage",
                     "request": {
@@ -9385,7 +9402,7 @@
                                     "});",
                                     "pm.test('The organization tree offers exactly its leaves, by full path', function(){",
                                     "  const entryIds = ((groups && groups[0] && groups[0].entries) || []).map(function(e){ return e.permissionId; }).sort();",
-                                    "  pm.expect(entryIds).to.eql([\"/OrganizationManagement/Connections/Edit/Connect\",\"/OrganizationManagement/Connections/Edit/Remove\",\"/OrganizationManagement/Connections/View\",\"/OrganizationManagement/Connections/ViewCode\",\"/OrganizationManagement/ContractTypes/Edit\",\"/OrganizationManagement/Contracts/Approve\",\"/OrganizationManagement/Contracts/Distribute\",\"/OrganizationManagement/Contracts/Edit\",\"/OrganizationManagement/Contracts/Give\",\"/OrganizationManagement/Contracts/Sign\",\"/OrganizationManagement/Contracts/View\",\"/OrganizationManagement/Directory/Edit\",\"/OrganizationManagement/Documents/Transfer\",\"/OrganizationManagement/Edit/ChangeDescription\",\"/OrganizationManagement/Edit/ChangeName\",\"/OrganizationManagement/Groups/Edit/Add\",\"/OrganizationManagement/Groups/Edit/Change\",\"/OrganizationManagement/Groups/Edit/Remove\",\"/OrganizationManagement/Groups/View\",\"/OrganizationManagement/Members/Edit/Add\",\"/OrganizationManagement/Members/Edit/Change\",\"/OrganizationManagement/Members/Edit/ChangeRole\",\"/OrganizationManagement/Members/Edit/Exclude\",\"/OrganizationManagement/Members/Edit/Invite\",\"/OrganizationManagement/Members/View\",\"/OrganizationManagement/PartyRoles/Edit\",\"/OrganizationManagement/Permissions/Change\",\"/OrganizationManagement/Permissions/View\",\"/OrganizationManagement/Roles/Edit/Add\",\"/OrganizationManagement/Roles/Edit/Change\",\"/OrganizationManagement/Roles/Edit/Remove\",\"/OrganizationManagement/Roles/View\"]);",
+                                    "  pm.expect(entryIds).to.eql([\"/OrganizationManagement/Audit/View\",\"/OrganizationManagement/Audit/ViewSecurity\",\"/OrganizationManagement/Connections/Edit/Connect\",\"/OrganizationManagement/Connections/Edit/Remove\",\"/OrganizationManagement/Connections/View\",\"/OrganizationManagement/Connections/ViewCode\",\"/OrganizationManagement/ContractTypes/Edit\",\"/OrganizationManagement/Contracts/Approve\",\"/OrganizationManagement/Contracts/Distribute\",\"/OrganizationManagement/Contracts/Edit\",\"/OrganizationManagement/Contracts/Give\",\"/OrganizationManagement/Contracts/Sign\",\"/OrganizationManagement/Contracts/View\",\"/OrganizationManagement/Directory/Edit\",\"/OrganizationManagement/Documents/Transfer\",\"/OrganizationManagement/Edit/ChangeDescription\",\"/OrganizationManagement/Edit/ChangeName\",\"/OrganizationManagement/Groups/Edit/Add\",\"/OrganizationManagement/Groups/Edit/Change\",\"/OrganizationManagement/Groups/Edit/Remove\",\"/OrganizationManagement/Groups/View\",\"/OrganizationManagement/Members/Edit/Add\",\"/OrganizationManagement/Members/Edit/Change\",\"/OrganizationManagement/Members/Edit/ChangeRole\",\"/OrganizationManagement/Members/Edit/Exclude\",\"/OrganizationManagement/Members/Edit/Invite\",\"/OrganizationManagement/Members/View\",\"/OrganizationManagement/PartyRoles/Edit\",\"/OrganizationManagement/Permissions/Change\",\"/OrganizationManagement/Permissions/View\",\"/OrganizationManagement/Roles/Edit/Add\",\"/OrganizationManagement/Roles/Edit/Change\",\"/OrganizationManagement/Roles/Edit/Remove\",\"/OrganizationManagement/Roles/View\"]);",
                                     "});"
                                 ],
                                 "_lastExecutionId": "new-uuid-001"
@@ -9491,53 +9508,8 @@
                     ]
                 },
                 {
-                    "id": "0e583604-c99a-4be0-ab51-9fc1fee2544e",
-                    "name": "IsMember coverage",
-                    "request": {
-                        "url": {
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "query": [],
-                            "variable": []
-                        },
-                        "header": [
-                            {
-                                "key": "x-authentication-token",
-                                "value": "{{a_owner_token}}"
-                            }
-                        ],
-                        "method": "POST",
-                        "body": {
-                            "mode": "graphql",
-                            "graphql": {
-                                "query": "query IsMember { IsMember(input: { userId: \"{{a_member_user_id}}\", tenantId: \"{{tenantAId}}\" }) { isMember errorMessage } }",
-                                "variables": ""
-                            }
-                        }
-                    },
-                    "response": [],
-                    "event": [
-                        {
-                            "listen": "test",
-                            "script": {
-                                "id": "1e17b903-0c2e-4d10-8943-4e84899e5db3",
-                                "type": "text/javascript",
-                                "exec": [
-                                    "const json = pm.response.json();",
-                                    "pm.test('IsMember confirms A member in tenant A', function(){",
-                                    "  pm.expect(!!(json.errors && json.errors.length)).to.eql(false);",
-                                    "  pm.expect(json.data.IsMember.isMember).to.eql(true);",
-                                    "});"
-                                ],
-                                "_lastExecutionId": "94cfd800-c661-4c85-8682-88bf77a5ab44"
-                            }
-                        }
-                    ]
-                },
-                {
                     "id": "d21b415d-f0e9-4d19-885c-f0062e778534",
-                    "name": "GetTenantInvitations coverage",
+                    "name": "Invitations of the A member are unchanged",
                     "request": {
                         "url": {
                             "host": [
@@ -9549,14 +9521,14 @@
                         "header": [
                             {
                                 "key": "x-authentication-token",
-                                "value": "{{a_owner_token}}"
+                                "value": "{{a_member_token}}"
                             }
                         ],
                         "method": "POST",
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetTenantInvitations { GetTenantInvitations(input: { tenantId: \"{{tenantAId}}\", statuses: [Pending,Accepted,Rejected,Revoked] }) { invitations { id userId tenantId status } errorMessage } }",
+                                "query": "query GetMyTenantInvitations { GetMyTenantInvitations(input: { statuses: [Pending, Accepted, Rejected, Revoked, Expired] }) { invitations { id userId tenantId status createdAt lastSentAt } errorMessage } }",
                                 "variables": ""
                             }
                         }
@@ -9568,21 +9540,17 @@
                             "script": {
                                 "type": "text/javascript",
                                 "exec": [
+                                    "// Read-back of the refused calls of folder 07: no second invitation, and the accepted one is still accepted.",
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.GetTenantInvitations : null;",
-                                    "const invitations = (payload && payload.invitations) || [];",
-                                    "const statusOf = id => { const inv = invitations.find(i => i.id === id); return inv ? inv.status : null; };",
-                                    "pm.test('GetTenantInvitations lists the fixture invitations with their final status', function(){",
+                                    "const payload = json.data ? json.data.GetMyTenantInvitations : null;",
+                                    "const invitations = ((payload && payload.invitations) || []).filter(i => i.tenantId === pm.environment.get('tenantAId'));",
+                                    "pm.test('The A member has only the accepted invitation to A', function(){",
+                                    "  pm.expect(pm.environment.get('tenantAId'), 'fixture tenantAId missing').to.be.a('string').and.not.empty;",
                                     "  pm.expect(pm.environment.get('invitationAtoMemberId'), 'fixture invitationAtoMemberId missing').to.be.a('string').and.not.empty;",
-                                    "  pm.expect(pm.environment.get('invitationAtoOutsiderRevokeId'), 'fixture invitationAtoOutsiderRevokeId missing').to.be.a('string').and.not.empty;",
-                                    "  pm.expect(!!(json.errors && json.errors.length), 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.eql(false);",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
                                     "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
-                                    "  pm.expect(statusOf(pm.environment.get('invitationAtoMemberId')), 'accepted invitation changed state').to.eql('Accepted');",
-                                    "  pm.expect(statusOf(pm.environment.get('invitationAtoOutsiderRevokeId')), 'revoked invitation').to.eql('Revoked');",
-                                    "});",
-                                    "pm.test('The refused outsider invitation attempt left no invitation for a_member', function(){",
-                                    "  const forMember = invitations.filter(i => i.userId === pm.environment.get('a_member_user_id')).map(i => i.id);",
-                                    "  pm.expect(forMember).to.eql([pm.environment.get('invitationAtoMemberId')]);",
+                                    "  pm.expect(invitations.map(i => i.id), JSON.stringify(invitations)).to.eql([pm.environment.get('invitationAtoMemberId')]);",
+                                    "  pm.expect(invitations[0].status, 'accepted invitation changed state').to.eql('Accepted');",
                                     "});"
                                 ]
                             }
@@ -9789,13 +9757,13 @@
                         "header": [
                             {
                                 "key": "x-authentication-token",
-                                "value": "{{a_owner_tenantA_token}}"
+                                "value": "{{outsider_token}}"
                             }
                         ],
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetTenantInvitations { GetTenantInvitations(input: { tenantId: \"{{tenantAId}}\", statuses: [Pending] }) { invitations { id status createdAt lastSentAt } errorMessage } }",
+                                "query": "query GetMyTenantInvitations { GetMyTenantInvitations(input: { statuses: [Pending] }) { invitations { id userId tenantId status createdAt lastSentAt } errorMessage } }",
                                 "variables": ""
                             }
                         }
@@ -9808,14 +9776,14 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.GetTenantInvitations : null;",
-                                    "const inv = ((payload && payload.invitations) || []).find(i => i.id === pm.environment.get('invitationResendId'));",
+                                    "const payload = json.data ? json.data.GetMyTenantInvitations : null;",
+                                    "const invitation = ((payload && payload.invitations) || []).find(i => i.id === pm.environment.get('invitationResendId'));",
                                     "pm.test('Resent invitation is still pending with a later lastSentAt', function(){",
                                     "  pm.expect(pm.environment.get('invitationResendId'), 'fixture invitationResendId missing').to.be.a('string').and.not.empty;",
-                                    "  pm.expect(!!(json.errors && json.errors.length), 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.eql(false);",
-                                    "  pm.expect(!!inv, 'resent invitation missing: ' + JSON.stringify(payload)).to.eql(true);",
-                                    "  pm.expect(inv.status).to.eql('Pending');",
-                                    "  pm.expect(inv.lastSentAt > inv.createdAt, 'lastSentAt not moved: ' + JSON.stringify(inv)).to.eql(true);",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
+                                    "  pm.expect(invitation ? invitation.status : null, 'invitation: ' + JSON.stringify(payload)).to.eql('Pending');",
+                                    "  pm.expect(invitation.lastSentAt > invitation.createdAt, 'lastSentAt not moved: ' + JSON.stringify(invitation)).to.eql(true);",
                                     "});"
                                 ]
                             }
@@ -10097,7 +10065,7 @@
                 },
                 {
                     "id": "69650795-1bff-4dfc-ac2a-45fb0c24b19c",
-                    "name": "GetConnectionRequests coverage",
+                    "name": "Address book of A: one connection with B and no pending request",
                     "request": {
                         "url": {
                             "host": [
@@ -10116,7 +10084,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetConnectionRequests { GetConnectionRequests(input: { tenantId: \"{{tenantAId}}\" }) { requests { id sourceTenantId targetTenantId status } errorMessage } }",
+                                "query": "query GetAddressBook { GetAddressBook(input: { tenantId: \"{{tenantAId}}\" }) { entries { kind requestId connectionId partnerId } totalCount errorMessage } }",
                                 "variables": ""
                             }
                         }
@@ -10128,19 +10096,20 @@
                             "script": {
                                 "type": "text/javascript",
                                 "exec": [
+                                    "// Read-back of folder 08 'ApproveConnectionRequest twice'.",
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.GetConnectionRequests : null;",
-                                    "const requests = payload && Array.isArray(payload.requests) ? payload.requests : null;",
-                                    "pm.test('GetConnectionRequests returns the tenants own approved request', function(){",
-                                    "  pm.expect(pm.environment.get('connectionRequestId'), 'fixture connectionRequestId missing').to.be.a('string').and.not.empty;",
-                                    "  pm.expect(!!(json.errors && json.errors.length), 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.eql(false);",
+                                    "const payload = json.data ? json.data.GetAddressBook : null;",
+                                    "const entries = (payload && payload.entries) || [];",
+                                    "const partner = entries.find(e => e.connectionId === pm.environment.get('connectionId'));",
+                                    "pm.test('The refused second approve changed nothing between A and B', function(){",
+                                    "  pm.expect(pm.environment.get('connectionId'), 'fixture connectionId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(pm.environment.get('tenantBId'), 'fixture tenantBId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
                                     "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
-                                    "  pm.expect(Array.isArray(requests), 'requests is not an array: ' + JSON.stringify(payload)).to.eql(true);",
-                                    "  const own = requests.find(r => r.id === pm.environment.get('connectionRequestId'));",
-                                    "  pm.expect(!!own, 'fixture request missing: ' + JSON.stringify(requests)).to.eql(true);",
-                                    "  pm.expect(own.sourceTenantId).to.eql(pm.environment.get('tenantAId'));",
-                                    "  pm.expect(own.targetTenantId).to.eql(pm.environment.get('tenantBId'));",
-                                    "  pm.expect(own.status, 'the refused second approve changed the request').to.eql('Approved');",
+                                    "  pm.expect(!!partner, 'connection missing: ' + JSON.stringify(entries)).to.eql(true);",
+                                    "  pm.expect(partner.kind).to.eql('Partner');",
+                                    "  pm.expect(partner.partnerId).to.eql(pm.environment.get('tenantBId'));",
+                                    "  pm.expect(entries.filter(e => e.partnerId === pm.environment.get('tenantBId')), 'second connection or pending request with B: ' + JSON.stringify(entries)).to.have.length(1);",
                                     "});"
                                 ]
                             }
@@ -14098,7 +14067,7 @@
                 },
                 {
                     "id": "dfe3cae9-20d4-4bde-843d-fb3991fd0997",
-                    "name": "Advanced invite: GetTenantInvitations shows revoked status",
+                    "name": "Advanced invite: the invitation has the revoked status",
                     "request": {
                         "url": {
                             "host": [
@@ -14110,14 +14079,14 @@
                         "header": [
                             {
                                 "key": "x-authentication-token",
-                                "value": "{{a_owner_tenantA_token}}"
+                                "value": "{{outsider_token}}"
                             }
                         ],
                         "method": "POST",
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetTenantInvitations { GetTenantInvitations(input: { tenantId: \"{{tenantAId}}\", statuses: [Pending,Accepted,Rejected,Revoked] }) { invitations { id status userId tenantId } errorMessage } }",
+                                "query": "query GetMyTenantInvitations { GetMyTenantInvitations(input: { statuses: [Pending, Accepted, Rejected, Revoked, Expired] }) { invitations { id userId tenantId status createdAt lastSentAt } errorMessage } }",
                                 "variables": ""
                             }
                         }
@@ -14131,12 +14100,13 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const invitations = json.data && json.data.GetTenantInvitations ? (json.data.GetTenantInvitations.invitations || []) : [];",
-                                    "const id = pm.environment.get(\"advRevokedInviteId\");",
-                                    "const current = invitations.find(i => i && i.id === id);",
-                                    "pm.test(\"Revoked invitation is visible with Revoked status\", function(){",
-                                    "  pm.expect(!!current).to.eql(true);",
-                                    "  pm.expect((current && current.status) || \"\").to.eql(\"Revoked\");",
+                                    "const payload = json.data ? json.data.GetMyTenantInvitations : null;",
+                                    "const invitation = ((payload && payload.invitations) || []).find(i => i.id === pm.environment.get('advRevokedInviteId'));",
+                                    "pm.test('Revoked invitation is visible with Revoked status', function(){",
+                                    "  pm.expect(pm.environment.get('advRevokedInviteId'), 'fixture advRevokedInviteId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
+                                    "  pm.expect(invitation ? invitation.status : null, 'invitation: ' + JSON.stringify(payload)).to.eql('Revoked');",
                                     "});"
                                 ],
                                 "_lastExecutionId": "3214701c-aae5-4267-888b-4ea4ac7b1a60"
@@ -14146,7 +14116,7 @@
                 },
                 {
                     "id": "65474507-3add-4de4-9765-c802c2015e30",
-                    "name": "Advanced invite: IsMember control - A member is a member of A",
+                    "name": "Advanced invite: FindMembership control - A member is a member of A",
                     "request": {
                         "url": {
                             "host": [
@@ -14165,7 +14135,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query IsMember { IsMember(input: { userId: \"{{a_member_user_id}}\", tenantId: \"{{tenantAId}}\" }) { isMember errorMessage } }",
+                                "query": "query FindMembership { FindMembership(input: { userId: \"{{a_member_user_id}}\", tenantId: \"{{tenantAId}}\" }) { membership { id userId tenantId isActive } errorMessage } }",
                                 "variables": ""
                             }
                         }
@@ -14178,11 +14148,16 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.IsMember : null;",
-                                    "pm.test('IsMember reports a real member as member', function(){",
-                                    "  pm.expect(json.errors || [], JSON.stringify(json.errors)).to.have.length(0);",
-                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '').to.eql('');",
-                                    "  pm.expect(payload && payload.isMember, JSON.stringify(json)).to.eql(true);",
+                                    "const payload = json.data ? json.data.FindMembership : null;",
+                                    "pm.test('FindMembership finds a real member', function(){",
+                                    "  pm.expect(pm.environment.get('a_member_user_id'), 'fixture a_member_user_id missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(pm.environment.get('tenantAId'), 'fixture tenantAId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
+                                    "  pm.expect(payload && payload.membership, 'membership missing: ' + JSON.stringify(json)).to.be.an('object');",
+                                    "  pm.expect(payload.membership.userId).to.eql(pm.environment.get('a_member_user_id'));",
+                                    "  pm.expect(payload.membership.tenantId).to.eql(pm.environment.get('tenantAId'));",
+                                    "  pm.expect(payload.membership.isActive, 'membership is not active').to.eql(true);",
                                     "});"
                                 ]
                             }
@@ -14210,7 +14185,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query IsMember { IsMember(input: { userId: \"{{outsider_user_id}}\", tenantId: \"{{tenantAId}}\" }) { isMember errorMessage } }",
+                                "query": "query FindMembership { FindMembership(input: { userId: \"{{outsider_user_id}}\", tenantId: \"{{tenantAId}}\" }) { membership { id userId tenantId isActive } errorMessage } }",
                                 "variables": ""
                             }
                         }
@@ -14223,11 +14198,13 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.IsMember : null;",
+                                    "const payload = json.data ? json.data.FindMembership : null;",
                                     "pm.test('Refused accept left no membership behind', function(){",
-                                    "  pm.expect(json.errors || [], JSON.stringify(json.errors)).to.have.length(0);",
-                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '').to.eql('');",
-                                    "  pm.expect(payload && payload.isMember, JSON.stringify(json)).to.eql(false);",
+                                    "  pm.expect(pm.environment.get('outsider_user_id'), 'fixture outsider_user_id missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(pm.environment.get('tenantAId'), 'fixture tenantAId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload ? payload.errorMessage : null, 'payload: ' + JSON.stringify(payload)).to.eql('Membership not found');",
+                                    "  pm.expect(payload.membership || null, 'membership returned').to.eql(null);",
                                     "});"
                                 ]
                             }
@@ -14511,7 +14488,7 @@
                 },
                 {
                     "id": "75c015e2-4e75-453b-b64b-5133800c6584",
-                    "name": "Advanced membership: IsMember false for outsider in B after removal",
+                    "name": "Advanced membership: outsider has no membership in B after removal",
                     "request": {
                         "url": {
                             "host": [
@@ -14530,7 +14507,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query IsMember { IsMember(input: { userId: \"{{outsider_user_id}}\", tenantId: \"{{tenantBId}}\" }) { isMember errorMessage } }",
+                                "query": "query FindMembership { FindMembership(input: { userId: \"{{outsider_user_id}}\", tenantId: \"{{tenantBId}}\" }) { membership { id userId tenantId isActive } errorMessage } }",
                                 "variables": ""
                             }
                         }
@@ -14544,9 +14521,13 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.IsMember : null;",
-                                    "pm.test(\"Outsider not a member in B after removal\", function(){",
-                                    "  pm.expect(!!payload && payload.isMember === false).to.eql(true);",
+                                    "const payload = json.data ? json.data.FindMembership : null;",
+                                    "pm.test('Outsider not a member in B after removal', function(){",
+                                    "  pm.expect(pm.environment.get('outsider_user_id'), 'fixture outsider_user_id missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(pm.environment.get('tenantBId'), 'fixture tenantBId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload ? payload.errorMessage : null, 'payload: ' + JSON.stringify(payload)).to.eql('Membership not found');",
+                                    "  pm.expect(payload.membership || null, 'membership returned').to.eql(null);",
                                     "});"
                                 ],
                                 "_lastExecutionId": "92ab4549-0618-49d0-90ba-c6719d36d07e"
@@ -28187,13 +28168,13 @@
                         "header": [
                             {
                                 "key": "x-authentication-token",
-                                "value": "{{a_owner_tenantA_token}}"
+                                "value": "{{outsider_token}}"
                             }
                         ],
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetTenantInvitations { GetTenantInvitations(input: { tenantId: \"{{tenantAId}}\", statuses: [Pending,Accepted,Rejected,Revoked] }) { invitations { id userId status } errorMessage } }",
+                                "query": "query GetMyTenantInvitations { GetMyTenantInvitations(input: { statuses: [Pending, Accepted, Rejected, Revoked, Expired] }) { invitations { id userId tenantId status createdAt lastSentAt } errorMessage } }",
                                 "variables": ""
                             }
                         }
@@ -28206,17 +28187,15 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.GetTenantInvitations : null;",
-                                    "const invitations = (payload && payload.invitations) || [];",
-                                    "const invitation = invitations.find(function (i) { return i.id === pm.environment.get('oppInvitationId'); });",
-                                    "const pending = invitations.filter(function (i) { return i.userId === pm.environment.get('outsider_user_id') && i.status === 'Pending'; });",
-                                    "pm.test('The revoked invitation is stored as Revoked', function () {",
-                                    "  pm.expect(pm.environment.get('oppInvitationId'), 'oppInvitationId fixture missing').to.be.a('string').and.not.empty;",
-                                    "  pm.expect(json.errors || [], JSON.stringify(json.errors)).to.have.length(0);",
-                                    "  pm.expect(payload && payload.errorMessage, JSON.stringify(json)).to.not.be.ok;",
-                                    "  pm.expect(invitation, JSON.stringify(invitations)).to.be.an('object');",
-                                    "  pm.expect(invitation.status).to.eql('Revoked');",
+                                    "const payload = json.data ? json.data.GetMyTenantInvitations : null;",
+                                    "const invitation = ((payload && payload.invitations) || []).find(i => i.id === pm.environment.get('oppInvitationId'));",
+                                    "pm.test('The revoked invitation is stored as Revoked', function(){",
+                                    "  pm.expect(pm.environment.get('oppInvitationId'), 'fixture oppInvitationId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
+                                    "  pm.expect(invitation ? invitation.status : null, 'invitation: ' + JSON.stringify(payload)).to.eql('Revoked');",
                                     "});",
+                                    "const pending = ((payload && payload.invitations) || []).filter(i => i.tenantId === pm.environment.get('tenantAId') && i.status === 'Pending');",
                                     "pm.environment.set('oppOutsiderPendingBefore', String(pending.length));"
                                 ]
                             }
@@ -28636,13 +28615,13 @@
                         "header": [
                             {
                                 "key": "x-authentication-token",
-                                "value": "{{a_owner_tenantA_token}}"
+                                "value": "{{outsider_token}}"
                             }
                         ],
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetTenantInvitations { GetTenantInvitations(input: { tenantId: \"{{tenantAId}}\", statuses: [Pending] }) { invitations { id userId status } errorMessage } }",
+                                "query": "query GetMyTenantInvitations { GetMyTenantInvitations(input: { statuses: [Pending] }) { invitations { id userId tenantId status createdAt lastSentAt } errorMessage } }",
                                 "variables": ""
                             }
                         }
@@ -28655,12 +28634,12 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.GetTenantInvitations : null;",
-                                    "const pending = ((payload && payload.invitations) || []).filter(function (i) { return i.userId === pm.environment.get('outsider_user_id') && i.status === 'Pending'; });",
+                                    "const payload = json.data ? json.data.GetMyTenantInvitations : null;",
+                                    "const pending = ((payload && payload.invitations) || []).filter(i => i.tenantId === pm.environment.get('tenantAId') && i.status === 'Pending');",
                                     "pm.test('No pending invitation of the outsider was added by the refused requests', function () {",
-                                    "  pm.expect(pm.environment.get('oppOutsiderPendingBefore'), 'oppOutsiderPendingBefore fixture missing').to.be.a('string').and.not.empty;",
-                                    "  pm.expect(json.errors || [], JSON.stringify(json.errors)).to.have.length(0);",
-                                    "  pm.expect(payload && payload.errorMessage, JSON.stringify(json)).to.not.be.ok;",
+                                    "  pm.expect(pm.environment.get('oppOutsiderPendingBefore'), 'fixture oppOutsiderPendingBefore missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
                                     "  pm.expect(pending.length, JSON.stringify(pending)).to.eql(parseInt(pm.environment.get('oppOutsiderPendingBefore'), 10));",
                                     "});"
                                 ]
@@ -28766,12 +28745,14 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.GetMembershipsByTenant : null;",
+                                    "const payload = json.data ? json.data.GetOrganizationMembers : null;",
+                                    "const memberIds = ((payload && payload.rows) || []).filter(r => r.kind === 'Member').map(r => r.userId);",
                                     "pm.test('Members/View opens the list of members', function () {",
-                                    "  pm.expect(pm.environment.get('orgOwnerMembershipId'), 'orgOwnerMembershipId fixture missing').to.be.a('string').and.not.empty;",
-                                    "  pm.expect(json.errors || [], JSON.stringify(json.errors)).to.have.length(0);",
-                                    "  pm.expect(payload && payload.errorMessage, JSON.stringify(json)).to.not.be.ok;",
-                                    "  pm.expect(payload.membershipIds, JSON.stringify(json)).to.include.members([pm.environment.get('memberAMembershipId'), pm.environment.get('orgOwnerMembershipId')]);",
+                                    "  pm.expect(pm.environment.get('a_member_user_id'), 'fixture a_member_user_id missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(pm.environment.get('a_owner_user_id'), 'fixture a_owner_user_id missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
+                                    "  pm.expect(memberIds, JSON.stringify(json)).to.include.members([pm.environment.get('a_member_user_id'), pm.environment.get('a_owner_user_id')]);",
                                     "});"
                                 ]
                             }
@@ -28788,7 +28769,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetMembershipsByTenant { GetMembershipsByTenant(input: { tenantId: \"{{tenantAId}}\" }) { membershipIds errorMessage } }",
+                                "query": "query GetOrganizationMembers { GetOrganizationMembers(input: { tenantId: \"{{tenantAId}}\" }) { rows { kind userId invitationId } totalCount errorMessage } }",
                                 "variables": ""
                             }
                         },
@@ -28810,11 +28791,12 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.GetConnections : null;",
-                                    "pm.test('Members/View does not open the connections', function () {",
-                                    "  pm.expect(json.errors || [], JSON.stringify(json.errors)).to.have.length(0);",
-                                    "  pm.expect(payload && payload.errorMessage, JSON.stringify(json)).to.eql('Access denied: insufficient permissions to manage tenant');",
-                                    "  pm.expect((payload && payload.connections) || [], 'data leaked: ' + JSON.stringify(json)).to.eql([]);",
+                                    "const payload = json.data ? json.data.GetAddressBook : null;",
+                                    "pm.test('Members/View does not open the connections', function(){",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', JSON.stringify(json)).to.eql('Access denied: insufficient permissions to manage tenant');",
+                                    "  pm.expect((payload && payload.entries) || [], 'connections leaked').to.eql([]);",
+                                    "  pm.expect((payload && payload.totalCount) || 0, 'number of connections leaked').to.eql(0);",
                                     "});"
                                 ]
                             }
@@ -28831,7 +28813,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetConnections { GetConnections(input: { tenantId: \"{{tenantAId}}\" }) { connections { id } errorMessage } }",
+                                "query": "query GetAddressBook { GetAddressBook(input: { tenantId: \"{{tenantAId}}\" }) { entries { kind requestId connectionId partnerId } totalCount errorMessage } }",
                                 "variables": ""
                             }
                         },
@@ -28985,12 +28967,17 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.GetConnections : null;",
-                                    "pm.test('Connections/View opens the connections', function () {",
-                                    "  pm.expect(pm.environment.get('connectionId'), 'connectionId fixture missing').to.be.a('string').and.not.empty;",
-                                    "  pm.expect(json.errors || [], JSON.stringify(json.errors)).to.have.length(0);",
-                                    "  pm.expect(payload && payload.errorMessage, JSON.stringify(json)).to.not.be.ok;",
-                                    "  pm.expect(((payload && payload.connections) || []).map(function (c) { return c.id; }), JSON.stringify(json)).to.include(pm.environment.get('connectionId'));",
+                                    "const payload = json.data ? json.data.GetAddressBook : null;",
+                                    "const entries = (payload && payload.entries) || [];",
+                                    "const partner = entries.find(e => e.connectionId === pm.environment.get('connectionId'));",
+                                    "pm.test('Connections/View opens the connections', function(){",
+                                    "  pm.expect(pm.environment.get('connectionId'), 'fixture connectionId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(pm.environment.get('tenantBId'), 'fixture tenantBId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
+                                    "  pm.expect(!!partner, 'connection missing: ' + JSON.stringify(entries)).to.eql(true);",
+                                    "  pm.expect(partner.kind).to.eql('Partner');",
+                                    "  pm.expect(partner.partnerId).to.eql(pm.environment.get('tenantBId'));",
                                     "});"
                                 ]
                             }
@@ -29007,7 +28994,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetConnections { GetConnections(input: { tenantId: \"{{tenantAId}}\" }) { connections { id } errorMessage } }",
+                                "query": "query GetAddressBook { GetAddressBook(input: { tenantId: \"{{tenantAId}}\" }) { entries { kind requestId connectionId partnerId } totalCount errorMessage } }",
                                 "variables": ""
                             }
                         },
@@ -29072,11 +29059,12 @@
                                 "type": "text/javascript",
                                 "exec": [
                                     "const json = pm.response.json();",
-                                    "const payload = json.data ? json.data.GetMembershipsByTenant : null;",
+                                    "const payload = json.data ? json.data.GetOrganizationMembers : null;",
                                     "pm.test('Connections/View does not open the list of members', function () {",
-                                    "  pm.expect(json.errors || [], JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
                                     "  pm.expect(payload && payload.errorMessage, JSON.stringify(json)).to.eql('Access denied');",
-                                    "  pm.expect((payload && payload.membershipIds) || [], 'data leaked: ' + JSON.stringify(json)).to.eql([]);",
+                                    "  pm.expect((payload && payload.rows) || [], 'data leaked: ' + JSON.stringify(json)).to.eql([]);",
+                                    "  pm.expect((payload && payload.totalCount) || 0, 'number of members leaked').to.eql(0);",
                                     "});"
                                 ]
                             }
@@ -29093,7 +29081,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetMembershipsByTenant { GetMembershipsByTenant(input: { tenantId: \"{{tenantAId}}\" }) { membershipIds errorMessage } }",
+                                "query": "query GetOrganizationMembers { GetOrganizationMembers(input: { tenantId: \"{{tenantAId}}\" }) { rows { kind userId invitationId } totalCount errorMessage } }",
                                 "variables": ""
                             }
                         },
@@ -41571,15 +41559,62 @@
                                 "exec": [
                                     "(function(){",
                                     "const json = pm.response.json();",
-                                    "const errors = json.errors || [];",
-                                    "const payload = json.data ? json.data.GetTenantInvitations : null;",
-                                    "const invitations = payload && payload.invitations ? payload.invitations : [];",
-                                    "const statusOf = function(id){ const invitation = invitations.find(i => i.id === id); return invitation ? invitation.status : null; };",
+                                    "const payload = json.data ? json.data.GetMyTenantInvitations : null;",
+                                    "const invitation = ((payload && payload.invitations) || []).find(i => i.id === pm.environment.get('oaQOutsiderInvitationId'));",
                                     "pm.test('OA Only the invitation sent by the excluded member is revoked', function(){",
-                                    "  pm.expect(errors, 'unexpected GraphQL error: ' + JSON.stringify(errors)).to.have.length(0);",
-                                    "  pm.expect(statusOf(pm.environment.get('oaQOutsiderInvitationId')), JSON.stringify(invitations)).to.eql('Revoked');",
-                                    "  pm.expect(statusOf(pm.environment.get('oaQBOwnerInvitationId')), JSON.stringify(invitations)).to.eql('Pending');",
-                                    "  pm.expect(statusOf(pm.environment.get('oaQMemberInvitationId')), JSON.stringify(invitations)).to.eql('Accepted');",
+                                    "  pm.expect(pm.environment.get('oaQOutsiderInvitationId'), 'fixture oaQOutsiderInvitationId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
+                                    "  pm.expect(invitation ? invitation.status : null, 'invitation: ' + JSON.stringify(payload)).to.eql('Revoked');",
+                                    "});",
+                                    "})();"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{outsider_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetMyTenantInvitations { GetMyTenantInvitations(input: { statuses: [Pending, Accepted, Rejected, Revoked, Expired] }) { invitations { id userId tenantId status createdAt lastSentAt } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        }
+                    }
+                },
+                {
+                    "name": "OA The invitation the A owner sent to Q stays pending",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "(function(){",
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetOrganizationMembers : null;",
+                                    "const row = ((payload && payload.rows) || []).find(r => r.invitationId === pm.environment.get('oaQBOwnerInvitationId'));",
+                                    "pm.test('OA The invitation the A owner sent to Q stays pending', function(){",
+                                    "  pm.expect(pm.environment.get('oaQBOwnerInvitationId'), 'fixture oaQBOwnerInvitationId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(pm.environment.get('b_owner_user_id'), 'fixture b_owner_user_id missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
+                                    "  pm.expect(row ? row.kind : null, 'pending invitation missing: ' + JSON.stringify(payload)).to.eql('Invitation');",
+                                    "  pm.expect(row.userId).to.eql(pm.environment.get('b_owner_user_id'));",
                                     "});",
                                     "})();"
                                 ],
@@ -41598,7 +41633,54 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetTenantInvitations { GetTenantInvitations(input: { tenantId: \"{{oaQId}}\", statuses: [Pending, Accepted, Rejected, Revoked] }) { invitations { id status } errorMessage } }",
+                                "query": "query GetOrganizationMembers { GetOrganizationMembers(input: { tenantId: \"{{oaQId}}\" }) { rows { kind userId invitationId } totalCount errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        }
+                    }
+                },
+                {
+                    "name": "OA The accepted invitation to Q stays accepted",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "(function(){",
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetMyTenantInvitations : null;",
+                                    "const invitation = ((payload && payload.invitations) || []).find(i => i.id === pm.environment.get('oaQMemberInvitationId'));",
+                                    "pm.test('OA The accepted invitation to Q stays accepted', function(){",
+                                    "  pm.expect(pm.environment.get('oaQMemberInvitationId'), 'fixture oaQMemberInvitationId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
+                                    "  pm.expect(invitation ? invitation.status : null, 'invitation: ' + JSON.stringify(payload)).to.eql('Accepted');",
+                                    "});",
+                                    "})();"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{a_member_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetMyTenantInvitations { GetMyTenantInvitations(input: { statuses: [Pending, Accepted, Rejected, Revoked, Expired] }) { invitations { id userId tenantId status createdAt lastSentAt } errorMessage } }",
                                 "variables": ""
                             }
                         },
@@ -42153,14 +42235,13 @@
                                 "exec": [
                                     "(function(){",
                                     "const json = pm.response.json();",
-                                    "const errors = json.errors || [];",
-                                    "const payload = json.data ? json.data.GetTenantInvitations : null;",
-                                    "const invitations = payload && payload.invitations ? payload.invitations : [];",
-                                    "const statusOf = function(id){ const invitation = invitations.find(i => i.id === id); return invitation ? invitation.status : null; };",
+                                    "const payload = json.data ? json.data.GetMyTenantInvitations : null;",
+                                    "const invitation = ((payload && payload.invitations) || []).find(i => i.id === pm.environment.get('oaWOutsiderInvitationId'));",
                                     "pm.test('OA The invitation sent by the member left out of W is revoked', function(){",
-                                    "  pm.expect(errors, 'unexpected GraphQL error: ' + JSON.stringify(errors)).to.have.length(0);",
-                                    "  pm.expect(statusOf(pm.environment.get('oaWOutsiderInvitationId')), JSON.stringify(invitations)).to.eql('Revoked');",
-                                    "  pm.expect(statusOf(pm.environment.get('oaWMemberInvitationId')), JSON.stringify(invitations)).to.eql('Accepted');",
+                                    "  pm.expect(pm.environment.get('oaWOutsiderInvitationId'), 'fixture oaWOutsiderInvitationId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
+                                    "  pm.expect(invitation ? invitation.status : null, 'invitation: ' + JSON.stringify(payload)).to.eql('Revoked');",
                                     "});",
                                     "})();"
                                 ],
@@ -42173,13 +42254,60 @@
                         "header": [
                             {
                                 "key": "x-authentication-token",
-                                "value": "{{oaAOwnerWToken}}"
+                                "value": "{{outsider_token}}"
                             }
                         ],
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetTenantInvitations { GetTenantInvitations(input: { tenantId: \"{{oaWId}}\", statuses: [Pending, Accepted, Rejected, Revoked] }) { invitations { id status } errorMessage } }",
+                                "query": "query GetMyTenantInvitations { GetMyTenantInvitations(input: { statuses: [Pending, Accepted, Rejected, Revoked, Expired] }) { invitations { id userId tenantId status createdAt lastSentAt } errorMessage } }",
+                                "variables": ""
+                            }
+                        },
+                        "url": {
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        }
+                    }
+                },
+                {
+                    "name": "OA The accepted invitation to W stays accepted",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "(function(){",
+                                    "const json = pm.response.json();",
+                                    "const payload = json.data ? json.data.GetMyTenantInvitations : null;",
+                                    "const invitation = ((payload && payload.invitations) || []).find(i => i.id === pm.environment.get('oaWMemberInvitationId'));",
+                                    "pm.test('OA The accepted invitation to W stays accepted', function(){",
+                                    "  pm.expect(pm.environment.get('oaWMemberInvitationId'), 'fixture oaWMemberInvitationId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
+                                    "  pm.expect(invitation ? invitation.status : null, 'invitation: ' + JSON.stringify(payload)).to.eql('Accepted');",
+                                    "});",
+                                    "})();"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "x-authentication-token",
+                                "value": "{{a_member_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "graphql",
+                            "graphql": {
+                                "query": "query GetMyTenantInvitations { GetMyTenantInvitations(input: { statuses: [Pending, Accepted, Rejected, Revoked, Expired] }) { invitations { id userId tenantId status createdAt lastSentAt } errorMessage } }",
                                 "variables": ""
                             }
                         },
@@ -42293,13 +42421,15 @@
                                 "exec": [
                                     "(function(){",
                                     "const json = pm.response.json();",
-                                    "const errors = json.errors || [];",
-                                    "const payload = json.data ? json.data.GetTenantInvitations : null;",
-                                    "const invitations = payload && payload.invitations ? payload.invitations : [];",
-                                    "const invitation = invitations.find(i => i.id === pm.environment.get('oaWOwnerInvitationId'));",
+                                    "const payload = json.data ? json.data.GetOrganizationMembers : null;",
+                                    "const row = ((payload && payload.rows) || []).find(r => r.invitationId === pm.environment.get('oaWOwnerInvitationId'));",
                                     "pm.test('OA The invitation the owner sent is still pending', function(){",
-                                    "  pm.expect(errors, 'unexpected GraphQL error: ' + JSON.stringify(errors)).to.have.length(0);",
-                                    "  pm.expect(invitation ? invitation.status : null, JSON.stringify(invitations)).to.eql('Pending');",
+                                    "  pm.expect(pm.environment.get('oaWOwnerInvitationId'), 'fixture oaWOwnerInvitationId missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(pm.environment.get('outsider_user_id'), 'fixture outsider_user_id missing').to.be.a('string').and.not.empty;",
+                                    "  pm.expect(json.errors || [], 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.have.length(0);",
+                                    "  pm.expect(payload && payload.errorMessage ? payload.errorMessage : '', 'unexpected errorMessage').to.eql('');",
+                                    "  pm.expect(row ? row.kind : null, 'pending invitation missing: ' + JSON.stringify(payload)).to.eql('Invitation');",
+                                    "  pm.expect(row.userId).to.eql(pm.environment.get('outsider_user_id'));",
                                     "});",
                                     "})();"
                                 ],
@@ -42318,7 +42448,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "query GetTenantInvitations { GetTenantInvitations(input: { tenantId: \"{{oaWId}}\", statuses: [Pending, Accepted, Rejected, Revoked] }) { invitations { id status } errorMessage } }",
+                                "query": "query GetOrganizationMembers { GetOrganizationMembers(input: { tenantId: \"{{oaWId}}\" }) { rows { kind userId invitationId } totalCount errorMessage } }",
                                 "variables": ""
                             }
                         },

@@ -9,7 +9,6 @@
     </AcfHeader>
     <PositionMap>
         <Element ComponentName="ContractSqlRepository" X="975" Y="800" Note=""/>
-        <Element ComponentName="CrossTenantMessageSqlRepository" X="200" Y="775" Note=""/>
         <Element ComponentName="DatabaseEngine" X="625" Y="275" Note=""/>
         <Element ComponentName="PostgresMigrations" X="1050" Y="575" Note=""/>
         <Element ComponentName="RoleDocumentSqlRepository" X="250" Y="325" Note=""/>
