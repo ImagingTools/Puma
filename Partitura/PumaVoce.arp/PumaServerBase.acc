@@ -464,7 +464,7 @@
                         <Data IsEnabled="true" Value="SmtpClient"/>
                     </AttributeInfo>
                     <AttributeInfo Id="SmtpFromParam" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="PumaSettings/SmtpUsernameParam"/>
+                        <Data IsEnabled="true" Value="PumaSettings/SmtpSenderParam"/>
                     </AttributeInfo>
                     <AttributeInfo Id="SystemUseNotificationAcknowledgmentParam" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/SystemUseNotificationAcknowledgmentParam"/>
@@ -642,6 +642,9 @@
         <Element Id="SmtpClient" PackageId="ImtMailPck" ComponentId="SmtpClient">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
+                    <AttributeInfo Id="EncryptionParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/SmtpEncryptionParam"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="HostParam" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/SmtpServerAddressParam"/>
                     </AttributeInfo>
@@ -654,8 +657,8 @@
                     <AttributeInfo Id="PortParam" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/SmtpPortParam"/>
                     </AttributeInfo>
-                    <AttributeInfo Id="Timeout" Type="Integer" ExportId="">
-                        <Data IsEnabled="true" Value="1000"/>
+                    <AttributeInfo Id="SenderParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/SmtpSenderParam"/>
                     </AttributeInfo>
                     <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/TracingConfiguration"/>
