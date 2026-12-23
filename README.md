@@ -104,7 +104,9 @@ it. The security audit file must be in the data folder; the backup folder and th
 local path, not a network path. The password of the SSL key is kept in the secret store (`ssl/keyPassword`); SSL turned
 on without a valid certificate and key stops the server from listening, the schema does not check the files. A changed
 port of the server is taken at once (the server listens on the new one); a change of the database connection reconnects
-the database, a change of another setting does not. The test servers have their own ports and database name as defaults
+the database, a change of another setting does not. The running server takes every setting of the schema without a
+restart except the database password and the password of the SSL key (`"restart": true` in the schema): Agentino saves
+the others under the running server and restarts it only for these two. The test servers have their own ports and database name as defaults
 of the schema (`SETTINGS_DEFAULTS` in their `CMakeLists.txt`) and keep their values next to their own settings files (`PumaServerSlTestSettings.json`, `PumaServerPgTestSettings.json`). Agentino reads and writes them without running PumaServerConfigurator. How such a schema is written
 and connected: ImtCore `Docs/Settings/SettingsSchema.ru.md` (in Russian, ImtCore branch
 `feature/settings-schema-prototype`).

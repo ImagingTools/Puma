@@ -95,7 +95,8 @@
 					"name": "Database password",
 					"description": "Kept in the secret store of the server; empty keeps the current password",
 					"type": "password",
-					"secret": "database/password"
+					"secret": "database/password",
+					"restart": true
 				}
 			]
 		},
@@ -512,7 +513,8 @@
 							"name": "Key password",
 							"description": "Pass phrase of the key, kept in the secret store of the server; empty keeps the current one",
 							"type": "password",
-							"secret": "ssl/keyPassword"
+							"secret": "ssl/keyPassword",
+							"restart": true
 						},
 						{
 							"id": "FilePath",
