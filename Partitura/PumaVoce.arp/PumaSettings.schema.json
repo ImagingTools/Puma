@@ -310,6 +310,189 @@
 			]
 		},
 		{
+			"id": "SslConfiguration",
+			"name": "SSL Configuration",
+			"type": "group",
+			"parameters": [
+				{
+					"id": "EnableSsl",
+					"name": "Enable SSL",
+					"description": "The server accepts encrypted connections (HTTPS, WSS) with the certificate and the key below",
+					"type": "boolean",
+					"default": false,
+					"legacyPath": "SslConfiguration/EnableSsl"
+				},
+				{
+					"id": "LocalCert",
+					"name": "Local Certificate",
+					"type": "group",
+					"parameters": [
+						{
+							"id": "EncodingFormat",
+							"name": "Encoding format",
+							"description": "Format of the file",
+							"type": "enum",
+							"default": "pem",
+							"legacyPath": "SslConfiguration/LocalCert/EncodingFormat",
+							"legacyAttribute": "OptionId",
+							"options": [
+								{ "id": "pem", "name": "PEM" },
+								{ "id": "der", "name": "DER" }
+							]
+						},
+						{
+							"id": "FilePath",
+							"name": "File path",
+							"description": "Certificate of the server, then the intermediate certificates if the file has them; a local file, not in the network",
+							"type": "path",
+							"pathType": "file",
+							"default": "",
+							"allowEmpty": true,
+							"allowAbsolute": true,
+							"legacyPath": "SslConfiguration/LocalCert/FilePath"
+						}
+					]
+				},
+				{
+					"id": "CaCert",
+					"name": "CA Certificate",
+					"type": "group",
+					"parameters": [
+						{
+							"id": "EncodingFormat",
+							"name": "Encoding format",
+							"description": "Format of the file",
+							"type": "enum",
+							"default": "pem",
+							"legacyPath": "SslConfiguration/CaCert/EncodingFormat",
+							"legacyAttribute": "OptionId",
+							"options": [
+								{ "id": "pem", "name": "PEM" },
+								{ "id": "der", "name": "DER" }
+							]
+						},
+						{
+							"id": "FilePath",
+							"name": "File path",
+							"description": "Certificates of the authorities the certificates of the clients are verified with; empty: none",
+							"type": "path",
+							"pathType": "file",
+							"default": "",
+							"allowEmpty": true,
+							"allowAbsolute": true,
+							"legacyPath": "SslConfiguration/CaCert/FilePath"
+						}
+					]
+				},
+				{
+					"id": "PrivateKey",
+					"name": "Private Key",
+					"type": "group",
+					"parameters": [
+						{
+							"id": "KeyAlgorithm",
+							"name": "Algorithm",
+							"type": "enum",
+							"default": "rsa",
+							"legacyPath": "SslConfiguration/PrivateKey/KeyAlgorithm",
+							"legacyAttribute": "OptionId",
+							"options": [
+								{ "id": "rsa", "name": "RSA" },
+								{ "id": "dsa", "name": "DSA" },
+								{ "id": "ec", "name": "Elliptic Curve" },
+								{ "id": "dh", "name": "Diffie-Hellman" },
+								{ "id": "opaque", "name": "Unknown" }
+							]
+						},
+						{
+							"id": "EncodingFormat",
+							"name": "Encoding format",
+							"description": "Format of the file",
+							"type": "enum",
+							"default": "pem",
+							"legacyPath": "SslConfiguration/PrivateKey/EncodingFormat",
+							"legacyAttribute": "OptionId",
+							"options": [
+								{ "id": "pem", "name": "PEM" },
+								{ "id": "der", "name": "DER" }
+							]
+						},
+						{
+							"id": "KeyType",
+							"name": "Key type",
+							"type": "enum",
+							"default": "privateKey",
+							"legacyPath": "SslConfiguration/PrivateKey/KeyType",
+							"legacyAttribute": "OptionId",
+							"options": [
+								{ "id": "privateKey", "name": "Private" },
+								{ "id": "publicKey", "name": "Public" }
+							]
+						},
+						{
+							"id": "KeyPassword",
+							"name": "Key password",
+							"description": "Pass phrase of the key, kept in the secret store of the server; empty keeps the current one",
+							"type": "password",
+							"secret": "ssl/keyPassword"
+						},
+						{
+							"id": "FilePath",
+							"name": "File path",
+							"description": "File with the private key of the server; a local file, not in the network",
+							"type": "path",
+							"pathType": "file",
+							"default": "",
+							"allowEmpty": true,
+							"allowAbsolute": true,
+							"legacyPath": "SslConfiguration/PrivateKey/FilePath"
+						}
+					]
+				},
+				{
+					"id": "VerifyMode",
+					"name": "Verify mode",
+					"description": "Whether the server asks the clients for certificates and verifies them",
+					"type": "enum",
+					"default": "autoVerify",
+					"legacyPath": "SslConfiguration/VerifyMode",
+					"legacyAttribute": "OptionId",
+					"options": [
+						{ "id": "none", "name": "None", "description": "No certificate is asked from the client" },
+						{ "id": "query", "name": "Query", "description": "A certificate is asked, not required to be valid" },
+						{ "id": "verify", "name": "Verify", "description": "A valid certificate of the client is required" },
+						{ "id": "autoVerify", "name": "Auto", "description": "Query for the server" }
+					]
+				},
+				{
+					"id": "Protocol",
+					"name": "SSL protocol",
+					"description": "Versions accepted; versions no longer secure are raised to TLS 1.2 or DTLS 1.2 or later",
+					"type": "enum",
+					"default": "tlsV12OrLater",
+					"legacyPath": "SslConfiguration/Protocol",
+					"legacyAttribute": "OptionId",
+					"options": [
+						{ "id": "unknownProtocol", "name": "Unknown" },
+						{ "id": "secureProtocols", "name": "Secure Protocols (insecure, raised to TLSv1.2)" },
+						{ "id": "anyProtocol", "name": "Any (insecure, raised to TLSv1.2)" },
+						{ "id": "tlsV10", "name": "TLSv1.0 (insecure, raised to TLSv1.2)" },
+						{ "id": "tlsV10OrLater", "name": "TLSv1.0 and later versions (insecure, raised to TLSv1.2)" },
+						{ "id": "tlsV11", "name": "TLSv1.1 (insecure, raised to TLSv1.2)" },
+						{ "id": "tlsV11OrLater", "name": "TLSv1.1 and later versions (insecure, raised to TLSv1.2)" },
+						{ "id": "tlsV12", "name": "TLSv1.2" },
+						{ "id": "tlsV12OrLater", "name": "TLSv1.2 and later versions" },
+						{ "id": "dtlsV10", "name": "DTLSv1.0 (insecure, raised to DTLSv1.2)" },
+						{ "id": "dtlsV10OrLater", "name": "DTLSv1.0 and later versions (insecure, raised to DTLSv1.2)" },
+						{ "id": "dtlsV12", "name": "DTLSv1.2" },
+						{ "id": "dtlsV12OrLater", "name": "DTLSv1.2 and later versions" },
+						{ "id": "tlsV13", "name": "TLSv1.3" },
+						{ "id": "tlsV13OrLater", "name": "TLSv1.3 and later versions" }
+					]
+				}
+			]
+		},
+		{
 			"id": "Backup",
 			"name": "Backup",
 			"type": "group",

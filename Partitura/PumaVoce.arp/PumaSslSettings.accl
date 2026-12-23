@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Acf>
+    <AcfHeader>
+        <VersionInfos>
+            <Version Id="0" Number="6435" Description="ACF"/>
+            <Version Id="1" Number="2410" Description="ACF-Solutions"/>
+            <Version Id="1023" Number="395264" Description="Qt Framework"/>
+        </VersionInfos>
+    </AcfHeader>
+    <PositionMap>
+        <Element ComponentName="CaCert" X="550" Y="250" Note=""/>
+        <Element ComponentName="CaCertEncodingFormat" X="500" Y="400" Note=""/>
+        <Element ComponentName="CaCertFilePath" X="500" Y="500" Note=""/>
+        <Element ComponentName="EnableSsl" X="100" Y="250" Note=""/>
+        <Element ComponentName="EncodingFormatOptions" X="500" Y="700" Note=""/>
+        <Element ComponentName="KeyAlgorithmOptions" X="750" Y="700" Note=""/>
+        <Element ComponentName="KeyTypeOptions" X="950" Y="700" Note=""/>
+        <Element ComponentName="LocalCert" X="300" Y="250" Note=""/>
+        <Element ComponentName="LocalCertEncodingFormat" X="250" Y="400" Note=""/>
+        <Element ComponentName="LocalCertFilePath" X="250" Y="500" Note=""/>
+        <Element ComponentName="PrivateKey" X="850" Y="250" Note=""/>
+        <Element ComponentName="PrivateKeyAlgorithm" X="750" Y="400" Note=""/>
+        <Element ComponentName="PrivateKeyEncodingFormat" X="750" Y="500" Note=""/>
+        <Element ComponentName="PrivateKeyFilePath" X="950" Y="500" Note=""/>
+        <Element ComponentName="PrivateKeyPassword" X="950" Y="400" Note=""/>
+        <Element ComponentName="PrivateKeyType" X="750" Y="600" Note=""/>
+        <Element ComponentName="Protocol" X="1300" Y="250" Note=""/>
+        <Element ComponentName="ProtocolOptions" X="1300" Y="400" Note=""/>
+        <Element ComponentName="SslParams" X="600" Y="100" Note=""/>
+        <Element ComponentName="VerifyMode" X="1100" Y="250" Note=""/>
+        <Element ComponentName="VerifyModeOptions" X="1100" Y="400" Note=""/>
+    </PositionMap>
+    <EmbeddedRegistries/>
+</Acf>

@@ -300,11 +300,20 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="FileBasedSslConfiguration" PackageId="ImtComVoce" ComponentId="FileBasedSslConfiguration">
+        <Element Id="FileBasedSslConfiguration" PackageId="PumaVoce" ComponentId="PumaSslSettings">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="EnableSsl" Type="Boolean" ExportId="EnableSsl">
                         <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ScriptedSettings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="SecretStore" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="Secrets/SecretStore"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
