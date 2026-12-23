@@ -315,6 +315,14 @@
 			"type": "group",
 			"parameters": [
 				{
+					"id": "SchedulerParams",
+					"name": "Scheduler",
+					"description": "Start time and interval of the database backups; the interval 0 turns them off",
+					"type": "schedule",
+					"default": {"startTime": "2020-01-01T04:00", "interval": 86400},
+					"legacyPath": "Backup/SchedulerParams"
+				},
+				{
 					"id": "BackupFolder",
 					"name": "Backup Folder",
 					"description": "Folder of the database backups; also out of the data folder on a local drive, not in the network",

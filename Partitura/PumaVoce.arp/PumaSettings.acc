@@ -564,14 +564,20 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="SchedulerParams" PackageId="ImtAppPck" ComponentId="SchedulerParams">
+        <Element Id="SchedulerParams" PackageId="ImtSettingsPck" ComponentId="ScriptedSchedulerParams">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
-                    <AttributeInfo Id="Interval" Type="Integer" ExportId="">
+                    <AttributeInfo Id="DefaultInterval" Type="Integer" ExportId="">
                         <Data IsEnabled="true" Value="86400"/>
                     </AttributeInfo>
-                    <AttributeInfo Id="StartTime" Type="String" ExportId="">
+                    <AttributeInfo Id="DefaultStartTime" Type="String" ExportId="">
                         <Data IsEnabled="true" Value="01-01-2020 04:00"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Backup/SchedulerParams"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
