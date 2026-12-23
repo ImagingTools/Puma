@@ -20,7 +20,7 @@
                                 <Value>MigrationController_4</Value>
                                 <Value>MigrationController_5</Value>
                                 <Value>MigrationController_6</Value>
-                                <Value>MigrationController7_9</Value>
+                                <Value>MigrationController7_10</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -126,7 +126,7 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="MigrationController7_9" PackageId="ImtDatabasePck" ComponentId="MigrationController">
+        <Element Id="MigrationController7_10" PackageId="ImtDatabasePck" ComponentId="MigrationController">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DatabaseEngine" Type="Reference" ExportId="DatabaseEngine">
@@ -142,7 +142,7 @@
                         <Data IsEnabled="true" Value="MigrationFilePath"/>
                     </AttributeInfo>
                     <AttributeInfo Id="To" Type="Integer" ExportId="">
-                        <Data IsEnabled="true" Value="9"/>
+                        <Data IsEnabled="true" Value="10"/>
                     </AttributeInfo>
                     <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="TracingConfiguration">
                         <Data IsEnabled="false"/>

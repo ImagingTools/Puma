@@ -47,6 +47,12 @@ feasible, free of charge and separate from feature releases. The supported versi
   supported), C++17; PostgreSQL client library (libpq), ACF and Node.js added to [Dependencies.md](Dependencies.md) and
   [SBOM.json](SBOM.json); license given uniformly as `LicenseRef-Puma-Commercial` (#117).
 
+### Removed
+
+- Messages and orders between organizations and the GraphQL commands no product used (ImtCore #1419). **Upgrade:** migration 9
+  of `PumaServerPg` drops the tables `ContractMessages` and `ContractOrderRequests` with their rows, and the stored
+  notifications of these messages. SQLite databases keep the unused tables.
+
 ## [1.0.0] - 2026-01-21
 
 First release. Changes before this changelog was introduced are in the
