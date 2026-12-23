@@ -12,6 +12,10 @@ feasible, free of charge and separate from feature releases. The supported versi
 
 ### Security
 
+- TLS 1.2 is the minimum: settings with TLS 1.0 or 1.1 are raised to TLS 1.2 or later. Without SSL, PumaServerPg and
+  PumaServerSl accept connections from the local host only (ImtCore #1273). **Upgrade:** an installation without SSL
+  that is reached from other hosts must switch SSL on or use a local reverse proxy before the update. See
+  [TransportSecurity.md](TransportSecurity.md).
 - Passwords are stored as salted PBKDF2-HMAC-SHA256 hashes instead of unsalted MD5; old hashes are renewed at the next
   sign-in without a password change (#111, #118). See [PasswordHashing.md](PasswordHashing.md).
 - One account lockout controller for the whole server, shared with the user editor (#92).

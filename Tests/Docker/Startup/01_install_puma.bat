@@ -83,7 +83,7 @@ if !ATTEMPTS! gtr 60 (
     exit /b 1
 )
 
-powershell -NoProfile -Command "try { $r = Invoke-WebRequest -Uri 'http://localhost:%SERVER_PORT%/Puma/graphql' -Method POST -ContentType 'application/json' -Body '{\"query\":\"{__typename}\"}' -UseBasicParsing -TimeoutSec 2; exit 0 } catch { exit 1 }"
+powershell -NoProfile -Command "try { $r = Invoke-WebRequest -Uri 'http://127.0.0.1:%SERVER_PORT%/Puma/graphql' -Method POST -ContentType 'application/json' -Body '{\"query\":\"{__typename}\"}' -UseBasicParsing -TimeoutSec 2; exit 0 } catch { exit 1 }"
 if errorlevel 1 (
     echo   Attempt !ATTEMPTS!/60 - waiting...
     timeout /t 2 /nobreak >nul

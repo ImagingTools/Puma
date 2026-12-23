@@ -19,7 +19,7 @@ REM CONFIGURATION
 REM ==========================================
 
 REM Application URL (PumaServerPg listens on port 7788)
-set BASE_URL=http://localhost:7788
+set BASE_URL=http://127.0.0.1:7788
 
 REM PostgreSQL password
 set POSTGRES_PASSWORD=root
