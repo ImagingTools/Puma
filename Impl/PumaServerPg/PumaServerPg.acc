@@ -154,15 +154,6 @@
                     <AttributeInfo Id="SessionCollection" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabasePostgres/SessionSqlRepository"/>
                     </AttributeInfo>
-                    <AttributeInfo Id="TenantConnectionCodeRepository" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="PumaDatabasePostgres/TenantConnectionCodeSqlRepository"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="TenantConnectionRepository" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="PumaDatabasePostgres/TenantConnectionSqlRepository"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="TenantConnectionRequestRepository" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="PumaDatabasePostgres/TenantConnectionRequestRepository"/>
-                    </AttributeInfo>
                     <AttributeInfo Id="TenantEntityBindingRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabasePostgres/TenantEntityBindingSqlRepository"/>
                     </AttributeInfo>

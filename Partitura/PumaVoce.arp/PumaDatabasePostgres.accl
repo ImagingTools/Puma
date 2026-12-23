@@ -13,9 +13,6 @@
         <Element ComponentName="PostgresMigrations" X="1050" Y="575" Note=""/>
         <Element ComponentName="RoleDocumentSqlRepository" X="250" Y="325" Note=""/>
         <Element ComponentName="SessionSqlRepository" X="950" Y="125" Note=""/>
-        <Element ComponentName="TenantConnectionCodeSqlRepository" X="225" Y="50" Note=""/>
-        <Element ComponentName="TenantConnectionRequestSqlRepository" X="250" Y="500" Note=""/>
-        <Element ComponentName="TenantConnectionSqlRepository" X="600" Y="50" Note=""/>
         <Element ComponentName="TenantEntityBindingSqlRepository" X="1000" Y="450" Note=""/>
         <Element ComponentName="TenantInvitationSqlRepository" X="650" Y="425" Note=""/>
         <Element ComponentName="TenantMembershipSqlRepository" X="875" Y="700" Note=""/>

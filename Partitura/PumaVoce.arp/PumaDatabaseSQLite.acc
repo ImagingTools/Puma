@@ -116,9 +116,6 @@
         <Component ExportedId="SnapshotRepository" ComponentId="SnapshotRepository"/>
         <Component ExportedId="RoleRepository" ComponentId="UserLocalRepositories/RoleRepository"/>
         <Component ExportedId="SQLiteContractRepository" ComponentId="UserLocalRepositories/SQLiteContractRepository"/>
-        <Component ExportedId="SQLiteTenantConnectionCodeRepository" ComponentId="UserLocalRepositories/SQLiteTenantConnectionCodeRepository"/>
-        <Component ExportedId="SQLiteTenantConnectionRepository" ComponentId="UserLocalRepositories/SQLiteTenantConnectionRepository"/>
-        <Component ExportedId="SQLiteTenantConnectionRequestRepository" ComponentId="UserLocalRepositories/SQLiteTenantConnectionRequestRepository"/>
         <Component ExportedId="SQLiteTenantEntityBindingRepository" ComponentId="UserLocalRepositories/SQLiteTenantEntityBindingRepository"/>
         <Component ExportedId="SQLiteTenantInvitationRepository" ComponentId="UserLocalRepositories/SQLiteTenantInvitationRepository"/>
         <Component ExportedId="SessionSqlRepository" ComponentId="UserLocalRepositories/SessionSqlRepository"/>
