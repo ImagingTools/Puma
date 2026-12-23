@@ -307,6 +307,58 @@ st.push(item('ST: a service principal reads with its own view permission', readU
 st.push(item('ST: a reading outside the permissions is refused', readRoles, { auth: '{{stToken}}', product: 'StProbe', test: refused("/Invalid permissions for the user 'StProbe'/") }));
 st.push(item('ST: a change outside the permissions is refused', 'mutation UserAdd { UserAdd(input: { id: "{{stCard2}}", typeId: "User", productId: "StProbe", item: { username: "st" } }) { id } }', { auth: '{{stToken}}', product: 'StProbe', test: refused("/Invalid permissions for the user 'StProbe'/") }));
 st.push(item('ST: a collection read follows the view permission of the collection', 'query GetElementIds { GetElementIds(input: { collectionId: "Roles", offset: 0, count: 1 }) { elementIds } }', { auth: '{{stToken}}', product: 'StProbe', test: refused("/Invalid permissions for the user 'StProbe'/") }));
+// What a server asks with no user at hand: the group a document names, the contracts of an organization and of a person
+const readGroup = 'query GetObjectData { GetObjectData(input: { collectionId: "Groups", objectId: "{{stGroupId}}" }) { objectData } }';
+const relatedTenants = 'query GetRelatedTenants { GetRelatedTenants(input: { tenantId: "{{stOrgId}}" }) { tenantName relatedTenants { tenantId } errorMessage } }';
+const personalTargets = (input) => `query GetPersonalShareTargets { GetPersonalShareTargets(input: { ${input} }) { relatedTenants { tenantId } errorMessage } }`;
+const answeredWith = (command, message) => accepted(command, [`pm.test('refused by the command', function () { pm.expect(payload.errorMessage).to.match(new RegExp(${jsString(message)})); });`]);
+
+st.push(item('ST: a command without its input is refused', 'mutation CreateTenant { CreateTenant { tenantId errorMessage } }', { auth: '{{su_token}}', test: refused('/Bad request/') }));
+st.push(item('ST seed: an organization', 'mutation CreateTenant { CreateTenant(input: { name: "st organization {{stRun}}" }) { tenantId errorMessage } }', {
+	auth: '{{su_token}}',
+	test: accepted('CreateTenant', ["pm.test('created', function () { pm.expect(payload.tenantId, payload.errorMessage).to.not.be.empty; });", "pm.environment.set('stOrgId', payload.tenantId);"])
+}));
+// The session goes on with a new token
+const enterOrganization = (name, tenantId) => item(name, `mutation SelectTenant { SelectTenant(input: { tenantId: "${tenantId}" }) { ok userSession { accessToken } errorMessage } }`, {
+	auth: '{{su_token}}',
+	test: accepted('SelectTenant', ["pm.test('switched', function () { pm.expect(payload.ok, payload.errorMessage).to.eql(true); });", "pm.environment.set('su_token', payload.userSession.accessToken);"])
+});
+
+st.push(enterOrganization('ST seed: su enters the organization', '{{stOrgId}}'));
+st.push(item('ST seed: a group of the organization', 'mutation GroupAdd { GroupAdd(input: { id: "{{stGroupId}}", typeId: "Group", productId: "Puma", item: { id: "{{stGroupId}}", productId: "Puma", name: "st group {{stRun}}", description: "", roles: [], users: [], parentGroups: [] } }) { id } }', {
+	auth: '{{su_token}}',
+	pre: ["pm.environment.set('stGroupId', require('uuid').v4());"],
+	test: accepted('GroupAdd', ["pm.test('added', function () { pm.expect(payload.id).to.eql(pm.environment.get('stGroupId')); });"])
+}));
+st.push(enterOrganization('ST seed: su leaves the organization', ''));
+st.push(item('ST: a server without the view of groups does not read the group of an organization', readGroup, { auth: '{{stToken}}', product: 'StProbe', test: refused('/Object does not exist/') }));
+st.push(item('ST: su gives the server the view of groups', updateScopes('stProbe', '["/Administration/Users/View", "/Administration/Groups/View"]'), { auth: '{{su_token}}', test: success('UpdateServerInstanceScopes', 'given') }));
+st.push(item('ST: the server reads the group of an organization by its ID', readGroup, {
+	auth: '{{stToken}}', product: 'StProbe',
+	test: accepted('GetObjectData', ["pm.test('the group is read', function () { pm.expect(payload.objectData).to.not.be.empty; });"])
+}));
+st.push(item('ST: the list of the groups has none of an organization for the server', 'query GetElementIds { GetElementIds(input: { collectionId: "Groups", offset: 0, count: -1 }) { elementIds } }', {
+	auth: '{{stToken}}', product: 'StProbe',
+	test: accepted('GetElementIds', ["pm.test('not listed', function () { pm.expect(payload.elementIds || []).to.not.include(pm.environment.get('stGroupId')); });"])
+}));
+st.push(item('ST: the server does not remove the group', 'mutation RemoveElements { RemoveElements(input: { collectionId: "Groups", elementIds: ["{{stGroupId}}"] }) { success } }', { auth: '{{stToken}}', product: 'StProbe', test: refused("/Invalid permissions for the user 'StProbe'/") }));
+st.push(item('ST: a request the server forwards for nobody does not read the group', readGroup, { server: '{{stToken}}', test: refused('/Object does not exist/') }));
+st.push(item('ST: an ordinary user does not read the group of an organization', readGroup, { auth: '{{stUserToken}}', test: refused('/Object does not exist/') }));
+st.push(item('ST: the server reads the contracts of an organization', relatedTenants, {
+	auth: '{{stToken}}', product: 'StProbe',
+	test: accepted('GetRelatedTenants', ["pm.test('answered', function () { pm.expect(payload.errorMessage || '').to.eql(''); pm.expect(payload.relatedTenants || []).to.eql([]); });"])
+}));
+st.push(item('ST: an ordinary user does not read them', relatedTenants, { auth: '{{stUserToken}}', test: answeredWith('GetRelatedTenants', 'outside current user scope') }));
+st.push(item('ST: a request the server forwards for nobody does not read them', relatedTenants, { server: '{{stToken}}', test: answeredWith('GetRelatedTenants', 'unauthenticated') }));
+st.push(item('ST: the server reads the contracts of the user it names', personalTargets('userId: "{{pbAdmin}}"'), {
+	auth: '{{stToken}}', product: 'StProbe',
+	test: accepted('GetPersonalShareTargets', ["pm.test('answered', function () { pm.expect(payload.errorMessage || '').to.eql(''); pm.expect(payload.relatedTenants || []).to.eql([]); });"])
+}));
+st.push(item('ST: the server has to name the user', personalTargets(''), { auth: '{{stToken}}', product: 'StProbe', test: answeredWith('GetPersonalShareTargets', 'The user is required') }));
+st.push(item('ST: nobody else is asked for a user by its ID', personalTargets('userId: "{{pbAdmin}}"'), { test: answeredWith('GetPersonalShareTargets', 'Nobody is signed in') }));
+st.push(item('ST: su takes the view of groups away', updateScopes('stProbe', '["/Administration/Users/View"]'), { auth: '{{su_token}}', test: success('UpdateServerInstanceScopes', 'taken') }));
+st.push(item('ST cleanup: su removes the organization', 'mutation RemoveTenant { RemoveTenant(input: { tenantId: "{{stOrgId}}" }) { success errorMessage } }', { auth: '{{su_token}}', test: success('RemoveTenant', 'removed') }));
+
 st.push(item('ST: empty scopes do not read protected users', readUsers, { auth: '{{stSecondToken}}', product: 'StProbe', test: refused("/Invalid permissions for the user 'StProbe'/") }));
 st.push(item('ST: a service without organization creation permission cannot create one', 'mutation CreateTenant { CreateTenant(input: { name: "st forbidden organization" }) { tenantId errorMessage } }', {
 	auth: '{{stToken}}', product: 'StProbe',
