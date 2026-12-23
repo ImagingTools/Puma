@@ -357,9 +357,8 @@ async function main() {
 	// a start_ack proves registration, but only a push proves delivery.
 	//
 	// The tenant notification channels (OnMembershipNotification,
-	// OnConnectionCodesNotification) are proven per recipient in ws-notifications.js. Not here either: PumaWsConnection is the
-	// ProLife engine's probe *towards* Puma (ProLife suite), and
-	// OnConnectionNotification is declared in Tenants.sdl but published by nothing.
+	// OnConnectionCodesNotification) are proven per recipient in ws-notifications.js.
+	// Not here either: PumaWsConnection is the ProLife engine's probe *towards* Puma (ProLife suite).
 	const collectionSubscriptions = [
 		'OnUsersCollectionChanged',
 		'OnGroupsCollectionChanged',
