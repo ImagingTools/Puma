@@ -6,8 +6,9 @@
 
 .DESCRIPTION
     PumaServerPgTest.exe runs on the database DbName (puma_load by default) of the local PostgreSQL; its settings file
-    gets the database and long sessions for the run and is restored afterwards. A new database is seeded by seed.js
-    (about 10 minutes); an existing seeded one is measured again, -Reseed drops it first. Then:
+    gets the database, long sessions and no backups for the run and is restored afterwards (the settings of the schema
+    with it, see ServerSettings.ps1). A new database is seeded by seed.js (about 10 minutes); an existing seeded one is
+    measured again, -Reseed drops it first. Then:
       1. run.js measures the times on a restarted server (warm requests, the median against the target);
       2. auto_explain is switched on for the database only, the server is restarted, run.js --explain reads every
          query once and fails on a plan that scans a big table. auto_explain is switched off afterwards.
@@ -111,8 +112,9 @@ try {
     $settingsBackup = Set-ServerSettings $SettingsPath @{
         Database = @{ DatabaseAccessSettings = @{ Host = $DbHost; Port = "$DbPort"; DatabaseName = $DbName; UserName = $DbUser; Password = $DbPassword; DatabasePath = ""; DatabaseConnectionFlags = "noSecurity" } }
         Sessions = @{ AccessTokenLifetime = @{ Text = "3600" }; SessionLifetime = @{ Text = "86400" } }
-        # A server backs its database up when it starts: not a copy of 100 000 users at each start of the suite
-        Backup = @{ SchedulerParams = @{ Interval = "86400"; StartTime = "01-01-2100 04:00" }; BackupFolder = @{ Path = (Join-Path $env:TEMP "contracts-load-backup") } }
+        # A server backs its database up when it starts (BackupOnStart) if the backups have an interval, whatever their
+        # start time: no interval, not a copy of 100 000 users at each start of the suite
+        Backup = @{ SchedulerParams = @{ Interval = "0" }; BackupFolder = @{ Path = (Join-Path $env:TEMP "contracts-load-backup") } }
     }
 
     $exists = (Invoke-Psql "SELECT 1 FROM pg_database WHERE datname = '$DbName'") -eq "1"
