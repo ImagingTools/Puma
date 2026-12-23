@@ -213,6 +213,10 @@
                         <Data IsEnabled="true">
                             <Values>
                                 <Value>DatabaseAccessSettings</Value>
+                                <Value>DatabaseHost</Value>
+                                <Value>DatabasePort</Value>
+                                <Value>DatabaseName</Value>
+                                <Value>DatabaseUserName</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -220,6 +224,10 @@
                         <Data IsEnabled="true">
                             <Values>
                                 <Value></Value>
+                                <Value>Host name or address of the PostgreSQL server</Value>
+                                <Value>Port of the PostgreSQL server</Value>
+                                <Value>Name of the database of the server</Value>
+                                <Value>User the server connects to the database as</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -227,6 +235,10 @@
                         <Data IsEnabled="true">
                             <Values>
                                 <Value>DatabaseAccessSettings</Value>
+                                <Value>Host</Value>
+                                <Value>Port</Value>
+                                <Value>DatabaseName</Value>
+                                <Value>UserName</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -234,6 +246,10 @@
                         <Data IsEnabled="true">
                             <Values>
                                 <Value>Database Access Settings</Value>
+                                <Value>Host</Value>
+                                <Value>Port</Value>
+                                <Value>Database name</Value>
+                                <Value>User name</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -243,7 +259,7 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="DatabaseAccessSettings" PackageId="ImtDatabasePck" ComponentId="DatabaseAccessSettings">
+        <Element Id="DatabaseAccessSettings" PackageId="ImtDatabasePck" ComponentId="ScriptedDatabaseAccessSettings">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DbName" Type="Id" ExportId="DbName">
@@ -255,11 +271,77 @@
                     <AttributeInfo Id="PasswordParam" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="Secrets/DatabasePassword"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Database"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="Port" Type="Integer" ExportId="Port">
                         <Data IsEnabled="true" Value="5432"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="UserName" Type="Id" ExportId="">
                         <Data IsEnabled="true" Value="postgres"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="DatabaseHost" PackageId="ImtSettingsPck" ComponentId="ScriptedTextParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
+                        <Data IsEnabled="true" Value="localhost"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Database/Host"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="DatabaseName" PackageId="ImtSettingsPck" ComponentId="ScriptedTextParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
+                        <Data IsEnabled="true" Value="puma"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Database/DatabaseName"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="DatabasePort" PackageId="ImtSettingsPck" ComponentId="ScriptedNumericParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultValue" Type="Real" ExportId="">
+                        <Data IsEnabled="true" Value="5432"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Database/Port"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="DatabaseUserName" PackageId="ImtSettingsPck" ComponentId="ScriptedTextParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
+                        <Data IsEnabled="true" Value="postgres"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Database/UserName"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -645,7 +727,7 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="Server" PackageId="ImtHttpServerVoce" ComponentId="ServerConnectionParams">
+        <Element Id="Server" PackageId="PumaVoce" ComponentId="PumaServerConnection">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultHttpPort" Type="Integer" ExportId="DefaultHttpPort">
@@ -653,6 +735,12 @@
                     </AttributeInfo>
                     <AttributeInfo Id="DefaultWebSocketPort" Type="Integer" ExportId="DefaultWebSocketPort">
                         <Data IsEnabled="true" Value="8788"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ExternalEnableSSL" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="FileBasedSslConfiguration/EnableSsl"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ScriptedSettings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>

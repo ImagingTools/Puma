@@ -8,10 +8,88 @@
 	},
 	"parameters": [
 		{
+			"id": "Server",
+			"name": "Server",
+			"type": "group",
+			"parameters": [
+				{
+					"id": "Host",
+					"name": "Host",
+					"description": "Host name or address the clients connect to",
+					"type": "text",
+					"default": "localhost",
+					"legacyPath": "Server/ServerConnectionInterface",
+					"legacyElement": "Host"
+				},
+				{
+					"id": "HttpPort",
+					"name": "HTTP port",
+					"description": "Port of the HTTP server",
+					"type": "integer",
+					"default": 7788,
+					"min": 1,
+					"max": 65535,
+					"legacyPath": "Server/ServerConnectionInterface",
+					"legacyElement": "Interfaces/Interface[Protocol=http]",
+					"legacyAttribute": "Port"
+				},
+				{
+					"id": "WebSocketPort",
+					"name": "WebSocket port",
+					"description": "Port of the WebSocket server",
+					"type": "integer",
+					"default": 8788,
+					"min": 1,
+					"max": 65535,
+					"legacyPath": "Server/ServerConnectionInterface",
+					"legacyElement": "Interfaces/Interface[Protocol=websocket]",
+					"legacyAttribute": "Port"
+				}
+			]
+		},
+		{
 			"id": "Database",
 			"name": "Database",
 			"type": "group",
 			"parameters": [
+				{
+					"id": "Host",
+					"name": "Host",
+					"description": "Host name or address of the PostgreSQL server",
+					"type": "text",
+					"default": "localhost",
+					"legacyPath": "Database/DatabaseAccessSettings",
+					"legacyAttribute": "Host"
+				},
+				{
+					"id": "Port",
+					"name": "Port",
+					"description": "Port of the PostgreSQL server",
+					"type": "integer",
+					"default": 5432,
+					"min": 1,
+					"max": 65535,
+					"legacyPath": "Database/DatabaseAccessSettings",
+					"legacyAttribute": "Port"
+				},
+				{
+					"id": "DatabaseName",
+					"name": "Database name",
+					"description": "Name of the database of the server",
+					"type": "text",
+					"default": "puma",
+					"legacyPath": "Database/DatabaseAccessSettings",
+					"legacyAttribute": "DatabaseName"
+				},
+				{
+					"id": "UserName",
+					"name": "User name",
+					"description": "User the server connects to the database as",
+					"type": "text",
+					"default": "postgres",
+					"legacyPath": "Database/DatabaseAccessSettings",
+					"legacyAttribute": "UserName"
+				},
 				{
 					"id": "DatabasePassword",
 					"name": "Database password",

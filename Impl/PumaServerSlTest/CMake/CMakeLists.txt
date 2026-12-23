@@ -31,6 +31,11 @@ imt_add_settings_resources(
 	CONNECTIONS_ELEMENT ConnectionCollection
 	VIEW_QML "${PROJECT_SOURCE_DIR}/../../PumaServerConfigurator/Qml/PumaServerConfigurator.qml"
 	SETTINGS_SCHEMA "${PROJECT_SOURCE_DIR}/../../../Partitura/PumaVoce.arp/PumaSettings.schema.json"
+	# The test server: its own ports and database, as its ACC
+	SETTINGS_DEFAULTS
+		"Server/HttpPort=17789"
+		"Server/WebSocketPort=18789"
+		"Database/DatabaseName=\"puma_test\""
 	OUTPUT_DIR "${AUX_INCLUDE_DIR}/${PROJECT_NAME}/SettingsResources"
 )
 include(${IMTCOREDIR}/Config/CMake/OpenSSL.cmake)
