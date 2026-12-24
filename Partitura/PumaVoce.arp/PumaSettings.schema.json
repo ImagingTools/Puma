@@ -59,7 +59,8 @@
 					"type": "text",
 					"default": "localhost",
 					"legacyPath": "Database/DatabaseAccessSettings",
-					"legacyAttribute": "Host"
+					"legacyAttribute": "Host",
+					"restart": true
 				},
 				{
 					"id": "Port",
@@ -70,7 +71,8 @@
 					"min": 1,
 					"max": 65535,
 					"legacyPath": "Database/DatabaseAccessSettings",
-					"legacyAttribute": "Port"
+					"legacyAttribute": "Port",
+					"restart": true
 				},
 				{
 					"id": "DatabaseName",
@@ -79,7 +81,8 @@
 					"type": "text",
 					"default": "puma",
 					"legacyPath": "Database/DatabaseAccessSettings",
-					"legacyAttribute": "DatabaseName"
+					"legacyAttribute": "DatabaseName",
+					"restart": true
 				},
 				{
 					"id": "UserName",
@@ -88,7 +91,8 @@
 					"type": "text",
 					"default": "postgres",
 					"legacyPath": "Database/DatabaseAccessSettings",
-					"legacyAttribute": "UserName"
+					"legacyAttribute": "UserName",
+					"restart": true
 				},
 				{
 					"id": "DatabasePassword",
