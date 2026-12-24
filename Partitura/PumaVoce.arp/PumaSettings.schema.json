@@ -430,12 +430,13 @@
 						{
 							"id": "FilePath",
 							"name": "File path",
-							"description": "Certificate of the server, then the intermediate certificates if the file has them; a local file, not in the network",
+							"description": "Certificate of the server, then the intermediate certificates if the file has them; a local file, not in the network; needed while SSL is enabled",
 							"type": "path",
 							"pathType": "file",
 							"default": "",
 							"allowEmpty": true,
 							"allowAbsolute": true,
+							"requiredWhen": "SslConfiguration/EnableSsl",
 							"legacyPath": "SslConfiguration/LocalCert/FilePath"
 						}
 					]
@@ -527,12 +528,13 @@
 						{
 							"id": "FilePath",
 							"name": "File path",
-							"description": "File with the private key of the server; a local file, not in the network",
+							"description": "File with the private key of the server; a local file, not in the network; needed while SSL is enabled",
 							"type": "path",
 							"pathType": "file",
 							"default": "",
 							"allowEmpty": true,
 							"allowAbsolute": true,
+							"requiredWhen": "SslConfiguration/EnableSsl",
 							"legacyPath": "SslConfiguration/PrivateKey/FilePath"
 						}
 					]
