@@ -34,7 +34,6 @@
                                 <Value>PumaServerBase/WebSocketServerFramework</Value>
                                 <Value>PumaServerBase/TenantNotificationPublisher</Value>
                                 <Value>PumaServerBase/ConnectionCodesNotificationPublisher</Value>
-                                <Value>PumaServerBase/CrossTenantMessageNotificationPublisher</Value>
                                 <Value>PumaServerBase/ContractNotificationPublisher</Value>
                             </Values>
                         </Data>
@@ -110,9 +109,6 @@
                     <AttributeInfo Id="ContractRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabasePostgres/ContractSqlRepository"/>
                     </AttributeInfo>
-                    <AttributeInfo Id="CrossTenantMessageRepository" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="PumaDatabasePostgres/CrossTenantMessageSqlRepository"/>
-                    </AttributeInfo>
                     <AttributeInfo Id="DatabaseConnectionChecker" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabasePostgres"/>
                     </AttributeInfo>
@@ -158,15 +154,6 @@
                     <AttributeInfo Id="SessionCollection" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabasePostgres/SessionSqlRepository"/>
                     </AttributeInfo>
-                    <AttributeInfo Id="TenantConnectionCodeRepository" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="PumaDatabasePostgres/TenantConnectionCodeSqlRepository"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="TenantConnectionRepository" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="PumaDatabasePostgres/TenantConnectionSqlRepository"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="TenantConnectionRequestRepository" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="PumaDatabasePostgres/TenantConnectionRequestRepository"/>
-                    </AttributeInfo>
                     <AttributeInfo Id="TenantEntityBindingRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabasePostgres/TenantEntityBindingSqlRepository"/>
                     </AttributeInfo>
@@ -199,6 +186,9 @@
                     </AttributeInfo>
                     <AttributeInfo Id="ContractPartyRecordRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabasePostgres/ContractPartyRecordSqlRepository"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="AuditLog" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaDatabasePostgres/AuditLog"/>
                     </AttributeInfo>
                     <AttributeInfo Id="ContractMemberAcceptanceRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabasePostgres/ContractMemberAcceptanceSqlRepository"/>

@@ -51,6 +51,7 @@
 #include <imtauth/IUserPermissionsController.h>
 #include <imtauth/ISuperuserController.h>
 #include <imtauth/ISuperuserProvider.h>
+#include <imtauth/ISuperuserSetupController.h>
 #include <imtauth/IUserManager.h>
 #include <imtauth/IRoleManager.h>
 #include <imtauth/IUserGroupManager.h>
@@ -329,6 +330,76 @@ public:
 		}
 
 		qWarning() << "[CreateSuperuser] Failed: imtauth::ISuperuserController interface not found";
+
+		return false;
+	}
+
+	bool IsSetupTokenRequired()
+	{
+		QString errorMessage;
+		const SetupStatus status = GetSetupStatus(errorMessage);
+		if (status == SetupStatus::Unknown){
+			qWarning() << "[IsSetupTokenRequired] Failed:" << errorMessage;
+		}
+
+		return status == SetupStatus::TokenInputRequired;
+	}
+
+	SetupStatus GetSetupStatus(QString& errorMessage)
+	{
+		errorMessage.clear();
+
+		imtauth::ISuperuserSetupController* setupControllerPtr = m_sdk.GetInterface<imtauth::ISuperuserSetupController>();
+		if (setupControllerPtr == nullptr){
+			// A client without the setup controller cannot read a setup token; it only tells whether a superuser exists
+			switch (SuperuserExists(errorMessage)){
+			case SuperuserStatus::Exists:
+				return SetupStatus::SuperuserExists;
+			case SuperuserStatus::NotExists:
+				return SetupStatus::NoTokenRequired;
+			default:
+				break;
+			}
+
+			if (errorMessage.isEmpty()){
+				errorMessage = QStringLiteral("The superuser status cannot be determined");
+			}
+
+			return SetupStatus::Unknown;
+		}
+
+		using ImtSetupStatus = imtauth::ISuperuserSetupController::SetupStatus;
+		switch (setupControllerPtr->GetSetupStatus(errorMessage)){
+		case ImtSetupStatus::ExistingUser:
+			return SetupStatus::SuperuserExists;
+		case ImtSetupStatus::NoTokenRequired:
+			return SetupStatus::NoTokenRequired;
+		case ImtSetupStatus::LocalToken:
+			return SetupStatus::TokenFromFile;
+		case ImtSetupStatus::InputRequired:
+			return SetupStatus::TokenInputRequired;
+		case ImtSetupStatus::Error:
+			break;
+		}
+
+		if (errorMessage.isEmpty()){
+			errorMessage = QStringLiteral("The superuser status cannot be determined");
+		}
+
+		return SetupStatus::Unknown;
+	}
+
+	bool CreateSuperuser(const QByteArray& password, const QByteArray& setupToken, QString& errorMessage)
+	{
+		errorMessage.clear();
+
+		imtauth::ISuperuserSetupController* setupControllerPtr = m_sdk.GetInterface<imtauth::ISuperuserSetupController>();
+		if (setupControllerPtr != nullptr){
+			return setupControllerPtr->CreateSuperuser(password, setupToken, errorMessage);
+		}
+
+		qWarning() << "[CreateSuperuser] Failed: imtauth::ISuperuserSetupController interface not found";
+		errorMessage = QStringLiteral("The superuser cannot be created by this client");
 
 		return false;
 	}
@@ -1338,6 +1409,44 @@ PersonalAccessTokenValidation CAuthorizationController::ValidatePersonalAccessTo
 	}
 
 	return PersonalAccessTokenValidation();
+}
+
+
+bool CAuthorizationController::IsSetupTokenRequired() const
+{
+	if (m_implPtr != nullptr){
+		return m_implPtr->IsSetupTokenRequired();
+	}
+
+	return false;
+}
+
+
+bool CAuthorizationController::CreateSuperuser(const QByteArray& password, const QByteArray& setupToken, QString& errorMessage) const
+{
+	errorMessage.clear();
+
+	if (m_implPtr != nullptr){
+		return m_implPtr->CreateSuperuser(password, setupToken, errorMessage);
+	}
+
+	errorMessage = QStringLiteral("The SDK is not initialized");
+
+	return false;
+}
+
+
+SetupStatus CAuthorizationController::GetSetupStatus(QString& errorMessage) const
+{
+	errorMessage.clear();
+
+	if (m_implPtr != nullptr){
+		return m_implPtr->GetSetupStatus(errorMessage);
+	}
+
+	errorMessage = QStringLiteral("The SDK is not initialized");
+
+	return SetupStatus::Unknown;
 }
 
 

@@ -94,7 +94,7 @@ Server configuration can be managed through:
 
 Part of the settings is described by a schema instead of `.acc` files (prototype): LDAP, the session lifetimes, the
 sign-in, password policy and request limit settings, the security audit (switch and file), the backup folder, the tracing
-level, the mail server (SMTP: address, port, encryption SSL/TLS, STARTTLS or none, login), the SSL configuration
+level, the mail server (SMTP: address, port, encryption SSL/TLS, STARTTLS or none, login, sender), the SSL configuration
 (switch, certificate, CA certificate and key files with their formats, verify mode, protocol), the connection of the server
 (host, HTTP and WebSocket ports) and the database (host, port, name, user, password), see
 `Partitura/PumaVoce.arp/PumaSettings.schema.json`. Their values are kept in `PumaServerSettings.json` next to

@@ -39,6 +39,15 @@ Minimal run:
 newman run Tenant_System_Full.postman_collection.json -e Tenant_System_Full.postman_environment.json
 ```
 
+### Setup token
+
+A server that requires the one-time setup token to create the superuser (ImtCore `Docs/Security/SetupToken.md`)
+refuses `CreateSuperuser` without it. `Run-CiTests.ps1` and `Run-CiTests-Sqlite.ps1` take the token file of the
+server with `-SetupTokenPath` (default: the `SETUP_TOKEN_PATH` environment variable) and give the token to newman as
+`setup_token`; the bootstrap requests of both collections add it to `CreateSuperuser`, and `ws/ws-subscriptions.js`
+reads the same file (`--setup-token-file`, or `SETUP_TOKEN_PATH`). By hand: `--env-var setup_token=imt_stp_...`.
+Once the superuser exists the server removes the file, and no token is sent; without a file nothing changes.
+
 ### Access changes (`ws/ws-access-change.js`)
 
 Run with the usual lifetimes, before the short sessions. A user holding a role gets a right added to the role, loses it, then loses the role: each change applies to the very next request of the same token (no waiting, no polling), and the subscription `OnAccessChanged` of the session is told of it. A role the user does not hold tells nothing. With `--product-http`, `--product-ws`, `--product`, `--product-right`, `--product-check` and `--product-check-command` the same runs at the server of a product (ProLife runs it so).
@@ -66,7 +75,7 @@ Not part of the CI runners: a run takes from 30 minutes to over an hour and a da
 
 ## Scenario Coverage Summary
 
-Total request-level scenarios: 1435
+Total request-level scenarios: 1800
 
 - 00 System bootstrap: 2 requests
 - 00A Auth SU: 1 requests
@@ -79,39 +88,42 @@ Total request-level scenarios: 1435
 - 02 Memberships and invitations: 13 requests
 - 03 Connections: 8 requests
 - 04 RBAC (members, roles, groups, permissions): 25 requests
-- 05 Isolation and negative checks: 4 requests
+- 05 Isolation and negative checks: 5 requests
 - 05A Isolation matrix - cross-tenant boundaries: 10 requests
-- 06 Edge - Tenant lifecycle: 22 requests
+- 06 Edge - Tenant lifecycle: 24 requests
 - 07 Edge - Memberships and invitations: 24 requests
 - 08 Edge - Connections: 7 requests
 - 09 Edge - A foreign organization cannot be selected: 3 requests
 - 10 Edge - RBAC source/revoke matrix: 13 requests
 - 11 Edge - Token and visibility probes: 1 requests
 - 12 Permission visibility matrix (per actor): 12 requests
-- 13 Coverage sweep - remaining tenant APIs: 43 requests
-- 13 Edge - No Organization isolation: 40 requests
-- 14 Advanced Edge - Lifecycle depth: 60 requests
+- 13 Coverage sweep - remaining tenant APIs: 41 requests
+- 13 Edge - No Organization isolation: 42 requests
+- 14 Advanced Edge - Lifecycle depth: 67 requests
 - 14A Role permissions validation in-tenant: 15 requests
 - 14B Scope isolation - Roles/Users/Groups: 18 requests
 - 05B User representation tenant isolation (roles in GetUserRepresentation): 19 requests
 - 15 QA Regression - Group roles, group search, registration: 52 requests
-- 16 Access Control - Sessions, Self-Registration, Unlock: 15 requests
+- 16 Access Control - Sessions, Self-Registration, Unlock: 16 requests
 - 17 Permission Inheritance in Organization: 53 requests
 - 18 Permission Inheritance without Organization: 29 requests
-- 19 QA Regression - Organizations GUI: 46 requests
+- 19 QA Regression - Organizations GUI: 49 requests
 - 20 Organization permissions by path: 35 requests  [organization permissions are checked by imtauth::HasPermission: a leaf granted as the full path the GUI stores opens what it names, a sibling leaf or a group of the tree - by path or bare id - does not; the reads of the organization (members, connections, connection code, permissions of another member) need their own leaf]
 - 21 QA Regression - Organizations GUI audit: 67 requests  [server defects found by the browser audit of the ProLife Organizations page (2026-10-22): an open organization document follows TransferTenantOwnership and saving it does not revert the ownership; GetTenantList sorts by tenantRelationScope; the Status filter as the GUI sends it (Bool, typed by __typename); user history: every revision has an author and a description, a rename is not recorded as a change of the login, joining a group is recorded as such; role and group documents saved as the editor does keep the element id as the representation id, so their history is found]
 - 22 Tenant-scoped uniqueness - Role-ID and group name: 54 requests
-- 23 Organization permission scope: 90 requests
-- 24 Organizations audit - lookups, removal guard, cascades: 100 requests
+- 23 Organization permission scope: 94 requests
+- 24 Organizations audit - lookups, removal guard, cascades: 103 requests
 - 26 Organization management of users, roles and groups: 23 requests
-- 25 User data isolation - profiles, sessions, password recovery: 67 requests
+- 25 User data isolation - profiles, sessions, password recovery: 70 requests
 - 27 Product boundary: 52 requests
-- 28 Server tokens: 133 requests
+- 28 Server tokens: 148 requests
 - 29 Removed roles and groups leave no references: 58 requests
 - 31 Organization management levels: 27 requests
 - 32 Contract notifications: 133 requests  [generated by `tools/contract-notifications-folder.js`: three organizations negotiate, conclude and leave contracts, give and take back permissions, remove a party, change the terms by a file and by a party added by its code, decline and withdraw an offer; after every step the inbox of every user is compared exactly, so a notification sent twice, to the wrong user (the responsible user replaces the owner while a member, the acting user is never told) or not withdrawn when its step ends fails the step]
-- 33 Contract permission templates: 46 requests  [generated by `tools/contract-permission-templates-folder.js`: an organization lists the parties it may give the template of its role to, filtered and a page at a time, gives the template to many of them at once or to all found by a filter, again without a second allocation, a change of the template changes every allocation given by it, and a role whose template is given by itself gives it when the organization signs]
+- 33 Contract permission templates: 127 requests  [generated by `tools/contract-permission-templates-folder.js`: an organization lists the parties it may give the template of its role to, filtered and a page at a time, gives the template to many of them at once or to all found by a filter, again without a second allocation, a change of the template changes every allocation given by it, and a role whose template is given by itself gives it when the organization signs]
+- 34 Server settings (superuser): 12 requests
+- 35 Group contracts: 135 requests
+- 36 Organization access: 71 requests  [generated by `tools/organization-access-folder.js`: roles and groups are opened and saved as documents in their own organization or personal space only; `UpdateTenant` checks each changed field by its own right and a refusal changes nothing; the changes are in the audit log for those who may read it]
 - 99 Cleanup: 4 requests
 
 ### Assertion policy
@@ -252,12 +264,13 @@ document handle carried across folders expires on any run slower than ~30s.
 24. Forged JWT: a garbage token is refused
 25. Forged JWT: a request authenticated with an invalid signature is refused like garbage
 
-### 05 Isolation and negative checks (4)
+### 05 Isolation and negative checks (5)
 
 1. Outsider cannot create invitation in Tenant A
 2. Tenant A invitations: outsider has only the rejected one
-3. A owner cannot fetch B connection code
-4. Outsider cannot probe membership in Tenant A (IsMember)
+3. Tenant A invitations: the member has the accepted one (control)
+4. A owner cannot fetch B connection code
+5. Outsider cannot probe membership in Tenant A (FindMembership)
 
 ### 05A Isolation matrix - cross-tenant boundaries (10)
 
@@ -265,10 +278,10 @@ document handle carried across folders expires on any run slower than ~30s.
 2. B owner GetTenant(A) denied
 3. Outsider GetTenant(A) denied
 4. A owner without organization context cannot read tenant B
-5. A owner GetConnections(B) denied
-6. B owner GetConnections(A) denied
+5. A owner GetAddressBook(B) denied
+6. B owner GetAddressBook(A) denied
 7. Unknown UUID tenantId GetTenant (negative)
-8. Unknown UUID tenantId GetConnections (negative)
+8. Unknown UUID tenantId GetAddressBook (negative)
 9. Outsider UpdateTenant(A) denied
 10. Invariant check after denied outsider update
 
@@ -307,22 +320,22 @@ document handle carried across folders expires on any run slower than ~30s.
 6. Revoke terminal invitation state (negative)
 7. RemoveMembership unknown id (negative)
 8. RemoveMembership by outsider (negative)
-9. HasMinimumRole matrix check
+9. Membership survives the refused outsider removal
 10. Create invitation A -> outsider for revoke (positive)
 11. Revoke pending invitation by owner (positive)
 12. Outsider does not see revoked invitation (positive)
-13. Owner sees the revoked invitation as Revoked (positive control)
+13. The revoked invitation is stored as Revoked (positive control)
 14. Create invitation A -> outsider for remove membership (positive)
 15. Outsider accepts invitation for remove-membership flow (positive)
 16. RemoveMembership by owner (positive)
-17. IsMember false after RemoveMembership (positive)
+17. Membership is gone after RemoveMembership (positive)
 18. Register phantom user for delete cascade test
 19. AddMembership for phantom user (to test cascade on delete)
-20. Phantom membership is listed in tenant A before user removal
+20. Phantom user is listed in tenant A before user removal
 21. Remove phantom user - should cascade remove from memberships (no phantoms)
-22. Verify phantom user gone from memberships (GetMembershipsByUser and ByTenant)
+22. Verify phantom user gone: no membership in tenant A
 23. Verify phantom user gone: GetMembershipsByUser is empty
-24. Verify phantom user gone: tenant A no longer lists the phantom membership
+24. Verify phantom user gone: tenant A no longer lists the phantom user
 
 ### 08 Edge - Connections (7)
 
@@ -375,51 +388,49 @@ document handle carried across folders expires on any run slower than ~30s.
 11. Matrix GetPermissions :: a_member
 12. Matrix GetPermissions :: outsider
 
-### 13 Coverage sweep - remaining tenant APIs (43)
+### 13 Coverage sweep - remaining tenant APIs (41)
 
-1. GetMembershipsByTenant coverage
-2. GetMembershipsByUser coverage
-3. GetMembership coverage
-4. GetOrganizationPermissions (organization tree)
-5. UpdateMembershipPermissions + verify (new org perms)
-6. Verify organizationPermissions in GetMembership (new)
-7. IsMember coverage
-8. GetTenantInvitations coverage
-9. AddMembership coverage
-10. AddMembership coverage: no duplicate membership stored
-11. ResendTenantInvitation coverage: create a pending invitation
-12. ResendTenantInvitation coverage
-13. ResendTenantInvitation coverage: lastSentAt moved forward
-14. ResendTenantInvitation unknown id (negative)
-15. ResendTenantInvitation coverage: revoke the probe invitation
-16. UpdateMembershipPermissions coverage
-17. UpdateMembershipPermissions coverage: permissions are cleared
-18. TransferTenantOwnership coverage
-19. TransferTenantOwnership coverage: owner unchanged
-20. GetConnectionRequests coverage
-21. RegenerateConnectionCode coverage
-22. RegenerateConnectionCode coverage: previous code no longer resolves
-23. RejectConnectionRequest coverage
-24. CancelConnectionRequest coverage
-25. EnsureSystemTenant coverage
-26. Reopen user document (coverage)
-27. GetUserRepresentation coverage
-28. Close user document (coverage)
-29. Reopen group document (coverage)
-30. GetGroupRepresentation coverage
-31. Close group document (coverage)
-32. RoleItem coverage
-33. GroupItem coverage
-34. RoleAdd coverage
-35. RoleUpdate coverage
-36. RoleUpdate coverage: verify the update landed
-37. GroupAdd coverage
-38. GroupUpdate coverage
-39. GroupUpdate coverage: verify the update landed
-40. UserToken coverage
-41. Logout coverage
-42. Logout coverage: logout own session via header
-43. Logout coverage: logged-out token is no longer authenticated
+1. GetMembershipsByUser coverage
+2. GetMembership coverage
+3. GetOrganizationPermissions (organization tree)
+4. UpdateMembershipPermissions + verify (new org perms)
+5. Verify organizationPermissions in GetMembership (new)
+6. Invitations of the A member are unchanged
+7. AddMembership coverage
+8. AddMembership coverage: no duplicate membership stored
+9. ResendTenantInvitation coverage: create a pending invitation
+10. ResendTenantInvitation coverage
+11. ResendTenantInvitation coverage: lastSentAt moved forward
+12. ResendTenantInvitation unknown id (negative)
+13. ResendTenantInvitation coverage: revoke the probe invitation
+14. UpdateMembershipPermissions coverage
+15. UpdateMembershipPermissions coverage: permissions are cleared
+16. TransferTenantOwnership coverage
+17. TransferTenantOwnership coverage: owner unchanged
+18. Address book of A: one connection with B and no pending request
+19. RegenerateConnectionCode coverage
+20. RegenerateConnectionCode coverage: previous code no longer resolves
+21. RejectConnectionRequest coverage
+22. CancelConnectionRequest coverage
+23. EnsureSystemTenant coverage
+24. Reopen user document (coverage)
+25. GetUserRepresentation coverage
+26. Close user document (coverage)
+27. Reopen group document (coverage)
+28. GetGroupRepresentation coverage
+29. Close group document (coverage)
+30. RoleItem coverage
+31. GroupItem coverage
+32. RoleAdd coverage
+33. RoleUpdate coverage
+34. RoleUpdate coverage: verify the update landed
+35. GroupAdd coverage
+36. GroupUpdate coverage
+37. GroupUpdate coverage: verify the update landed
+38. UserToken coverage
+39. Logout coverage
+40. Logout coverage: logout own session via header
+41. Logout coverage: logged-out token is no longer authenticated
 
 ### 13 Edge - No Organization isolation (40)
 
@@ -464,68 +475,75 @@ document handle carried across folders expires on any run slower than ~30s.
 39. Tenant B closes its own owner user document
 40. Tenant B cannot see NoOrg user
 
-### 14 Advanced Edge - Lifecycle depth (60)
+### 14 Advanced Edge - Lifecycle depth (67)
 
 1. Advanced inactive: SetTenantActive false for tenant A
-2. Advanced inactive: GetTenant A is inactive
-3. Advanced inactive: A owner SelectTenant strict behavior
-4. Advanced inactive: Refresh auth A member
-5. Advanced inactive: A member SelectTenant strict behavior
-6. Advanced inactive: refused SelectTenant leaves A member outside any tenant
-7. Advanced inactive: SetTenantActive true for tenant A
-8. Advanced inactive: GetTenant A is active again
-9. Advanced invite: Create invitation A -> outsider for revoked reuse
-10. Advanced invite: Resend pending invitation succeeds
-11. Advanced invite: Revoke invitation A -> outsider for revoked reuse
-12. Advanced invite: Accept revoked invitation is rejected
-13. Advanced invite: GetTenantInvitations shows revoked status
-14. Advanced invite: IsMember control - A member is a member of A
-15. Advanced invite: outsider is not a member of A after the refused accept
-16. Advanced membership: Create invitation B -> outsider for post-remove checks
-17. Advanced membership: Outsider accepts invitation in B
-18. Advanced membership: Remove outsider membership from B
-19. Advanced membership: Refresh auth outsider after removal
-20. Advanced membership: Outsider tenant list excludes B after removal
-21. Advanced membership: Outsider cannot SelectTenant B after removal
-22. Advanced membership: IsMember false for outsider in B after removal
-23. Advanced membership-role: Create invitation B -> A member
-24. Advanced membership-role: Refresh auth A member before B accept
-25. Advanced membership-role: A member accepts invitation in B
-26. Advanced membership-role: UpdateMembershipPermissions for A member in B
-27. Advanced membership-role: GetMembership returns A member in B
-28. Advanced membership-role: UpdateMembershipPermissions clears the organization permissions
-29. Advanced membership-role: GetMembership shows no organization permissions
-30. 14 Authorization b_owner (No Organization) for independent organizations
-31. Advanced connection: Create temporary tenant for connection lifecycle
-32. Advanced connection: Select temporary tenant context before config
-33. Advanced connection: Enable connect by code on temporary tenant
-34. Advanced connection: Select temporary tenant context for B owner
-35. Advanced connection: Get connection code for temporary tenant
-36. Advanced connection: Create request A -> temporary tenant for reject flow
-37. Advanced connection: Reject pending request on temporary tenant
-38. Advanced connection: Rejected request cannot be approved
-39. Advanced connection: Create request A -> temporary tenant for cancel flow
-40. Advanced connection: Cancel pending request by source owner
-41. Advanced connection: Canceled request cannot be approved
-42. Advanced connection: Regenerate connection code for temporary tenant
-43. Advanced connection: Old code is rejected after regenerate
-44. Advanced connection: Create request with regenerated code
-45. Advanced connection: Approve request created with regenerated code
-46. Advanced connection: Remove temporary approved connection
-47. Advanced connection: Remove temporary connection tenant
-48. Advanced ownership: Create temporary tenant for transfer
-49. Advanced ownership: Select temporary tenant context before invite
-50. Advanced ownership: Invite A member to temporary ownership tenant
-51. Advanced ownership: Select temporary ownership tenant context for B owner
-52. Advanced ownership: Refresh auth A member before ownership invite accept
-53. Advanced ownership: A member accepts ownership tenant invitation
-54. Advanced ownership: Transfer tenant to A member
-55. Advanced ownership: A member selects temporary ownership tenant context
-56. Advanced ownership: GetTenant confirms A member is the owner
-57. Advanced ownership: Transfer tenant back to B owner
-58. Advanced ownership: GetTenant confirms B owner restored
-59. Advanced ownership: Remove A member membership from temporary ownership tenant
-60. Advanced ownership: Remove temporary ownership tenant
+2. Advanced inactive: GetTenant A is inactive with the old session is forbidden
+3. Advanced inactive: Auth A owner in Personal Space for recovery
+4. Advanced inactive: GetTenant A is inactive
+5. Advanced inactive: A owner SelectTenant strict behavior
+6. Advanced inactive: Refresh auth A member
+7. Advanced inactive: A member SelectTenant strict behavior
+8. Advanced inactive: refused SelectTenant leaves A member outside any tenant
+9. Advanced inactive: SetTenantActive true for tenant A
+10. Advanced inactive: GetTenant A is active again
+11. Advanced inactive: SelectTenant A after recovery
+12. Advanced invite: Create invitation A -> outsider for revoked reuse
+13. Advanced invite: Resend pending invitation succeeds
+14. Advanced invite: Revoke invitation A -> outsider for revoked reuse
+15. Advanced invite: Accept revoked invitation is rejected
+16. Advanced invite: the invitation has the revoked status
+17. Advanced invite: FindMembership control - A member is a member of A
+18. Advanced invite: outsider is not a member of A after the refused accept
+19. Advanced membership: Create invitation B -> outsider for post-remove checks
+20. Advanced membership: Outsider accepts invitation in B
+21. Advanced membership: Remove outsider membership from B
+22. Advanced membership: Refresh auth outsider after removal
+23. Advanced membership: Outsider tenant list excludes B after removal
+24. Advanced membership: Outsider cannot SelectTenant B after removal
+25. Advanced membership: outsider has no membership in B after removal
+26. Advanced membership-role: Create invitation B -> A member
+27. Advanced membership-role: Refresh auth A member before B accept
+28. Advanced membership-role: A member accepts invitation in B
+29. Advanced membership-role: UpdateMembershipPermissions for A member in B
+30. Advanced membership-role: GetMembership returns A member in B
+31. Advanced membership-role: UpdateMembershipPermissions clears the organization permissions
+32. Advanced membership-role: GetMembership shows no organization permissions
+33. 14 Authorization b_owner (No Organization) for independent organizations
+34. Advanced connection: Create temporary tenant for connection lifecycle
+35. Advanced connection: Sign in separately for the temporary tenant
+36. Advanced connection: Select temporary tenant context before config
+37. Advanced connection: Enable connect by code on temporary tenant
+38. Advanced connection: Select temporary tenant context for B owner
+39. Advanced connection: Get connection code for temporary tenant
+40. Advanced connection: Create request A -> temporary tenant for reject flow
+41. Advanced connection: Reject pending request on temporary tenant
+42. Advanced connection: Rejected request cannot be approved
+43. Advanced connection: Create request A -> temporary tenant for cancel flow
+44. Advanced connection: Cancel pending request by source owner
+45. Advanced connection: Canceled request cannot be approved
+46. Advanced connection: Regenerate connection code for temporary tenant
+47. Advanced connection: Old code is rejected after regenerate
+48. Advanced connection: Create request with regenerated code
+49. Advanced connection: Approve request created with regenerated code
+50. Advanced connection: Remove temporary approved connection
+51. Advanced connection: Remove temporary connection tenant
+52. Advanced ownership: Create temporary tenant for transfer
+53. Advanced ownership: Sign in separately for the temporary tenant
+54. Advanced ownership: Select temporary tenant context before invite
+55. Advanced ownership: Invite A member to temporary ownership tenant
+56. Advanced ownership: Select temporary ownership tenant context for B owner
+57. Advanced ownership: Refresh auth A member before ownership invite accept
+58. Advanced ownership: A member accepts ownership tenant invitation
+59. Advanced ownership: Transfer tenant to A member
+60. Advanced ownership: A member selects temporary ownership tenant context
+61. Advanced ownership: GetTenant confirms A member is the owner
+62. Advanced ownership: Transfer tenant back to B owner
+63. Advanced ownership: Sign in as B again after transfer back
+64. Advanced ownership: Select recovered temporary tenant as B
+65. Advanced ownership: GetTenant confirms B owner restored
+66. Advanced ownership: Remove A member membership from temporary ownership tenant
+67. Advanced ownership: Remove temporary ownership tenant
 
 ### 14A Role permissions validation in-tenant (15)
 
@@ -1056,7 +1074,7 @@ document handle carried across folders expires on any run slower than ~30s.
 89. SC Remove S1
 90. SC Remove S
 
-### 24 Organizations audit - lookups, removal guard, cascades (100)
+### 24 Organizations audit - lookups, removal guard, cascades (103)
 
 1. OA Sign in SU without organization
 2. OA Sign in A member without organization
@@ -1110,54 +1128,57 @@ document handle carried across folders expires on any run slower than ~30s.
 50. OA The A owner invites the B owner to Q
 51. OA The A owner excludes the A member from Q
 52. OA Only the invitation sent by the excluded member is revoked
-53. OA The outsider has no pending invitation to Q
-54. OA Sign in A owner for section E
-55. OA Sign in A member for section E
-56. OA Sign in SU for section E
-57. OA SU creates organization W owned by the A owner
-58. OA The A owner selects W
-59. OA The A owner invites the A member to W
-60. OA The A member accepts the invitation to W
-61. OA The A owner lets the A member invite to W
-62. OA The A member selects W
-63. OA The A member invites the outsider to W
-64. OA The A owner leaves the A member out of the members of W
-65. OA The invitation sent by the member left out of W is revoked
-66. OA The A owner invites the outsider to W again
-67. OA An update of W with no members leaves its owner
-68. OA The invitation the owner sent is still pending
-69. OA The owner of W is still its member
-70. OA The A owner cannot remove the unrelated Y by a filter
-71. OA Y is still stored
-72. OA SU selects W
-73. OA The users of W filtered by the A owner are the A owner only
-74. OA The count of the users of W filtered by the A owner is 1
-75. OA A filter for a user outside W selects nobody
-76. OA The users of W without a filter are its people
-77. OA SU creates an organization with a semicolon in the name
-78. OA The same name with a semicolon in another case is refused
-79. OA SU creates an organization with a backslash in the name
-80. OA The same name with a backslash in another case is refused
-81. OA Sign in B owner for section F
-82. OA SU creates organization V owned by the B owner
-83. OA The B owner selects V
-84. OA V accepts connections by code
-85. OA The B owner reads the connection code of V
-86. OA W asks V for a connection
-87. OA V approves the connection
-88. OA Sign in A owner for section G
-89. OA The A owner selects Q for section G
-90. OA The connection of W and V cannot be removed in the name of Q
-91. OA W removes its connection with V
-92. OA W asks V for a connection again
-93. OA V approves the connection again, the same one
-94. OA Cleanup: SU removes X
-95. OA Cleanup: SU removes Y
-96. OA Cleanup: SU removes Q
-97. OA Cleanup: SU removes W
-98. OA Cleanup: SU removes V
-99. OA Cleanup: SU removes Semicolon
-100. OA Cleanup: SU removes Backslash
+53. OA The invitation the A owner sent to Q stays pending
+54. OA The accepted invitation to Q stays accepted
+55. OA The outsider has no pending invitation to Q
+56. OA Sign in A owner for section E
+57. OA Sign in A member for section E
+58. OA Sign in SU for section E
+59. OA SU creates organization W owned by the A owner
+60. OA The A owner selects W
+61. OA The A owner invites the A member to W
+62. OA The A member accepts the invitation to W
+63. OA The A owner lets the A member invite to W
+64. OA The A member selects W
+65. OA The A member invites the outsider to W
+66. OA The A owner leaves the A member out of the members of W
+67. OA The invitation sent by the member left out of W is revoked
+68. OA The accepted invitation to W stays accepted
+69. OA The A owner invites the outsider to W again
+70. OA An update of W with no members leaves its owner
+71. OA The invitation the owner sent is still pending
+72. OA The owner of W is still its member
+73. OA The A owner cannot remove the unrelated Y by a filter
+74. OA Y is still stored
+75. OA SU selects W
+76. OA The users of W filtered by the A owner are the A owner only
+77. OA The count of the users of W filtered by the A owner is 1
+78. OA A filter for a user outside W selects nobody
+79. OA The users of W without a filter are its people
+80. OA SU creates an organization with a semicolon in the name
+81. OA The same name with a semicolon in another case is refused
+82. OA SU creates an organization with a backslash in the name
+83. OA The same name with a backslash in another case is refused
+84. OA Sign in B owner for section F
+85. OA SU creates organization V owned by the B owner
+86. OA The B owner selects V
+87. OA V accepts connections by code
+88. OA The B owner reads the connection code of V
+89. OA W asks V for a connection
+90. OA V approves the connection
+91. OA Sign in A owner for section G
+92. OA The A owner selects Q for section G
+93. OA The connection of W and V cannot be removed in the name of Q
+94. OA W removes its connection with V
+95. OA W asks V for a connection again
+96. OA V approves the connection again, the same one
+97. OA Cleanup: SU removes X
+98. OA Cleanup: SU removes Y
+99. OA Cleanup: SU removes Q
+100. OA Cleanup: SU removes W
+101. OA Cleanup: SU removes V
+102. OA Cleanup: SU removes Semicolon
+103. OA Cleanup: SU removes Backslash
 
 ### 26 Organization management of users, roles and groups (23)
 
@@ -1721,6 +1742,80 @@ document handle carried across folders expires on any run slower than ~30s.
 44. PT X signs C3: the template is given
 45. PT Y has the template of X in C3 without a command
 46. PT SU removes the organizations of this folder
+
+### 36 Organization access (71)
+
+1. OA Sign in SU
+2. OA SU creates X
+3. OA SU creates Y
+4. OA Sign in A
+5. OA A works in X
+6. OA Sign in B
+7. OA B works in Y
+8. OA A adds the role of X
+9. OA A adds the group of X
+10. OA B adds the role of Y
+11. OA B adds the group of Y
+12. OA SU adds the role of P
+13. OA SU creates P
+14. OA Sign in P
+15. OA P adds a personal role
+16. OA P adds a personal group
+17. OA A opens Role X
+18. OA A waits for the document of Role X
+19. OA A renames Role X
+20. OA A saves Role X
+21. OA A closes Role X
+22. OA P opens Role P
+23. OA P waits for the document of Role P
+24. OA P renames Role P
+25. OA P saves Role P
+26. OA P closes Role P
+27. OA A cannot open Role Y
+28. OA A cannot open Role P
+29. OA P cannot open Role X
+30. OA A opens Group X
+31. OA A waits for the document of Group X
+32. OA A renames Group X
+33. OA A saves Group X
+34. OA A closes Group X
+35. OA P opens Group P
+36. OA P waits for the document of Group P
+37. OA P renames Group P
+38. OA P saves Group P
+39. OA P closes Group P
+40. OA A cannot open Group Y
+41. OA A cannot open Group P
+42. OA P cannot open Group X
+43. OA Sign in A once more, in the personal space
+44. OA A opens Role X once more
+45. OA A waits for the document of Role X once more
+46. OA A cannot save Role X from another place
+47. OA A opens Group X once more
+48. OA A waits for the document of Group X once more
+49. OA A cannot save Group X from another place
+50. OA A creates W in X
+51. OA Sign in W
+52. OA W works in X
+53. OA A finds the membership of W
+54. OA A lets W change the name of X only
+55. OA W cannot become the owner
+56. OA W cannot change the description
+57. OA W cannot add a member
+58. OA A refused field leaves the allowed one unchanged
+59. OA X is as it was
+60. OA W renames X
+61. OA A sees the rename and the new member in the application log
+62. OA Sign in W once more
+63. OA W works in X in the second session
+64. OA W signs out of the second session
+65. OA A sees the sign-out in the security log
+66. OA W cannot read the application log
+67. OA B cannot read the log of X
+68. OA The owner makes W the owner
+69. OA The new owner sees the transfer
+70. OA The former owner cannot take X back
+71. OA SU removes the organizations of this folder
 
 ### 99 Cleanup (4)
 

@@ -356,6 +356,9 @@
                     <AttributeInfo Id="AccountLockoutController" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="AccountLockoutController"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="AuditLog" Type="Reference" ExportId="AuditLog">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="AuthorizationSessionController" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="JwtSessionController"/>
                     </AttributeInfo>
@@ -464,7 +467,7 @@
                         <Data IsEnabled="true" Value="SmtpClient"/>
                     </AttributeInfo>
                     <AttributeInfo Id="SmtpFromParam" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="PumaSettings/SmtpUsernameParam"/>
+                        <Data IsEnabled="true" Value="PumaSettings/SmtpSenderParam"/>
                     </AttributeInfo>
                     <AttributeInfo Id="SystemUseNotificationAcknowledgmentParam" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/SystemUseNotificationAcknowledgmentParam"/>
@@ -600,6 +603,9 @@
         <Element Id="SecurityAuditLog" PackageId="ImtAuthPck" ComponentId="SecurityAuditLog">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
+                    <AttributeInfo Id="AuditLog" Type="Reference" ExportId="AuditLog">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="EnabledParam" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/SecurityAuditEnabled"/>
                     </AttributeInfo>
@@ -663,8 +669,8 @@
                     <AttributeInfo Id="PortParam" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/SmtpPortParam"/>
                     </AttributeInfo>
-                    <AttributeInfo Id="Timeout" Type="Integer" ExportId="">
-                        <Data IsEnabled="true" Value="1000"/>
+                    <AttributeInfo Id="SenderParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/SmtpSenderParam"/>
                     </AttributeInfo>
                     <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/TracingConfiguration"/>
@@ -708,6 +714,12 @@
         <Element Id="TenantController" PackageId="ImtUserAdministrationVoce" ComponentId="TenantController">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
+                    <AttributeInfo Id="DatabaseEngine" Type="Reference" ExportId="DatabaseEngine">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="AuditLog" Type="Reference" ExportId="AuditLog">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="ContractPermissionTree" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PermissionTree"/>
                     </AttributeInfo>
@@ -715,9 +727,6 @@
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="ContractRepository" Type="Reference" ExportId="ContractRepository">
-                        <Data IsEnabled="false"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="CrossTenantMessageRepository" Type="Reference" ExportId="CrossTenantMessageRepository">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="InvitationRepository" Type="Reference" ExportId="InvitationRepository">
@@ -737,15 +746,6 @@
                     </AttributeInfo>
                     <AttributeInfo Id="ServerTokenReceiver" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="ConnectedProductCatalog"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="TenantConnectionCodeRepository" Type="Reference" ExportId="TenantConnectionCodeRepository">
-                        <Data IsEnabled="false"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="TenantConnectionRepository" Type="Reference" ExportId="TenantConnectionRepository">
-                        <Data IsEnabled="false"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="TenantConnectionRequestRepository" Type="Reference" ExportId="TenantConnectionRequestRepository">
-                        <Data IsEnabled="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="TenantEntityBindingRepository" Type="Reference" ExportId="TenantEntityBindingRepository">
                         <Data IsEnabled="false"/>
@@ -803,6 +803,9 @@
                 <AttributeInfoMap>
                     <AttributeInfo Id="AccountLockoutController" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="AccountLockoutController"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="AuditLog" Type="Reference" ExportId="AuditLog">
+                        <Data IsEnabled="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="BindingManager" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="TenantController/TenantEntityBindingManager"/>
@@ -1176,7 +1179,6 @@
         <Component ExportedId="AutoPersistence" ComponentId="PumaSettings/AutoPersistence"/>
         <Component ExportedId="BackupSettings" ComponentId="PumaSettings/Backup"/>
         <Component ExportedId="ConnectionCodesNotificationPublisher" ComponentId="TenantController/ConnectionCodesNotificationPublisher"/>
-        <Component ExportedId="CrossTenantMessageNotificationPublisher" ComponentId="TenantController/CrossTenantMessageNotificationPublisher"/>
         <Component ExportedId="DatabaseAccessSettings" ComponentId="PumaSettings/DatabaseAccessSettings"/>
         <Component ExportedId="PersonalAccessTokenManager" ComponentId="PersonalAccessTokenController/PersonalAccessTokenManager"/>
         <Component ExportedId="TenantNotificationPublisher" ComponentId="TenantController/TenantNotificationPublisher"/>

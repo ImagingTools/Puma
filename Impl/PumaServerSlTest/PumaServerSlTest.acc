@@ -34,7 +34,6 @@
                                 <Value>PumaServerBase/WebSocketServerFramework</Value>
                                 <Value>PumaServerBase/TenantNotificationPublisher</Value>
                                 <Value>PumaServerBase/ConnectionCodesNotificationPublisher</Value>
-                                <Value>PumaServerBase/CrossTenantMessageNotificationPublisher</Value>
                                 <Value>PumaServerBase/ContractNotificationPublisher</Value>
                             </Values>
                         </Data>
@@ -110,9 +109,6 @@
                     <AttributeInfo Id="ContractRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteContractRepository"/>
                     </AttributeInfo>
-                    <AttributeInfo Id="CrossTenantMessageRepository" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteCrossTenantMessageRepository"/>
-                    </AttributeInfo>
                     <AttributeInfo Id="DatabaseConnectionChecker" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabaseSQLite"/>
                     </AttributeInfo>
@@ -179,15 +175,6 @@
                     <AttributeInfo Id="SmtpClient" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="SimSmtpClient"/>
                     </AttributeInfo>
-                    <AttributeInfo Id="TenantConnectionCodeRepository" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteTenantConnectionCodeRepository"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="TenantConnectionRepository" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteTenantConnectionRepository"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="TenantConnectionRequestRepository" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteTenantConnectionRequestRepository"/>
-                    </AttributeInfo>
                     <AttributeInfo Id="TenantEntityBindingRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteTenantEntityBindingRepository"/>
                     </AttributeInfo>
@@ -223,6 +210,9 @@
                     </AttributeInfo>
                     <AttributeInfo Id="ContractPartyRecordRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteContractPartyRecordRepository"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="AuditLog" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaDatabaseSQLite/AuditLog"/>
                     </AttributeInfo>
                     <AttributeInfo Id="ContractMemberAcceptanceRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteContractMemberAcceptanceRepository"/>

@@ -27,6 +27,14 @@ feasible, free of charge and separate from feature releases. The supported versi
 
 ### Added
 
+- SMTP settings: `Encryption` to choose between TLS from the start (default) and STARTTLS, and `Sender` for servers
+  without sign-in. Existing settings keep the previous behavior. Requires ImtCore with `SmtpEncryptionParam` and
+  `SmtpSenderParam`. Puma now waits up to 5 seconds for each reply of the mail server instead of 1.
+- `AuthClientSdk`: `IsSetupTokenRequired()`, `GetSetupStatus(errorMessage)` and
+  `CreateSuperuser(password, setupToken, errorMessage)` for servers that require a one-time setup token to create the
+  superuser (ImtCore #1340); `GetSetupStatus()` also reports why the status could not be determined, e.g. when the
+  server could not issue its token. The login window of the SDK asks for the token by itself. The new methods are declared at the end of `CAuthorizationController`, so the existing virtual
+  methods keep their place.
 - Every build writes its SBOM (SPDX 2.3) with the exact versions of all components, ImtCore and ACF included;
   the CMake build collects them, release builds (`PUMA_SBOM_STRICT=ON`) fail if a version is missing. See
   [Security/Sbom.md](Security/Sbom.md).
@@ -38,6 +46,12 @@ feasible, free of charge and separate from feature releases. The supported versi
 - Minimum versions aligned across documentation, SBOM and Conan recipe: Qt 6.8, OpenSSL 3.0 (1.1.1 is no longer
   supported), C++17; PostgreSQL client library (libpq), ACF and Node.js added to [Dependencies.md](Dependencies.md) and
   [SBOM.json](SBOM.json); license given uniformly as `LicenseRef-Puma-Commercial` (#117).
+
+### Removed
+
+- Messages and orders between organizations and the GraphQL commands no product used (ImtCore #1419). **Upgrade:** migration 9
+  of `PumaServerPg` drops the tables `ContractMessages` and `ContractOrderRequests` with their rows, and the stored
+  notifications of these messages. SQLite databases keep the unused tables.
 
 ## [1.0.0] - 2026-01-21
 

@@ -374,7 +374,7 @@
 				{
 					"id": "Username",
 					"name": "Username",
-					"description": "User of the mailbox; also the sender of the messages",
+					"description": "User of the mailbox; also the sender of the messages if Sender is empty",
 					"type": "text",
 					"default": "",
 					"legacyPath": "SmtpServer/Username"
@@ -385,6 +385,14 @@
 					"description": "Kept in the secret store of the server; empty keeps the current password",
 					"type": "password",
 					"secret": "smtp/password"
+				},
+				{
+					"id": "Sender",
+					"name": "Sender",
+					"description": "Address the messages are sent from, e.g. for a server without a login; empty: the username",
+					"type": "text",
+					"default": "",
+					"legacyPath": "SmtpServer/Sender"
 				}
 			]
 		},

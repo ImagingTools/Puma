@@ -25,7 +25,7 @@
 
 const crypto = require('crypto');
 const {
-	httpUrl, wsUrl, suLogin, suPassword, productId, frameTimeoutMs, controlCheckTimeoutMs,
+	httpUrl, wsUrl, suLogin, suPassword, productId, setupToken, frameTimeoutMs, controlCheckTimeoutMs,
 	gqlString, gql, mutate, login, enrollServer, removeServer,
 	SubscriptionSession, notificationOf,
 	assert, assertRefusalReason, assertRoutingRefusal, documentNotification, jwtClaim, delay,
@@ -122,8 +122,9 @@ async function main() {
 
 	// Mirrors "00 System bootstrap" so the suite also runs standalone against a
 	// freshly reset database, not only after newman has already seeded it.
+	const setupTokenInput = setupToken ? `, setupToken: ${gqlString(setupToken)}` : '';
 	await gql(`mutation CreateSuperuser { CreateSuperuser(input: { password: ${gqlString(suPassword)},` +
-		' mail: "su@imagingtools.local", name: "Super User" }) { success message } }').catch(() => {});
+		` mail: "su@imagingtools.local", name: "Super User"${setupTokenInput} }) { success message } }`).catch(() => {});
 
 	const su = await login(suLogin, suPassword);
 	console.log(`Authenticated as '${suLogin}' (userId=${su.userId})\n`);
@@ -356,9 +357,8 @@ async function main() {
 	// a start_ack proves registration, but only a push proves delivery.
 	//
 	// The tenant notification channels (OnMembershipNotification,
-	// OnConnectionCodesNotification) are proven per recipient in ws-notifications.js. Not here either: PumaWsConnection is the
-	// ProLife engine's probe *towards* Puma (ProLife suite), and
-	// OnConnectionNotification is declared in Tenants.sdl but published by nothing.
+	// OnConnectionCodesNotification) are proven per recipient in ws-notifications.js.
+	// Not here either: PumaWsConnection is the ProLife engine's probe *towards* Puma (ProLife suite).
 	const collectionSubscriptions = [
 		'OnUsersCollectionChanged',
 		'OnGroupsCollectionChanged',

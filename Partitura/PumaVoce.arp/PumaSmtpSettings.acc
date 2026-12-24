@@ -64,6 +64,21 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
+        <Element Id="SenderParam" PackageId="ImtSettingsPck" ComponentId="ScriptedTextParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
+                        <Data IsEnabled="true" Value=""/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="SmtpServer/Sender"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="ScriptedSettings">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
         <Element Id="ServerAddressParam" PackageId="ImtSettingsPck" ComponentId="ScriptedTextParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
@@ -90,12 +105,14 @@
                                 <Value>Encryption</Value>
                                 <Value>UsernameParam</Value>
                                 <Value>PasswordParam</Value>
+                                <Value>SenderParam</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
                     <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
                         <Data IsEnabled="true">
                             <Values>
+                                <Value></Value>
                                 <Value></Value>
                                 <Value></Value>
                                 <Value></Value>
@@ -112,6 +129,7 @@
                                 <Value>Encryption</Value>
                                 <Value>Username</Value>
                                 <Value>Password</Value>
+                                <Value>Sender</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -123,6 +141,7 @@
                                 <Value>Encryption</Value>
                                 <Value>Username</Value>
                                 <Value>Password</Value>
+                                <Value>Sender</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -161,6 +180,7 @@
         <Component ExportedId="SmtpEncryptionParam" ComponentId="Encryption"/>
         <Component ExportedId="SmtpPasswordParam" ComponentId="PasswordParam"/>
         <Component ExportedId="SmtpPortParam" ComponentId="PortParam"/>
+        <Component ExportedId="SmtpSenderParam" ComponentId="SenderParam"/>
         <Component ExportedId="SmtpServerAddressParam" ComponentId="ServerAddressParam"/>
         <Component ExportedId="SmtpUsernameParam" ComponentId="UsernameParam"/>
     </ExportedComponents>

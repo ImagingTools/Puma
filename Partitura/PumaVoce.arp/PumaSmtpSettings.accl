@@ -11,6 +11,7 @@
         <Element ComponentName="Encryption" X="500" Y="250" Note=""/>
         <Element ComponentName="PasswordParam" X="850" Y="250" Note=""/>
         <Element ComponentName="PortParam" X="350" Y="250" Note=""/>
+        <Element ComponentName="SenderParam" X="1025" Y="250" Note=""/>
         <Element ComponentName="ServerAddressParam" X="200" Y="250" Note=""/>
         <Element ComponentName="SmtpParams" X="500" Y="100" Note=""/>
         <Element ComponentName="UsernameParam" X="675" Y="250" Note=""/>
