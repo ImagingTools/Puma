@@ -113,8 +113,9 @@ try {
         Database = @{ DatabaseAccessSettings = @{ Host = $DbHost; Port = "$DbPort"; DatabaseName = $DbName; UserName = $DbUser; Password = $DbPassword; DatabasePath = ""; DatabaseConnectionFlags = "noSecurity" } }
         Sessions = @{ AccessTokenLifetime = @{ Text = "3600" }; SessionLifetime = @{ Text = "86400" } }
         # A server backs its database up when it starts (BackupOnStart) if the backups have an interval, whatever their
-        # start time: no interval, not a copy of 100 000 users at each start of the suite
-        Backup = @{ SchedulerParams = @{ Interval = "0" }; BackupFolder = @{ Path = (Join-Path $env:TEMP "contracts-load-backup") } }
+        # start time: no interval, not a copy of 100 000 users at each start of the suite. The start time stays: without
+        # it the settings file cannot be loaded ("No attribute 'StartTime' found")
+        Backup = @{ SchedulerParams = @{ Interval = "0"; StartTime = "01-01-2100 04:00" }; BackupFolder = @{ Path = (Join-Path $env:TEMP "contracts-load-backup") } }
     }
 
     $exists = (Invoke-Psql "SELECT 1 FROM pg_database WHERE datname = '$DbName'") -eq "1"
