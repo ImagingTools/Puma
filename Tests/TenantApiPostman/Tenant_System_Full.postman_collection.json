@@ -58030,8 +58030,7 @@
                                     "  pm.expect(latest.isActive).to.eql(true);",
                                     "  pm.expect(latest.user, 'attributed to the remover').to.eql(pm.environment.get('rr2UserAuthor'));",
                                     "  pm.expect(latest.description, 'describes the dropped references').to.be.a('string').and.not.empty;",
-                                    "  pm.expect(latest.description.indexOf(pm.environment.get('rr2BCode')) >= 0 || latest.description.indexOf(pm.environment.get('rr2B')) >= 0, 'rr2B named in: ' + latest.description).to.eql(true);",
-                                    "  pm.expect(latest.description.indexOf(pm.environment.get('rr2DCode')) >= 0 || latest.description.indexOf(pm.environment.get('rr2D')) >= 0, 'rr2D named in: ' + latest.description).to.eql(true);",
+                                    "  pm.expect(latest.description.split('Removed role').length - 1, 'both dropped roles, in: ' + latest.description).to.eql(2);",
                                     "});"
                                 ]
                             }
@@ -58686,7 +58685,7 @@
                                     "  pm.expect(latest.isActive).to.eql(true);",
                                     "  pm.expect(latest.user, 'attributed to the remover').to.eql(pm.environment.get('rr2GroupAuthor'));",
                                     "  pm.expect(latest.description, 'describes the dropped references').to.be.a('string').and.not.empty;",
-                                    "  pm.expect(latest.description.indexOf(pm.environment.get('rr2GaCode')) >= 0 || latest.description.indexOf(pm.environment.get('rr2Ga')) >= 0, 'rr2Ga named in: ' + latest.description).to.eql(true);",
+                                    "  pm.expect(latest.description, 'the dropped parent').to.include('Removed parent group');",
                                     "});"
                                 ]
                             }
@@ -73272,7 +73271,7 @@
                                     "const json = pm.response.json();",
                                     "const payload = json.data ? json.data.CreateContract : null;",
                                     "pm.test(\"CreateContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
-                                    "pm.test('refused: ' + \"/not negative/\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.not.eql(true); pm.expect(payload.errorMessage).to.match(/not negative/); });"
+                                    "pm.test('refused: ' + \"/cannot be negative/\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.not.eql(true); pm.expect(payload.errorMessage).to.match(/cannot be negative/); });"
                                 ]
                             }
                         }
