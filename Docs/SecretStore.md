@@ -56,20 +56,3 @@ The SMTP password is edited in a hidden field.
 - `PumaSettings/DatabaseAccessSettings.PasswordParam` → `Secrets/DatabasePassword`;
   `SmtpServerParams.SecretStore` → `Secrets/SecretStore`; `PumaServerBase/JwtSessionController.SecretStore` →
   `PumaSettings/SecretStore`.
-
-## Database password for tests
-
-`pumatest` (`Partitura/PumaVoce.arp/PumaTestHandler.acc`) connects to the PostgreSQL database `pumatest` on
-`localhost:5432` and no longer has a password in the composition. Give it the password outside the repository:
-
-- `~/.pgpass` (Windows: `%APPDATA%\postgresql\pgpass.conf`), read by libpq. One line, on Linux and macOS with
-  mode `0600`:
-
-  ```
-  localhost:5432:pumatest:<user>:<password>
-  ```
-
-  `<user>` is the PostgreSQL user of the test connection; without `UserName` in the composition libpq uses the name of
-  the operating system user.
-- `PGPASSWORD` in the environment of the test run, for CI only (it is visible to other processes of the same user).
-- Servers started for the tests (`PumaServerPg`) take the password from the secret store as described above.

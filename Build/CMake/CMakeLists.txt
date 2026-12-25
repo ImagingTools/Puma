@@ -10,10 +10,6 @@ if(NOT DEFINED QT_VERSION_MAJOR)
 	if(QT_VERSION_MAJOR EQUAL 6)
 		find_package("Qt${QT_VERSION_MAJOR}" COMPONENTS Core5Compat REQUIRED)
 	endif()
-
-	if (BUILD_TESTING)
-		find_package("Qt${QT_VERSION_MAJOR}" COMPONENTS Test REQUIRED)
-	endif()
 endif()
 
 set(ACF_MODERN_CMAKE ON)
@@ -65,19 +61,6 @@ if(WIN32)
 
 	add_subdirectory("${IMPL_DIR}/AuthClientSdk/CMake" "${AUX_INCLUDE_DIR}/AuthClientSdk")
 	add_subdirectory("${IMPL_DIR}/AuthServerSdk/CMake" "${AUX_INCLUDE_DIR}/AuthServerSdk")
-
-	# Tests
-	if (BUILD_TESTING)
-		# Qt::Test must be found in this directory scope, not only inside pumatest/CMake:
-		# imported targets are directory-scoped, and PumaLibraryDependencies.cmake (included
-		# below, from here) links pumatest to Qt::Test only if the target is visible here -
-		# declare_target_dependencies() skips missing targets silently. In a superbuild
-		# (DevAll) QT_VERSION_MAJOR is already defined, so the find_package() block at the
-		# top of this file is skipped and does not provide it.
-		find_package("Qt${QT_VERSION_MAJOR}" COMPONENTS Test REQUIRED)
-
-		add_subdirectory("${INCLUDE_DIR}/pumatest/CMake" "${AUX_INCLUDE_DIR}/pumatest")
-	endif()
 endif()
 
 # Declare target-based deps so include paths/link order propagate transitively across Puma

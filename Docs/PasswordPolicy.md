@@ -60,5 +60,5 @@ maximum age, however, makes old passwords expire at the next sign-in.
 
 ## Tests
 
-`pumatest` and the Postman suite use passwords that the policy accepts. A test that needs a weak password, for example
+The Postman suite uses passwords that the policy accepts. A test that needs a weak password, for example
 the `RegisterUser` check with the password `1`, expects the refusal.

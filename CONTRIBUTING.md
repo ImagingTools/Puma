@@ -67,13 +67,7 @@ Before contributing, ensure you have:
    cmake --build out --config Release
    ```
 
-4. **Run Tests** (Windows only):
-   ```bash
-   # Enable testing
-   cmake -S Build/CMake -B out -DBUILD_TESTING=ON
-   cmake --build out --config Release
-   ctest --test-dir out -C Release
-   ```
+4. [Run the tests](#running-tests).
 
 ## Development Process
 
@@ -228,22 +222,16 @@ Puma handles authentication and authorization, so security is paramount:
 - Bug fixes should include regression tests
 - Tests must pass before merging
 
-### Testing Framework
-
-- Use the `pumatest` framework for unit tests
-- Test cases should be in appropriate test files
-- Follow existing test patterns
-
 ### Running Tests
 
-```bash
-# Build with testing enabled
-cmake -DBUILD_TESTING=ON ..
-cmake --build . --config Release
+Run the shared test helpers from the repository root with Node.js.
 
-# Run tests
-ctest --verbose
+```bash
+npm ci --prefix Tests/TenantApiPostman
+node --test Tests/PumaTestKit/runtime.test.js Tests/TenantApiPostman/ws/subscription-session.test.js
 ```
+
+For integration tests, follow the [Tenant API instructions](Tests/TenantApiPostman/README.md).
 
 ### Test Coverage
 
