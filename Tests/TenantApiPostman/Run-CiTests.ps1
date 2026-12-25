@@ -28,7 +28,10 @@
 
 .PARAMETER DbName / DbHost / DbPort / DbUser / DbPassword
     Postgres connection used to drop/recreate the test database before
-    each run (must match PumaDatabasePostgres.acc).
+    each run. The host, port, database and user also go into the
+    "Database" group of the settings file of the test server for the run.
+    The server takes its password from its secret store (secret
+    database/password), as before: -DbPassword is the password of psql.
 
 .PARAMETER PsqlPath
     Full path to psql.exe. If omitted, resolved from PATH, then from the
@@ -51,7 +54,8 @@
     The token expiry suites run last, on the server started again with short
     sessions: their lifetimes (in seconds) go into the "Sessions" group of the
     settings file of the test server, which is restored afterwards. The
-    database backups of the server are turned off for the run.
+    database of the run is set there too (see DbName), and the database
+    backups of the server are turned off for the run.
 
 .PARAMETER Sequential
     Run independent stages one after another for diagnosis.
@@ -376,7 +380,6 @@ $repoRootSource = if ($PSBoundParameters.ContainsKey('RepoRoot')) { 'explicit -R
     elseif ((Get-Location).Path -eq $RepoRoot) { 'working directory' }
     else { 'script-relative fallback' }
 
-Assert-TestDatabasePort $SettingsPath $DbPort @($DbName)
 $runTimer = [System.Diagnostics.Stopwatch]::StartNew()
 Write-Step "Resolved paths"
 Write-Host "Suite: $Suite"
@@ -396,6 +399,9 @@ try {
     # database is dropped before the run). The start time stays: without it the settings file cannot be loaded
     # ("No attribute 'StartTime' found"). The restart with short sessions replaces only the group Sessions.
     $settingsGroups["Backup"] = @{ SchedulerParams = @{ Interval = "0"; StartTime = "01-01-2100 04:00" }; BackupFolder = @{ Path = (Join-Path $env:TEMP "puma-ci-backup") } }
+    # The server works on the database the run resets. No password: a password of the file would go into an empty
+    # secret store of the server (secret database/password); the server keeps the one of its store.
+    $settingsGroups["Database"] = @{ DatabaseAccessSettings = @{ Host = $DbHost; Port = "$DbPort"; DatabaseName = $DbName; UserName = $DbUser; Password = ""; DatabasePath = ""; DatabaseConnectionFlags = "noSecurity" } }
     $settingsBackup = Set-ServerSettings $SettingsPath $settingsGroups
     $isSettingsChanged = $true
     Reset-TestDatabase
