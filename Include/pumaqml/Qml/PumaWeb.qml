@@ -17,6 +17,9 @@ Item {
 
 		Component.onCompleted: {
 			designProvider.setDesignSchema("Light")
+
+			// The translations to use: JQML v5 takes only the ones named here.
+			context.application = ["ImtCore"]
 		}
 
 		function getServerUrl(){
