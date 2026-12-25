@@ -961,6 +961,9 @@
                     <AttributeInfo Id="ServerTokenReceiver" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="ConnectedProductCatalog"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="OrganizationModel" Type="Reference" ExportId="TenantRepository">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="MaxCheckInterval" Type="Integer" ExportId="MaxCheckInterval">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
