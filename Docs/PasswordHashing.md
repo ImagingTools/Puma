@@ -26,8 +26,6 @@ No migration is needed. A user whose stored hash is still the MD5 hash of login 
 the server then replaces the hash with a salted one. The password history and the password change time are kept.
 Users who never sign in keep the MD5 hash until an administrator sets a new password for them.
 
-`pumatest/CTestBase` creates users with MD5 hashes on purpose, so the tests cover this path.
-
 ## Rollback
 
 A server version from before this change cannot verify salted hashes. After a rollback, users who signed in on the new
