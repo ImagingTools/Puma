@@ -91,5 +91,13 @@
         <source>Seconds a session lives after its last refresh; then the user signs in again</source>
         <translation>Сколько секунд сеанс живёт после последнего обновления; затем пользователь входит заново</translation>
     </message>
+    <message>
+        <source>Products</source>
+        <translation>Продукты</translation>
+    </message>
+    <message>
+        <source>Servers</source>
+        <translation>Серверы</translation>
+    </message>
 </context>
 </TS>

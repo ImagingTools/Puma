@@ -36,7 +36,6 @@ Puma enables applications to implement robust authentication and authorization m
 
 #### Libraries
 - **pumaqml** - QML/Qt Quick components library providing UI widgets (LoginWidget, AdministrationWidget)
-- **pumatest** - Testing framework with utilities for controllers and authentication flows
 - **puma** - Core library with version management and shared functionality
 
 ## Technologies Used
@@ -159,19 +158,14 @@ Puma/
 │   └── PumaServerConfigurator/ # Configuration tool
 ├── Include/            # Header files
 │   ├── puma/           # Core library headers
-│   ├── pumaqml/        # QML components
-│   └── pumatest/       # Testing framework
+│   └── pumaqml/        # QML components
 ├── Install/            # Installation scripts
 └── Partitura/          # Partitura configuration files
 ```
 
 ## Testing
 
-The project includes a comprehensive testing framework (`pumatest`) with test cases for:
-- Authorization controllers
-- User management
-- Authentication flows
-- Client SDK functionality
+See the [Tenant API test instructions](Tests/TenantApiPostman/README.md).
 
 ## License
 
