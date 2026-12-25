@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Acf>
+    <AcfHeader>
+        <VersionInfos>
+            <Version Id="0" Number="6435" Description="ACF"/>
+            <Version Id="1" Number="2410" Description="ACF-Solutions"/>
+            <Version Id="1023" Number="395264" Description="Qt Framework"/>
+        </VersionInfos>
+    </AcfHeader>
+    <Description>Mail server of the Puma server: address, port, encryption and login, kept in the settings described by the schema (PumaSettings.schema.json); the password in the secret store</Description>
+    <Keywords>Mail SMTP</Keywords>
+    <ElementsList>
+        <Element Id="Encryption" PackageId="ImtSettingsPck" ComponentId="ScriptedSelectionParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="SmtpServer/Encryption"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="ScriptedSettings">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="PasswordParam" PackageId="ImtCryptPck" ComponentId="SecretParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="ArchiveTagId" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Text"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="CacheSeconds" Type="Integer" ExportId="">
+                        <Data IsEnabled="true" Value="60"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="GeneratedLength" Type="Integer" ExportId="">
+                        <Data IsEnabled="true" Value="0"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MigrateLegacyValue" Type="Boolean" ExportId="">
+                        <Data IsEnabled="true" Value="true"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="SecretName" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="smtp/password"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="SecretStore" Type="Reference" ExportId="SecretStore">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="PortParam" PackageId="ImtSettingsPck" ComponentId="ScriptedNumericParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultValue" Type="Real" ExportId="">
+                        <Data IsEnabled="true" Value="465"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="SmtpServer/Port"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="ScriptedSettings">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="SenderParam" PackageId="ImtSettingsPck" ComponentId="ScriptedTextParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
+                        <Data IsEnabled="true" Value=""/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="SmtpServer/Sender"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="ScriptedSettings">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="ServerAddressParam" PackageId="ImtSettingsPck" ComponentId="ScriptedTextParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
+                        <Data IsEnabled="true" Value=""/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="SmtpServer/ServerAddress"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="ScriptedSettings">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="SmtpParams" PackageId="BasePck" ComponentId="ComposedParamsSet">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Parameters" Type="Reference[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>ServerAddressParam</Value>
+                                <Value>PortParam</Value>
+                                <Value>Encryption</Value>
+                                <Value>UsernameParam</Value>
+                                <Value>PasswordParam</Value>
+                                <Value>SenderParam</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value></Value>
+                                <Value></Value>
+                                <Value></Value>
+                                <Value></Value>
+                                <Value></Value>
+                                <Value></Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>ServerAddress</Value>
+                                <Value>Port</Value>
+                                <Value>Encryption</Value>
+                                <Value>Username</Value>
+                                <Value>Password</Value>
+                                <Value>Sender</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Server Address</Value>
+                                <Value>Port</Value>
+                                <Value>Encryption</Value>
+                                <Value>Username</Value>
+                                <Value>Password</Value>
+                                <Value>Sender</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TypeId" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Default"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="UsernameParam" PackageId="ImtSettingsPck" ComponentId="ScriptedTextParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
+                        <Data IsEnabled="true" Value=""/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="SmtpServer/Username"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="ScriptedSettings">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+    </ElementsList>
+    <EmbeddedRegistriesList/>
+    <ExportedInterfaces>
+        <Interface InterfaceId="imod::IModel" ComponentId="SmtpParams"/>
+        <Interface InterfaceId="iprm::IParamsSet" ComponentId="SmtpParams"/>
+        <Interface InterfaceId="iser::ISerializable" ComponentId="SmtpParams"/>
+        <Interface InterfaceId="istd::IChangeable" ComponentId="SmtpParams"/>
+        <Interface InterfaceId="istd::IPolymorphic" ComponentId="SmtpParams"/>
+        <Interface InterfaceId="istd::TIHierarchical&lt;istd::IPolymorphic&gt;" ComponentId="SmtpParams"/>
+    </ExportedInterfaces>
+    <ExportedComponents>
+        <Component ExportedId="SmtpEncryptionParam" ComponentId="Encryption"/>
+        <Component ExportedId="SmtpPasswordParam" ComponentId="PasswordParam"/>
+        <Component ExportedId="SmtpPortParam" ComponentId="PortParam"/>
+        <Component ExportedId="SmtpSenderParam" ComponentId="SenderParam"/>
+        <Component ExportedId="SmtpServerAddressParam" ComponentId="ServerAddressParam"/>
+        <Component ExportedId="SmtpUsernameParam" ComponentId="UsernameParam"/>
+    </ExportedComponents>
+</Acf>

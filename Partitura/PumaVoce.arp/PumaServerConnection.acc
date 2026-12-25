@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Acf>
+    <AcfHeader>
+        <VersionInfos>
+            <Version Id="0" Number="6435" Description="ACF"/>
+            <Version Id="1" Number="2410" Description="ACF-Solutions"/>
+            <Version Id="1023" Number="395264" Description="Qt Framework"/>
+        </VersionInfos>
+    </AcfHeader>
+    <Description>Connection of the Puma server (imtcom::IServerConnectionInterface): host and ports kept in the settings described by the schema (PumaSettings.schema.json), group Server. ServerConnectionInterface gives them to the servers and the connections of the service; the parameter, its ID and its tags in a settings file of the ACF serialization are those of ImtHttpServerVoce/ServerConnectionParams, the separate parameters show them in the settings</Description>
+    <Keywords>Port Host Server Settings Schema</Keywords>
+    <ElementsList>
+        <Element Id="Host" PackageId="ImtSettingsPck" ComponentId="ScriptedTextParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
+                        <Data IsEnabled="true" Value="localhost"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Server/Host"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="ScriptedSettings">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="HttpPort" PackageId="ImtSettingsPck" ComponentId="ScriptedNumericParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultValue" Type="Real" ExportId="">
+                        <Data IsEnabled="true" Value="7788"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Server/HttpPort"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="ScriptedSettings">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="ServerConnectionInterface" PackageId="ImtComPck" ComponentId="ScriptedServerConnectionInterface">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultHost" Type="String" ExportId="DefaultHost">
+                        <Data IsEnabled="true" Value="localhost"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="DefaultHttpPort" Type="Integer" ExportId="DefaultHttpPort">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="DefaultWebSocketPort" Type="Integer" ExportId="DefaultWebSocketPort">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ExternalEnableSSL" Type="Reference" ExportId="ExternalEnableSSL">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Server"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="ScriptedSettings">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="ServerConnectionParams" PackageId="BasePck" ComponentId="ComposedParamsSet">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Parameters" Type="Reference[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>ServerConnectionInterface</Value>
+                                <Value>Host</Value>
+                                <Value>HttpPort</Value>
+                                <Value>WebSocketPort</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value></Value>
+                                <Value>Host name or address the clients connect to</Value>
+                                <Value>Port of the HTTP server</Value>
+                                <Value>Port of the WebSocket server</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>ServerConnectionInterface</Value>
+                                <Value>Host</Value>
+                                <Value>HttpPort</Value>
+                                <Value>WebSocketPort</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Server Connection Interface</Value>
+                                <Value>Host</Value>
+                                <Value>HTTP port</Value>
+                                <Value>WebSocket port</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TypeId" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Default"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="WebSocketPort" PackageId="ImtSettingsPck" ComponentId="ScriptedNumericParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultValue" Type="Real" ExportId="">
+                        <Data IsEnabled="true" Value="8788"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Server/WebSocketPort"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="ScriptedSettings">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+    </ElementsList>
+    <EmbeddedRegistriesList/>
+    <ExportedInterfaces>
+        <Interface InterfaceId="imod::IModel" ComponentId="ServerConnectionParams"/>
+        <Interface InterfaceId="iprm::IParamsSet" ComponentId="ServerConnectionParams"/>
+        <Interface InterfaceId="iser::ISerializable" ComponentId="ServerConnectionParams"/>
+        <Interface InterfaceId="istd::IChangeable" ComponentId="ServerConnectionParams"/>
+        <Interface InterfaceId="istd::IPolymorphic" ComponentId="ServerConnectionParams"/>
+        <Interface InterfaceId="istd::TIHierarchical&lt;istd::IPolymorphic&gt;" ComponentId="ServerConnectionParams"/>
+    </ExportedInterfaces>
+    <ExportedComponents>
+        <Component ExportedId="ServerConnectionInterface" ComponentId="ServerConnectionInterface"/>
+    </ExportedComponents>
+</Acf>

@@ -15,6 +15,29 @@ endif()
 
 include(${ACFDIR}/Config/CMake/CustomBuild.cmake)
 include(${ACFDIR}/Config/CMake/ApplicationConfig.cmake)
+
+# Settings resources of the test server, PumaServerSlTest.settingsResources.zip next to the binary, with the schema of a part
+# of the settings: the test server keeps those values in its own file next to its ACF settings file
+# (PumaServerSlTestSettings.json), see ImtCore/Config/CMake/SettingsResources.cmake. Without them it would take the
+# settings resources of another server of the folder.
+include(${IMTCOREDIR}/Config/CMake/SettingsResources.cmake)
+imt_add_settings_resources(
+	TARGET ${PROJECT_NAME}
+	SETTINGS_ACC "${PROJECT_SOURCE_DIR}/../../../Partitura/PumaVoce.arp/PumaSettings.acc"
+	SETTINGS_ELEMENT FileAutoPersistence
+	APPLICATION_ACC "${PROJECT_SOURCE_DIR}/../${PROJECT_NAME}.acc"
+	APPLICATION_ELEMENT Application
+	SETTINGS_INSTANCE_ELEMENT PumaServerBase/PumaSettings
+	CONNECTIONS_ELEMENT ConnectionCollection
+	VIEW_QML "${PROJECT_SOURCE_DIR}/../../PumaServerConfigurator/Qml/PumaServerConfigurator.qml"
+	SETTINGS_SCHEMA "${PROJECT_SOURCE_DIR}/../../../Partitura/PumaVoce.arp/PumaSettings.schema.json"
+	# The test server: its own ports and database, as its ACC
+	SETTINGS_DEFAULTS
+		"Server/HttpPort=17789"
+		"Server/WebSocketPort=18789"
+		"Database/DatabaseName=\"puma_test\""
+	OUTPUT_DIR "${AUX_INCLUDE_DIR}/${PROJECT_NAME}/SettingsResources"
+)
 include(${IMTCOREDIR}/Config/CMake/OpenSSL.cmake)
 include(${IMTCOREDIR}/Config/CMake/Quazip.cmake)
 include(${ACFDIR}/Config/CMake/DeployQt.cmake)
@@ -29,6 +52,7 @@ if(WEB_COMPILE)
 endif()
 
 target_link_libraries(PumaServerSlTest PRIVATE
+	ImtCore::imtsettings
 	pumaqml
 	PumaLoc
 	ImtCore::imtstyle

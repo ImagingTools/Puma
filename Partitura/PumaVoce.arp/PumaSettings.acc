@@ -107,7 +107,7 @@
                         <Data IsEnabled="true">
                             <Values>
                                 <Value>SchedulerParams</Value>
-                                <Value>RelativeFileNameParam</Value>
+                                <Value>BackupFolder</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -201,7 +201,7 @@
                         <Data IsEnabled="true" Value="Puma"/>
                     </AttributeInfo>
                     <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="LoggingParams/TracingConfiguration"/>
+                        <Data IsEnabled="true" Value="TracingConfiguration"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -213,6 +213,10 @@
                         <Data IsEnabled="true">
                             <Values>
                                 <Value>DatabaseAccessSettings</Value>
+                                <Value>DatabaseHost</Value>
+                                <Value>DatabasePort</Value>
+                                <Value>DatabaseName</Value>
+                                <Value>DatabaseUserName</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -220,6 +224,10 @@
                         <Data IsEnabled="true">
                             <Values>
                                 <Value></Value>
+                                <Value>Host name or address of the PostgreSQL server</Value>
+                                <Value>Port of the PostgreSQL server</Value>
+                                <Value>Name of the database of the server</Value>
+                                <Value>User the server connects to the database as</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -227,6 +235,10 @@
                         <Data IsEnabled="true">
                             <Values>
                                 <Value>DatabaseAccessSettings</Value>
+                                <Value>Host</Value>
+                                <Value>Port</Value>
+                                <Value>DatabaseName</Value>
+                                <Value>UserName</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -234,6 +246,10 @@
                         <Data IsEnabled="true">
                             <Values>
                                 <Value>Database Access Settings</Value>
+                                <Value>Host</Value>
+                                <Value>Port</Value>
+                                <Value>Database name</Value>
+                                <Value>User name</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -243,7 +259,7 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="DatabaseAccessSettings" PackageId="ImtDatabasePck" ComponentId="DatabaseAccessSettings">
+        <Element Id="DatabaseAccessSettings" PackageId="ImtDatabasePck" ComponentId="ScriptedDatabaseAccessSettings">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DbName" Type="Id" ExportId="DbName">
@@ -255,11 +271,77 @@
                     <AttributeInfo Id="PasswordParam" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="Secrets/DatabasePassword"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Database"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="Port" Type="Integer" ExportId="Port">
                         <Data IsEnabled="true" Value="5432"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="UserName" Type="Id" ExportId="">
                         <Data IsEnabled="true" Value="postgres"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="DatabaseHost" PackageId="ImtSettingsPck" ComponentId="ScriptedTextParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
+                        <Data IsEnabled="true" Value="localhost"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Database/Host"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="DatabaseName" PackageId="ImtSettingsPck" ComponentId="ScriptedTextParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
+                        <Data IsEnabled="true" Value="puma"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Database/DatabaseName"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="DatabasePort" PackageId="ImtSettingsPck" ComponentId="ScriptedNumericParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultValue" Type="Real" ExportId="">
+                        <Data IsEnabled="true" Value="5432"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Database/Port"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="DatabaseUserName" PackageId="ImtSettingsPck" ComponentId="ScriptedTextParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
+                        <Data IsEnabled="true" Value="postgres"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Database/UserName"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -275,6 +357,9 @@
                     </AttributeInfo>
                     <AttributeInfo Id="DefaultPath" Type="String" ExportId="SettingsFilePath">
                         <Data IsEnabled="true" Value="Puma/Puma Server/PumaServerSettings.xml"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="FilePath" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="SettingsFile"/>
                     </AttributeInfo>
                     <AttributeInfo Id="LocationType" Type="Integer" ExportId="">
                         <Data IsEnabled="true" Value="104"/>
@@ -297,11 +382,20 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="FileBasedSslConfiguration" PackageId="ImtComVoce" ComponentId="FileBasedSslConfiguration">
+        <Element Id="FileBasedSslConfiguration" PackageId="PumaVoce" ComponentId="PumaSslSettings">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="EnableSsl" Type="Boolean" ExportId="EnableSsl">
                         <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ScriptedSettings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="SecretStore" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="Secrets/SecretStore"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -355,45 +449,116 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="LdapEnabled" PackageId="ImtCorePck" ComponentId="ThreadSafeEnableableParam">
+        <Element Id="LdapEnabled" PackageId="ImtSettingsPck" ComponentId="ScriptedEnableableParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="">
                         <Data IsEnabled="true" Value="true"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Ldap/LdapEnabled"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="LdapGroupFilter" PackageId="ImtCorePck" ComponentId="ThreadSafeTextParam">
+        <Element Id="LdapGroupFilter" PackageId="ImtSettingsPck" ComponentId="ScriptedTextParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
                         <Data IsEnabled="true" Value=""/>
                     </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Ldap/LdapGroupFilter"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="LdapGroupNameFilter" PackageId="ImtCorePck" ComponentId="ThreadSafeTextParam">
+        <Element Id="LdapGroupNameFilter" PackageId="ImtSettingsPck" ComponentId="ScriptedTextParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
                         <Data IsEnabled="true" Value=""/>
                     </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Ldap/LdapGroupNameFilter"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="LdapGroupSynchronizationEnabled" PackageId="ImtCorePck" ComponentId="ThreadSafeEnableableParam">
+        <Element Id="LdapGroupSynchronizationEnabled" PackageId="ImtSettingsPck" ComponentId="ScriptedEnableableParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="">
                         <Data IsEnabled="true" Value="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Ldap/LdapGroupSynchronizationEnabled"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="LoggingParams" PackageId="ImtCoreVoce" ComponentId="LoggingParams">
+        <Element Id="LoggingParams" PackageId="BasePck" ComponentId="ComposedParamsSet">
             <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap/>
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Parameters" Type="Reference[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>TracingConfiguration</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value></Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>TracingLevel</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Tracing Level</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TypeId" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Default"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="TracingConfiguration" PackageId="ImtSettingsPck" ComponentId="ScriptedTracingConfiguration">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultTracingLevel" Type="Integer" ExportId="">
+                        <Data IsEnabled="true" Value="-1"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Log/TracingLevel"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
             </Data>
         </Element>
         <Element Id="Preferences" PackageId="BasePck" ComponentId="ComposedParamsSet">
@@ -469,11 +634,14 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="RelativeFileNameParam" PackageId="FilePck" ComponentId="RelativeFileNameParam">
+        <Element Id="BackupFolder" PackageId="ImtSettingsPck" ComponentId="ScriptedFileNameParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultPath" Type="String" ExportId="">
                         <Data IsEnabled="true" Value="Backups"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Backup/BackupFolder"/>
                     </AttributeInfo>
                     <AttributeInfo Id="PathType" Type="Integer" ExportId="">
                         <Data IsEnabled="true" Value="2"/>
@@ -481,17 +649,50 @@
                     <AttributeInfo Id="ReferencePath" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="CompanyDataLocation"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="SchedulerParams" PackageId="ImtAppPck" ComponentId="SchedulerParams">
+        <Element Id="SchedulerParams" PackageId="ImtSettingsPck" ComponentId="ScriptedSchedulerParams">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
-                    <AttributeInfo Id="Interval" Type="Integer" ExportId="">
+                    <AttributeInfo Id="DefaultInterval" Type="Integer" ExportId="">
                         <Data IsEnabled="true" Value="86400"/>
                     </AttributeInfo>
-                    <AttributeInfo Id="StartTime" Type="String" ExportId="">
+                    <AttributeInfo Id="DefaultStartTime" Type="String" ExportId="">
                         <Data IsEnabled="true" Value="01-01-2020 04:00"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Backup/SchedulerParams"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="ScriptedSettings" PackageId="ImtSettingsPck" ComponentId="ScriptedSettings">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="AutoReload" Type="Boolean" ExportId="">
+                        <Data IsEnabled="true" Value="true"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="DataLocation" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="CompanyDataLocation"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="FindArchiveInFolder" Type="Boolean" ExportId="FindSettingsResourcesInFolder">
+                        <Data IsEnabled="true" Value="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="FromCommandLine" Type="Boolean" ExportId="SettingsFromCommandLine">
+                        <Data IsEnabled="true" Value="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="LegacyFilePath" Type="String" ExportId="SettingsFilePath">
+                        <Data IsEnabled="true" Value="Puma/Puma Server/PumaServerSettings.xml"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -520,10 +721,13 @@
                     <AttributeInfo Id="DefaultRequestRateLimitEnabled" Type="Boolean" ExportId="DefaultRequestRateLimitEnabled">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="ScriptedSettings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="Server" PackageId="ImtHttpServerVoce" ComponentId="ServerConnectionParams">
+        <Element Id="Server" PackageId="PumaVoce" ComponentId="PumaServerConnection">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultHttpPort" Type="Integer" ExportId="DefaultHttpPort">
@@ -531,6 +735,12 @@
                     </AttributeInfo>
                     <AttributeInfo Id="DefaultWebSocketPort" Type="Integer" ExportId="DefaultWebSocketPort">
                         <Data IsEnabled="true" Value="8788"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ExternalEnableSSL" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="FileBasedSslConfiguration/EnableSsl"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ScriptedSettings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -583,12 +793,40 @@
         </Element>
         <Element Id="Sessions" PackageId="PumaVoce" ComponentId="PumaSessionSettings">
             <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap/>
+                <AttributeInfoMap>
+                    <AttributeInfo Id="ScriptedSettings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="SmtpServerParams" PackageId="ImtHttpServerVoce" ComponentId="SmtpServerParams">
+        <Element Id="SettingsFile" PackageId="ImtSettingsPck" ComponentId="SettingsFilePath">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultPath" Type="String" ExportId="SettingsFilePath">
+                        <Data IsEnabled="true" Value="Puma/Puma Server/PumaServerSettings.xml"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="FromCommandLine" Type="Boolean" ExportId="SettingsFromCommandLine">
+                        <Data IsEnabled="true" Value="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="PathType" Type="Integer" ExportId="">
+                        <Data IsEnabled="true" Value="1"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ReferencePath" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="CompanyDataLocation"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="SmtpServerParams" PackageId="PumaVoce" ComponentId="PumaSmtpSettings">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ScriptedSettings" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ScriptedSettings"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="SecretStore" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="Secrets/SecretStore"/>
                     </AttributeInfo>
@@ -611,6 +849,7 @@
         <Component ExportedId="AdminSettings" ComponentId="AdminSettings"/>
         <Component ExportedId="AutoPersistence" ComponentId="FileAutoPersistence/AutoPersistence"/>
         <Component ExportedId="Backup" ComponentId="Backup"/>
+        <Component ExportedId="CompanyDataLocation" ComponentId="CompanyDataLocation"/>
         <Component ExportedId="DatabaseAccessSettings" ComponentId="DatabaseAccessSettings"/>
         <Component ExportedId="FileBasedSslConfiguration" ComponentId="FileBasedSslConfiguration"/>
         <Component ExportedId="LdapEnabled" ComponentId="LdapEnabled"/>
@@ -631,7 +870,9 @@
         <Component ExportedId="ServerPort" ComponentId="Server/ServerPort"/>
         <Component ExportedId="ServerTokensEnabled" ComponentId="ServerTokensEnabled"/>
         <Component ExportedId="SessionLifetime" ComponentId="Sessions/SessionLifetime"/>
+        <Component ExportedId="ScriptedSettings" ComponentId="ScriptedSettings"/>
         <Component ExportedId="SecretStore" ComponentId="Secrets/SecretStore"/>
+        <Component ExportedId="SettingsFile" ComponentId="SettingsFile"/>
         <Component ExportedId="SmtpEncryptionParam" ComponentId="SmtpServerParams/SmtpEncryptionParam"/>
         <Component ExportedId="SmtpPasswordParam" ComponentId="SmtpServerParams/SmtpPasswordParam"/>
         <Component ExportedId="SmtpPortParam" ComponentId="SmtpServerParams/SmtpPortParam"/>
@@ -640,7 +881,7 @@
         <Component ExportedId="SmtpUsernameParam" ComponentId="SmtpServerParams/SmtpUsernameParam"/>
         <Component ExportedId="SystemUseNotificationAcknowledgmentParam" ComponentId="Security/SystemUseNotificationAcknowledgment"/>
         <Component ExportedId="SystemUseNotificationTextParam" ComponentId="Security/SystemUseNotificationText"/>
-        <Component ExportedId="TracingConfiguration" ComponentId="LoggingParams/TracingConfiguration"/>
+        <Component ExportedId="TracingConfiguration" ComponentId="TracingConfiguration"/>
         <Component ExportedId="TrustedProxies" ComponentId="Security/TrustedProxies"/>
         <Component ExportedId="WebSocketServerPort" ComponentId="Server/WebSocketServerPort"/>
     </ExportedComponents>

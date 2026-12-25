@@ -15,6 +15,10 @@
         <Element ComponentName="ConnectionCollection" X="1050" Y="175" Note=""/>
         <Element ComponentName="Database" X="50" Y="325" Note=""/>
         <Element ComponentName="DatabaseAccessSettings" X="50" Y="450" Note=""/>
+        <Element ComponentName="DatabaseHost" X="200" Y="450" Note=""/>
+        <Element ComponentName="DatabaseName" X="350" Y="450" Note=""/>
+        <Element ComponentName="DatabasePort" X="200" Y="550" Note=""/>
+        <Element ComponentName="DatabaseUserName" X="350" Y="550" Note=""/>
         <Element ComponentName="FileAutoPersistence" X="400" Y="50" Note=""/>
         <Element ComponentName="FileBasedSslConfiguration" X="450" Y="850" Note=""/>
         <Element ComponentName="Ldap" X="650" Y="325" Note=""/>
@@ -24,14 +28,16 @@
         <Element ComponentName="LdapGroupSynchronizationEnabled" X="650" Y="550" Note=""/>
         <Element ComponentName="LoggingParams" X="850" Y="850" Note=""/>
         <Element ComponentName="Preferences" X="400" Y="175" Note=""/>
-        <Element ComponentName="RelativeFileNameParam" X="250" Y="550" Note=""/>
+        <Element ComponentName="BackupFolder" X="250" Y="550" Note=""/>
         <Element ComponentName="SchedulerParams" X="250" Y="450" Note=""/>
+        <Element ComponentName="ScriptedSettings" X="50" Y="650" Note=""/>
         <Element ComponentName="Secrets" X="50" Y="550" Note=""/>
         <Element ComponentName="Security" X="850" Y="325" Note=""/>
         <Element ComponentName="Server" X="1050" Y="850" Note=""/>
         <Element ComponentName="ServerTokens" X="1250" Y="325" Note=""/>
         <Element ComponentName="ServerTokensEnabled" X="1250" Y="450" Note=""/>
         <Element ComponentName="Sessions" X="1050" Y="325" Note=""/>
+        <Element ComponentName="SettingsFile" X="550" Y="775" Note=""/>
         <Element ComponentName="SmtpServerParams" X="650" Y="850" Note=""/>
     </PositionMap>
     <EmbeddedRegistries/>

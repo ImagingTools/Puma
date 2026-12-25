@@ -9,7 +9,6 @@
     </AcfHeader>
     <PositionMap>
         <Element ComponentName="AccessTokenLifetime" X="250" Y="250" Note=""/>
-        <Element ComponentName="LifetimeConstraints" X="375" Y="375" Note=""/>
         <Element ComponentName="SessionLifetime" X="500" Y="250" Note=""/>
         <Element ComponentName="Sessions" X="375" Y="100" Note=""/>
     </PositionMap>

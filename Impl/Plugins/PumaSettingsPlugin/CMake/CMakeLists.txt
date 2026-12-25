@@ -14,6 +14,7 @@ include(${ACFDIR}/Config/CMake/SharedLibraryConfig.cmake)
 include(${IMTCOREDIR}/Config/CMake/ImtCore.cmake)
 
 target_link_libraries(PumaSettingsPlugin PUBLIC
+	ImtCore::imtsettings
 	ImtCore::imtserverapp
 	Qt${QT_VERSION_MAJOR}::Xml
 )

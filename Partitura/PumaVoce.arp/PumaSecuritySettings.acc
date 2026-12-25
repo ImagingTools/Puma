@@ -10,18 +10,28 @@
     <Description>Security settings of the Puma server: sign-in, password policy, request limit and security audit</Description>
     <Keywords>Security MFA TOTP Rate Limit Password Audit</Keywords>
     <ElementsList>
-        <Element Id="ExemptClients" PackageId="BasePck" ComponentId="TextParam">
+        <Element Id="ExemptClients" PackageId="ImtSettingsPck" ComponentId="ScriptedTextParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
                         <Data IsEnabled="true" Value=""/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Security/RequestLimit/ExemptClients"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="ScriptedSettings">
+                        <Data IsEnabled="false"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
         </Element>
         <Element Id="PasswordPolicy" PackageId="PumaVoce" ComponentId="PumaPasswordPolicySettings">
             <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap/>
+                <AttributeInfoMap>
+                    <AttributeInfo Id="ScriptedSettings" Type="Reference" ExportId="ScriptedSettings">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
             </Data>
         </Element>
         <Element Id="RequestLimit" PackageId="BasePck" ComponentId="ComposedParamsSet">
@@ -69,11 +79,17 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="RequestRateLimitEnabled" PackageId="BasePck" ComponentId="EnableableParam">
+        <Element Id="RequestRateLimitEnabled" PackageId="ImtSettingsPck" ComponentId="ScriptedEnableableParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="DefaultRequestRateLimitEnabled">
                         <Data IsEnabled="true" Value="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Security/RequestLimit/RequestRateLimitEnabled"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="ScriptedSettings">
+                        <Data IsEnabled="false"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -168,25 +184,37 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="SecurityAuditEnabled" PackageId="BasePck" ComponentId="EnableableParam">
+        <Element Id="SecurityAuditEnabled" PackageId="ImtSettingsPck" ComponentId="ScriptedEnableableParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="">
                         <Data IsEnabled="true" Value="true"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Security/SecurityAudit/SecurityAuditEnabled"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="ScriptedSettings">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="SecurityAuditFile" PackageId="FilePck" ComponentId="RelativeFileNameParam">
+        <Element Id="SecurityAuditFile" PackageId="ImtSettingsPck" ComponentId="ScriptedFileNameParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultPath" Type="String" ExportId="">
                         <Data IsEnabled="true" Value="Logs/SecurityAudit.log"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Security/SecurityAudit/SecurityAuditFile"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="PathType" Type="Integer" ExportId="">
                         <Data IsEnabled="true" Value="1"/>
                     </AttributeInfo>
                     <AttributeInfo Id="ReferencePath" Type="Reference" ExportId="CompanyDataLocation">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="ScriptedSettings">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
@@ -198,14 +226,23 @@
                     <AttributeInfo Id="DefaultMfaRequiredForAdministrators" Type="Boolean" ExportId="DefaultMfaRequiredForAdministrators">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="ScriptedSettings" Type="Reference" ExportId="ScriptedSettings">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="TrustedProxies" PackageId="BasePck" ComponentId="TextParam">
+        <Element Id="TrustedProxies" PackageId="ImtSettingsPck" ComponentId="ScriptedTextParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
                         <Data IsEnabled="true" Value=""/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Path" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Security/RequestLimit/TrustedProxies"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Settings" Type="Reference" ExportId="ScriptedSettings">
+                        <Data IsEnabled="false"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
