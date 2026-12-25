@@ -127,7 +127,7 @@ Authorization Server
 ## Getting Started
 
 ### Prerequisites
-- Qt 5 or Qt 6
+- Qt 6.8 or later
 - C++ compiler with C++17 support
 - ImtCore framework
 - AuthServerSdk or compatible authorization server
@@ -308,7 +308,70 @@ Creates the initial superuser account.
 - `true` if superuser created successfully
 - `false` on failure
 
-**Note**: Typically called only once during initial system setup.
+**Note**: Typically called only once during initial system setup. A server that requires a setup token refuses this call unless this machine can read the token file of the server; use the overload below.
+
+#### `IsSetupTokenRequired()`
+```cpp
+virtual bool IsSetupTokenRequired() const;
+```
+Checks whether creating the superuser needs a setup token from the user. A server can require a one-time setup token: it writes the token to a file on its machine that only its owner can read, and its log names the file (ImtCore `Docs/Security/SetupToken.md`).
+
+**Returns:**
+- `true` if no superuser exists, the server requires a setup token and this machine cannot read the token file of the server: ask the user for the token
+- `false` if no token is needed, the token is read from the file on this machine, or the status could not be determined
+
+Use `GetSetupStatus()` to tell these cases apart and to get the reason of an error.
+
+#### `GetSetupStatus()`
+```cpp
+virtual SetupStatus GetSetupStatus(QString& errorMessage) const;
+```
+Checks in one request whether a superuser exists and whether the user must enter the setup token. Unlike `IsSetupTokenRequired()`, it tells a server that cannot be asked, or that could not issue its setup token, from a server that requires no token.
+
+**Parameters:**
+- `errorMessage`: Receives the reason if the status is `SetupStatus::Unknown`; empty otherwise
+
+**Returns:**
+- `SetupStatus::SuperuserExists`: a superuser exists
+- `SetupStatus::NoTokenRequired`: no superuser exists, the server requires no setup token
+- `SetupStatus::TokenFromFile`: no superuser exists, the token is read from the file of the server on this machine
+- `SetupStatus::TokenInputRequired`: no superuser exists, the user must enter the token from the file of the server
+- `SetupStatus::Unknown`: the status could not be determined (server not reachable, setup token not issued, ...); offer to try again
+
+#### `CreateSuperuser()` with setup token
+```cpp
+virtual bool CreateSuperuser(const QByteArray& password, const QByteArray& setupToken, QString& errorMessage) const;
+```
+Creates the superuser with the setup token entered by the user.
+
+**Parameters:**
+- `password`: Superuser password
+- `setupToken`: The token from the file of the server; if empty, the token file on this machine is used, if there is one
+- `errorMessage`: Receives the reason of a refusal (wrong or missing setup token, password requirements, server not reachable, ...)
+
+**Returns:**
+- `true` if superuser created successfully
+- `false` on failure, with `errorMessage` set
+
+```cpp
+QString errorMessage;
+QByteArray setupToken;
+switch (authController.GetSetupStatus(errorMessage)) {
+case SetupStatus::SuperuserExists:
+    return; // nothing to set up
+case SetupStatus::Unknown:
+    qWarning() << "Superuser status unknown:" << errorMessage; // offer to try again
+    return;
+case SetupStatus::TokenInputRequired:
+    setupToken = AskUserForSetupToken(); // e.g. a dialog of the application
+    break;
+default:
+    break; // NoTokenRequired, TokenFromFile: no input needed
+}
+if (!authController.CreateSuperuser(password, setupToken, errorMessage)) {
+    qWarning() << "Superuser not created:" << errorMessage;
+}
+```
 
 ### User Management
 
@@ -1667,11 +1730,10 @@ void assignRolesToUsers(
 ### Windows Support
 - Primary platform for AuthClientSdk
 - WIN32 preprocessor conditional compilation
-- Compatible with Visual C++ 2015/2017/2019
+- Compatible with Visual C++ 2019 or later (C++17)
 
 ### Build Systems
 - CMake: `Impl/AuthClientSdk/CMake`
-- QMake: `Impl/AuthClientSdk/QMake`
 
 ### UI Components
 The SDK includes QML widgets for login and administration:

@@ -1,0 +1,12 @@
+{
+    "appName": "Puma",
+    "rootPath": "/Puma/Views/",
+    "entry": "PumaWeb.qml",
+    "base": "${PUMADIR}/Include/pumaqml/Qml",
+    "includes": [
+        "${IMTCOREDIR}/Qml/web/imtcore.json"
+    ],
+    "dirs": [
+
+    ]
+}

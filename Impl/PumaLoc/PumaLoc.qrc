@@ -1,0 +1,7 @@
+<RCC>
+<qresource prefix="/Translations">
+		<file alias="Puma_de_DE">Translations/Puma_de_DE.qm</file>
+		<file alias="Puma_ru_RU">Translations/Puma_ru_RU.qm</file>
+		<file alias="Puma_sv_SE">Translations/Puma_sv_SE.qm</file>
+ </qresource>
+</RCC>

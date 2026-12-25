@@ -26,11 +26,14 @@ include(${ACFDIR}/Config/CMake/DeployQt.cmake)
 
 target_link_libraries(PumaServerConfigurator PRIVATE
 	pumaqml
+	PumaLoc
 	ImtCore::imtcontrolsqml
 	ImtCore::imtguigqlqml
 	ImtCore::imtstylecontrolsqml
 	ImtCore::imtguiqml
 	ImtCore::imtauthguiqml
+	ImtCore::imtauthgui
+	ImtCore::imtauth
 	ImtCore::imtcolguiqml
 	ImtCore::imtdocguiqml
 	ImtCore::imtserverapp

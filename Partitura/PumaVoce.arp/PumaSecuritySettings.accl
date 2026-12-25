@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Acf>
+    <AcfHeader>
+        <VersionInfos>
+            <Version Id="0" Number="6435" Description="ACF"/>
+            <Version Id="1" Number="2410" Description="ACF-Solutions"/>
+            <Version Id="1023" Number="395264" Description="Qt Framework"/>
+        </VersionInfos>
+    </AcfHeader>
+    <PositionMap>
+        <Element ComponentName="ExemptClients" X="925" Y="375" Note=""/>
+        <Element ComponentName="PasswordPolicy" X="425" Y="225" Note=""/>
+        <Element ComponentName="RequestLimit" X="675" Y="225" Note=""/>
+        <Element ComponentName="RequestRateLimitEnabled" X="425" Y="375" Note=""/>
+        <Element ComponentName="Security" X="675" Y="75" Note=""/>
+        <Element ComponentName="SecurityAudit" X="925" Y="225" Note=""/>
+        <Element ComponentName="SecurityAuditEnabled" X="925" Y="500" Note=""/>
+        <Element ComponentName="SecurityAuditFile" X="1175" Y="500" Note=""/>
+        <Element ComponentName="SignIn" X="175" Y="225" Note=""/>
+        <Element ComponentName="TrustedProxies" X="675" Y="375" Note=""/>
+    </PositionMap>
+    <EmbeddedRegistries/>
+</Acf>

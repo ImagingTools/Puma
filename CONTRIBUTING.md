@@ -30,11 +30,12 @@ We are committed to providing a welcoming and inclusive environment for all cont
 Before contributing, ensure you have:
 
 1. **Development Environment**:
-   - Qt 5.x or Qt 6.x
+   - Qt 6.8 or later
    - CMake 3.26 or higher
-   - C++ compiler (Visual C++ 2015+ for Windows, GCC/Clang for Linux)
-   - OpenSSL libraries
-   - ImtCore framework (contact ImagingTools for access)
+   - C++17 compiler (Visual C++ 2019 or later for Windows, GCC/Clang for Linux)
+   - OpenSSL 3.0 or later
+   - PostgreSQL client library (libpq) for PumaServerPg
+   - ImtCore and ACF frameworks (contact ImagingTools for access)
 
 2. **Knowledge**:
    - C++ programming
@@ -62,18 +63,11 @@ Before contributing, ensure you have:
 
 3. **Build the Project**:
    ```bash
-   cd Build/CMake
-   cmake ..
-   cmake --build . --config Release
+   cmake -S Build/CMake -B out
+   cmake --build out --config Release
    ```
 
-4. **Run Tests** (Windows only):
-   ```bash
-   # Enable testing
-   cmake -DBUILD_TESTING=ON ..
-   cmake --build . --config Release
-   ctest
-   ```
+4. [Run the tests](#running-tests).
 
 ## Development Process
 
@@ -217,7 +211,7 @@ Puma handles authentication and authorization, so security is paramount:
 **DO NOT** create public issues for security vulnerabilities. Instead:
 
 - Read [SECURITY.md](SECURITY.md)
-- Email security@imagingtools.org
+- Email security@imagingtools.de
 - Follow coordinated disclosure practices
 
 ## Testing
@@ -228,22 +222,16 @@ Puma handles authentication and authorization, so security is paramount:
 - Bug fixes should include regression tests
 - Tests must pass before merging
 
-### Testing Framework
-
-- Use the `pumatest` framework for unit tests
-- Test cases should be in appropriate test files
-- Follow existing test patterns
-
 ### Running Tests
 
-```bash
-# Build with testing enabled
-cmake -DBUILD_TESTING=ON ..
-cmake --build . --config Release
+Run the shared test helpers from the repository root with Node.js.
 
-# Run tests
-ctest --verbose
+```bash
+npm ci --prefix Tests/TenantApiPostman
+node --test Tests/PumaTestKit/runtime.test.js Tests/TenantApiPostman/ws/subscription-session.test.js
 ```
+
+For integration tests, follow the [Tenant API instructions](Tests/TenantApiPostman/README.md).
 
 ### Test Coverage
 

@@ -9,7 +9,7 @@
 //
 // Protocol (see ImtCore CWebSocketServletComp / Qml/imtguigql/SubscriptionManager.qml):
 //   -> {"type":"connection_init"}                                   <- {"type":"connection_ack"}
-//   -> {"id":..,"type":"start","headers":{..},"payload":{"data":Q}} <- (silence on success)
+//   -> {"id":..,"type":"start","headers":{..},"payload":{"data":Q}} <- {"type":"start_ack","id":..}
 //                                                                   <- {"type":"data","id":..,"payload":{..}}
 //   -> {"id":..,"type":"stop"}                                      <- {"type":"complete","id":..}
 //   errors arrive as {"id":..,"type":"error","payload":[{message,extensions:{type}}]}
@@ -23,531 +23,96 @@
 
 'use strict';
 
-const fs = require('fs');
-const path = require('path');
-const http = require('http');
-const https = require('https');
 const crypto = require('crypto');
-const WebSocket = require('ws');
+const {
+	httpUrl, wsUrl, suLogin, suPassword, productId, setupToken, frameTimeoutMs, controlCheckTimeoutMs,
+	gqlString, gql, mutate, login, enrollServer, removeServer,
+	SubscriptionSession, notificationOf,
+	assert, assertRefusalReason, assertRoutingRefusal, documentNotification, jwtClaim, delay,
+	test, muted, requires, runSuite
+} = require('./ws-lib');
 
-// ---------------------------------------------------------------- configuration
+// How long a frame that must not arrive gets to show up after the positive signal.
+const quietMs = 1000;
 
-function parseArgs(argv) {
-	const out = {};
-	for (let i = 2; i < argv.length; i++) {
-		const a = argv[i];
-		if (a.startsWith('--')) {
-			const key = a.slice(2);
-			const next = argv[i + 1];
-			if (next && !next.startsWith('--')) { out[key] = next; i++; }
-			else { out[key] = true; }
-		}
-	}
-	return out;
+const runTag = Date.now().toString(36);
+
+function tenantRepresentation(seedId, tenantName, member, description) {
+	return ` tenant: { id: ${gqlString(seedId)}, name: ${gqlString(tenantName)},` +
+		` description: ${gqlString(description)},` +
+		// The owner has to be among the members, as in "01A Tenant document-service
+		// create/update" - the document validator rejects a tenant without it and
+		// the later SaveDocument then fails with a bare "Failed to save document".
+		` ownerId: ${gqlString(member.userId)},` +
+		` isActive: true, members: [{ id: ${gqlString(member.userId)}, name: ${gqlString(member.login)} }],` +
+		' memberOrganizationPermissions: [], tenantPermissions: [] }';
 }
 
-const args = parseArgs(process.argv);
-
-const envPath = args.env || path.join(__dirname, '..', 'Tenant_System_Full.postman_environment.json');
-const envValues = {};
-if (fs.existsSync(envPath)) {
-	const parsed = JSON.parse(fs.readFileSync(envPath, 'utf8'));
-	for (const entry of (parsed.values || [])) {
-		envValues[entry.key] = entry.value;
-	}
+async function updateTenant(documentId, seedId, tenantName, member, description, token) {
+	const status = await mutate('UpdateTenantFromRepresentation',
+		'mutation UpdateTenantFromRepresentation { UpdateTenantFromRepresentation(input: {' +
+		` documentId: ${gqlString(documentId)},` + tenantRepresentation(seedId, tenantName, member, description) + ' })' +
+		' { status message documentName } }', token);
+	assert(status.status === 'Success',
+		`UpdateTenantFromRepresentation reported ${JSON.stringify(status).slice(0, 300)}`);
+	return status;
 }
 
-const httpUrl = args.http || process.env.WS_TEST_HTTP_URL || envValues.base_url || 'http://localhost:17788/Puma/graphql';
-const wsUrl = args.ws || process.env.WS_TEST_WS_URL || deriveWsUrl(httpUrl);
-const suLogin = args['su-login'] || envValues.su_login || 'su';
-const suPassword = args['su-password'] || envValues.su_password || '';
-const productId = args['product-id'] || envValues.product_id || '';
-const junitPath = args.junit || path.join(__dirname, '..', 'junit-report-ws.xml');
-const frameTimeoutMs = Number(args.timeout || 15000);
-// How long a refusal has to arrive before a registration counts as accepted.
-const registrationGraceMs = Number(args['grace'] || 2500);
-// How long a notification already in flight may still land after its "complete".
-const drainGraceMs = 750;
-
-// The WS listener is a separate port from HTTP (PumaServerPgTest.acc: HttpPort 17788,
-// WebSocketPort 18788). Derive it by convention, override with --ws when it differs.
-function deriveWsUrl(httpEndpoint) {
-	const u = new URL(httpEndpoint);
-	const httpPort = Number(u.port || (u.protocol === 'https:' ? 443 : 80));
-	const wsPort = process.env.WS_TEST_WS_PORT || (httpPort + 1000);
-	const scheme = u.protocol === 'https:' ? 'wss:' : 'ws:';
-	return `${scheme}//${u.hostname}:${wsPort}`;
+async function createTenantDocument(seedId, token) {
+	const info = await mutate('CreateNewDocument',
+		'mutation CreateNewDocument { CreateNewDocument(input: { collectionId: "Tenants", typeId: "Tenant",' +
+		` proposedSourceDocumentId: ${gqlString(seedId)} }) { documentId objectId objectTypeId documentName } }`,
+		token);
+	assert(info.documentId, `CreateNewDocument returned no documentId: ${JSON.stringify(info).slice(0, 300)}`);
+	return info;
 }
 
-// ---------------------------------------------------------------- http graphql
-
-// Values reach a query through JSON.stringify rather than bare interpolation: a
-// quote in a document name the server handed back would otherwise produce a
-// syntactically broken query and a failure that reads like a protocol fault.
-function gqlString(value) {
-	return JSON.stringify(String(value));
-}
-
-function gql(query, token) {
-	return new Promise((resolve, reject) => {
-		const u = new URL(httpUrl);
-		const body = JSON.stringify({ query });
-		const headers = {
-			'Content-Type': 'application/json',
-			'Content-Length': Buffer.byteLength(body)
-		};
-		if (token) { headers['x-authentication-token'] = token; }
-		if (productId) { headers['productId'] = productId; }
-
-		const lib = u.protocol === 'https:' ? https : http;
-		const req = lib.request({
-			hostname: u.hostname,
-			port: u.port,
-			path: u.pathname + u.search,
-			method: 'POST',
-			headers
-		}, (res) => {
-			let data = '';
-			res.on('data', (chunk) => { data += chunk; });
-			res.on('end', () => {
-				try { resolve(JSON.parse(data)); }
-				catch (e) { reject(new Error(`Non-JSON response (${res.statusCode}): ${data.slice(0, 300)}`)); }
-			});
-		});
-		req.on('error', reject);
-		req.write(body);
-		req.end();
-	});
-}
-
-// Fails on a GraphQL "errors" array too - a mutation that did not happen must not
-// be read as a missing notification three assertions later.
-async function mutate(label, query, token) {
-	const res = await gql(query, token);
-	if (res && res.errors) {
-		throw new Error(`${label} returned GraphQL errors: ${JSON.stringify(res.errors).slice(0, 400)}`);
-	}
-	const payload = res && res.data && res.data[label];
-	if (!payload) {
-		throw new Error(`${label} returned no data: ${JSON.stringify(res).slice(0, 400)}`);
-	}
-	return payload;
-}
-
-async function login(loginName, password) {
-	const res = await gql(
-		`query Authorization { Authorization(input: { login: ${gqlString(loginName)}, password: ${gqlString(password)},` +
-		` productId: ${gqlString(productId)} })` +
-		' { userId username token permissions } }');
-	const auth = res && res.data && res.data.Authorization;
-	if (!auth || !auth.token) {
-		throw new Error(`Authorization failed for '${loginName}': ${JSON.stringify(res).slice(0, 300)}`);
-	}
-	return auth;
-}
-
-// ---------------------------------------------------------------- ws client
-
-// Types the client (Qml/imtguigql/SubscriptionClient.qml) and CWebSocketServletComp
-// between them can produce. Anything else on the wire is a protocol violation.
-const KNOWN_FRAME_TYPES = new Set(['connection_ack', 'data', 'error', 'complete', 'ka', 'pong', 'start_ack']);
-
-class SubscriptionSession {
-	constructor(label, url, token) {
-		this.label = label;
-		this.url = url;
-		this.token = token;
-		this.frames = [];
-		this.waiters = [];
-		this.socket = null;
-
-		// Frame accounting. Every data/error/complete frame has to be attributable to
-		// something the suite asked for; whatever is not is collected in violations
-		// and fails the run in the final case.
-		this.violations = [];
-		this.activeIds = new Map();      // id -> command id its data frames must carry
-		this.retiredIds = new Map();     // id -> { commandId, at } once its complete arrived
-		this.expectErrorIds = new Set();
-		this.expectCompleteIds = new Set();
-	}
-
-	connect() {
-		return new Promise((resolve, reject) => {
-			const socket = new WebSocket(this.url);
-			this.socket = socket;
-
-			const failTimer = setTimeout(() => reject(new Error(`WS connect timeout: ${this.url}`)), frameTimeoutMs);
-
-			socket.on('open', () => { clearTimeout(failTimer); resolve(); });
-			socket.on('error', (err) => { clearTimeout(failTimer); reject(err); });
-			socket.on('message', (raw) => this.onFrame(raw.toString()));
-		});
-	}
-
-	violation(text) {
-		this.violations.push(`[${this.label}] ${text}`);
-	}
-
-	onFrame(raw) {
-		let frame;
-		try { frame = JSON.parse(raw); }
-		catch (e) {
-			this.violation(`unparsable frame: ${raw.slice(0, 200)}`);
-			frame = { type: 'unparsable', raw };
-		}
-
-		this.frames.push(frame);
-		this.audit(frame);
-
-		for (let i = this.waiters.length - 1; i >= 0; i--) {
-			const waiter = this.waiters[i];
-			if (waiter.predicate(frame)) {
-				this.waiters.splice(i, 1);
-				clearTimeout(waiter.timer);
-				waiter.resolve(frame);
-			}
-		}
-	}
-
-	// Shape and attribution checks applied to every inbound frame.
-	audit(frame) {
-		if (frame.type === 'unparsable') { return; }
-
-		if (!KNOWN_FRAME_TYPES.has(frame.type)) {
-			this.violation(`unknown frame type "${frame.type}": ${JSON.stringify(frame).slice(0, 200)}`);
+// OpenDocument loads on a background thread (isLoading): an edit before the load ends is refused
+async function waitTenantDocumentLoaded(documentId, token) {
+	for (let attempt = 0; attempt < 50; ++attempt){
+		const res = await gql('query GetTenantRepresentation { GetTenantRepresentation(input: { collectionId: "Tenants",' +
+			` id: ${gqlString(documentId)} }) { id } }`, token);
+		if (res && res.data && res.data.GetTenantRepresentation && res.data.GetTenantRepresentation.id){
 			return;
 		}
-
-		if (frame.type === 'connection_ack') {
-			const timeout = frame.payload && frame.payload.connectionTimeoutMs;
-			if (typeof timeout !== 'number' || timeout <= 0) {
-				this.violation(`connection_ack without a usable connectionTimeoutMs: ${JSON.stringify(frame).slice(0, 200)}`);
-			}
-			return;
-		}
-
-		if (frame.type === 'ka' || frame.type === 'pong') { return; }
-
-		if (typeof frame.id !== 'string') {
-			this.violation(`"${frame.type}" frame carries no string id: ${JSON.stringify(frame).slice(0, 200)}`);
-			return;
-		}
-
-		if (frame.type === 'error') {
-			this.auditErrorShape(frame);
-			if (!this.expectErrorIds.has(frame.id)) {
-				this.violation(`unsolicited error for id "${frame.id}": ${JSON.stringify(frame.payload).slice(0, 250)}`);
-			}
-			return;
-		}
-
-		if (frame.type === 'complete') {
-			if (!this.activeIds.has(frame.id) && !this.retiredIds.has(frame.id) && !this.expectCompleteIds.has(frame.id)) {
-				this.violation(`complete for an id the suite never registered: "${frame.id}"`);
-			}
-			return;
-		}
-
-		const expectedCommand = this.activeIds.has(frame.id)
-			? this.activeIds.get(frame.id)
-			: this.retiredCommandWithinGrace(frame.id);
-
-		if (expectedCommand === undefined) {
-			this.violation(`data frame for id "${frame.id}", which holds no live subscription: ` +
-				JSON.stringify(frame.payload).slice(0, 250));
-			return;
-		}
-
-		const data = frame.payload && frame.payload.data;
-		if (!data || typeof data !== 'object') {
-			this.violation(`data frame for "${frame.id}" has no payload.data object: ${JSON.stringify(frame).slice(0, 250)}`);
-			return;
-		}
-		if (!Object.prototype.hasOwnProperty.call(data, expectedCommand)) {
-			this.violation(`data frame for "${frame.id}" carries ${JSON.stringify(Object.keys(data))} ` +
-				`instead of the subscribed command "${expectedCommand}"`);
-		}
+		await delay(100);
 	}
-
-	auditErrorShape(frame) {
-		const payload = frame.payload;
-		if (!Array.isArray(payload) || payload.length === 0) {
-			this.violation(`error frame payload is not a non-empty array: ${JSON.stringify(frame).slice(0, 250)}`);
-			return;
-		}
-		for (const entry of payload) {
-			if (!entry || typeof entry.message !== 'string' || entry.message.length === 0) {
-				this.violation(`error entry without a message: ${JSON.stringify(entry).slice(0, 250)}`);
-			}
-			if (!entry || !entry.extensions || typeof entry.extensions.type !== 'string') {
-				this.violation(`error entry without extensions.type: ${JSON.stringify(entry).slice(0, 250)}`);
-			}
-		}
-	}
-
-	retiredCommandWithinGrace(id) {
-		const retired = this.retiredIds.get(id);
-		if (retired === undefined) { return undefined; }
-		if (Date.now() - retired.at > drainGraceMs) { return undefined; }
-		return retired.commandId;
-	}
-
-	// Index into frames, so a wait can be scoped to what arrives after this point.
-	// Without it a predicate matching on type alone is satisfied by a frame from an
-	// earlier case and the wait proves nothing.
-	mark() {
-		return this.frames.length;
-	}
-
-	waitFor(predicate, timeoutMs, fromIndex) {
-		const start = fromIndex === undefined ? 0 : fromIndex;
-		const existing = this.frames.slice(start).find(predicate);
-		if (existing) { return Promise.resolve(existing); }
-
-		return new Promise((resolve, reject) => {
-			const waiter = { predicate, resolve };
-			waiter.timer = setTimeout(() => {
-				const index = this.waiters.indexOf(waiter);
-				if (index >= 0) { this.waiters.splice(index, 1); }
-				reject(new Error(`Timed out after ${timeoutMs}ms waiting for a matching frame. Seen since mark: ` +
-					JSON.stringify(this.frames.slice(start).map(f => ({ type: f.type, id: f.id }))).slice(0, 500)));
-			}, timeoutMs);
-			this.waiters.push(waiter);
-		});
-	}
-
-	send(obj) {
-		this.socket.send(JSON.stringify(obj));
-	}
-
-	async init() {
-		const mark = this.mark();
-		this.send({ type: 'connection_init' });
-		return this.waitFor(f => f.type === 'connection_ack', frameTimeoutMs, mark);
-	}
-
-	// Frames are built exactly as Qml/imtguigql/SubscriptionManager.qml builds them
-	// for a Qml/imtguigql/SubscriptionClient.qml. Two details are easy to get wrong
-	// and both are load-bearing: the payload carries the query as a JSON *string*
-	// ({"query": "subscription ..."}) rather than raw GraphQL, and the access token
-	// and productId travel in the frame's own headers, not the socket's. Any other
-	// shape tests a protocol the client does not speak - and a malformed payload is
-	// refused by CGqlRequest::ParseQuery before the case under test is ever reached,
-	// which turns a negative case into a pass for the wrong reason.
-	headers() {
-		const headers = {};
-		if (this.token) { headers['x-authentication-token'] = this.token; }
-		if (productId) { headers['productId'] = productId; }
-		return headers;
-	}
-
-	startFrame(id, query) {
-		return { id, headers: this.headers(), type: 'start', payload: { data: JSON.stringify({ query }) } };
-	}
-
-	stopFrame(id) {
-		return { id, headers: this.headers(), type: 'stop', payload: {} };
-	}
-
-	// A successful "start" is answered with silence: nothing in ImtCore ever emits
-	// start_ack (CWebSocketRequest only parses one), and CWebSocketServletComp
-	// returns an empty response on success. So a refusal is the only registration
-	// outcome that produces a frame, and the absence of one is the acceptance.
-	settle(id, waitMs) {
-		const isOutcome = (f) => f.id === id && (f.type === 'error' || f.type === 'start_ack');
-		const existing = this.frames.find(isOutcome);
-		if (existing) { return Promise.resolve(existing.type === 'error' ? existing : null); }
-
-		return new Promise((resolve) => {
-			const waiter = { predicate: isOutcome, resolve: (frame) => resolve(frame.type === 'error' ? frame : null) };
-			waiter.timer = setTimeout(() => {
-				const index = this.waiters.indexOf(waiter);
-				if (index >= 0) { this.waiters.splice(index, 1); }
-				resolve(null);
-			}, waitMs === undefined ? registrationGraceMs : waitMs);
-			this.waiters.push(waiter);
-		});
-	}
-
-	// Registers without waiting, so a batch can share one grace window instead of
-	// paying it once per subscription.
-	beginSubscribe(commandId, query) {
-		const id = crypto.randomUUID();
-		this.activeIds.set(id, commandId);
-		this.expectErrorIds.add(id);
-		this.send(this.startFrame(id, query));
-		return id;
-	}
-
-	// Turns an id whose grace window has passed into an accepted subscription, or
-	// throws with the refusal the server gave.
-	confirmAccepted(id) {
-		const refusal = this.frames.find(f => f.id === id && f.type === 'error');
-		if (refusal) {
-			this.activeIds.delete(id);
-			throw new Error(`Subscription refused: ${JSON.stringify(refusal.payload).slice(0, 400)}`);
-		}
-		this.expectErrorIds.delete(id);
-		return id;
-	}
-
-	async subscribe(commandId, query) {
-		const id = this.beginSubscribe(commandId, query);
-		await this.settle(id);
-		return this.confirmAccepted(id);
-	}
-
-	// Registers and requires the server to refuse. Returns the error frame so the
-	// caller can assert on the reason; returns null when the server accepted it.
-	async subscribeExpectingRefusal(commandId, query) {
-		const id = crypto.randomUUID();
-		this.expectErrorIds.add(id);
-		this.send(this.startFrame(id, query));
-
-		const refusal = await this.settle(id);
-		if (!refusal) {
-			// Accepted after all - register it properly so the cleanup stop and any
-			// notification it now produces are accounted for rather than reported twice.
-			this.activeIds.set(id, commandId);
-			await this.stop(id);
-			return null;
-		}
-
-		return refusal;
-	}
-
-	async stop(id) {
-		const mark = this.mark();
-		const commandId = this.activeIds.get(id);
-		this.expectCompleteIds.add(id);
-		this.send(this.stopFrame(id));
-
-		const frame = await this.waitFor(f => f.id === id && (f.type === 'complete' || f.type === 'error'),
-			frameTimeoutMs, mark);
-
-		if (this.activeIds.has(id)) {
-			this.activeIds.delete(id);
-			this.retiredIds.set(id, { commandId, at: Date.now() });
-		}
-		return frame;
-	}
-
-	dataFrames(id) {
-		return this.frames.filter(f => f.type === 'data' && f.id === id);
-	}
-
-	waitForData(id, matcher) {
-		return this.waitFor(f => f.type === 'data' && f.id === id && (!matcher || matcher(f)), frameTimeoutMs);
-	}
-
-	close() {
-		if (this.socket) { this.socket.close(); }
-	}
+	assert(false, `the document ${documentId} is still not loaded`);
 }
 
-// A data frame wraps the notification as {"data": {"<CommandId>": {...}}} - the
-// same shape SubscriptionClient.deliverReady() unwraps before handing it to the
-// view. Reading frame.payload directly finds nothing, which fails slowly and
-// looks exactly like "the notification never arrived".
-function notificationOf(frame, commandId) {
-	const data = frame && frame.payload && frame.payload.data;
-	if (!data) { return null; }
-
-	return commandId ? data[commandId] : data[Object.keys(data)[0]];
+async function closeDocument(collectionId, documentId, token) {
+	const status = await mutate('CloseDocument',
+		`mutation CloseDocument { CloseDocument(input: { collectionId: ${gqlString(collectionId)},` +
+		` id: ${gqlString(documentId)} }) { status message } }`, token);
+	assert(status.status === 'Success', `CloseDocument reported ${JSON.stringify(status).slice(0, 300)}`);
 }
 
-// ---------------------------------------------------------------- assertions
-
-function assert(condition, message) {
-	if (!condition) { throw new Error(message); }
+async function addUser(id, loginName, password, token, roleIds = []) {
+	const roles = roleIds.map(roleId => `{ id: ${gqlString(roleId)}, direct: true }`).join(', ');
+	await mutate('UserAdd',
+		`mutation UserAdd { UserAdd(input: { id: ${gqlString(id)}, typeId: "User", productId: ${gqlString(productId)},` +
+		` item: { id: ${gqlString(id)}, productId: ${gqlString(productId)}, name: ${gqlString(loginName)},` +
+		` username: ${gqlString(loginName)}, password: ${gqlString(password)}, email: ${gqlString(loginName + '@ws.test')},` +
+		` groups: [], roles: [${roles}], permissions: [], systemInfos: [] } }) { id } }`, token);
 }
 
-// A refusal only counts when the server refused for the reason under test. Without
-// this, a case that accidentally sends a malformed payload or a broken token still
-// gets its error frame and passes while proving nothing.
-function assertRefusalReason(frame, expectations) {
-	assert(frame !== null && frame !== undefined, expectations.absent);
-
-	const message = frame.payload && frame.payload[0] && frame.payload[0].message;
-	assert(typeof message === 'string' && message.length > 0,
-		`refusal carries no message: ${JSON.stringify(frame).slice(0, 300)}`);
-
-	assert(!/Error when parsing/.test(message),
-		'the server refused this because the frame itself was malformed, not because of the case under ' +
-		`test - the case would prove nothing as written: "${message}"`);
-
-	for (const forbidden of (expectations.mustNotMatch || [])) {
-		assert(!forbidden.test(message), `refused for the wrong reason (matched ${forbidden}): "${message}"`);
-	}
-
-	assert(expectations.mustMatch.test(message),
-		`refusal message does not match ${expectations.mustMatch}: "${message}"`);
-
-	return message;
+async function addRole(id, roleCode, permissions, token) {
+	const list = permissions.map(permission => `{ id: ${gqlString(permission)}, direct: true }`).join(', ');
+	return mutate('RoleAdd',
+		`mutation RoleAdd { RoleAdd(input: { id: ${gqlString(id)}, typeId: "Role", productId: ${gqlString(productId)},` +
+		` item: { id: ${gqlString(id)}, name: ${gqlString(roleCode)}, roleId: ${gqlString(roleCode)},` +
+		` productId: ${gqlString(productId)}, parentRoles: [], permissions: [${list}] } }) { id } }`, token);
 }
 
-// What the routing cases require: the publisher's IsRequestSupported rejected the
-// request, so no servlet claimed it (CWebSocketServletComp::RegisterSubscription).
-function assertRoutingRefusal(frame, commandId, absent) {
-	return assertRefusalReason(frame, {
-		absent,
-		mustMatch: new RegExp(`No servlet was found for the given command: '${commandId}`),
-		mustNotMatch: [/^Unauthorized:/, /^Forbidden:/]
-	});
-}
-
-function documentNotification(frame, commandId, documentId) {
-	const notification = notificationOf(frame, commandId);
-	return !!notification && notification.documentId === documentId;
-}
-
-// ---------------------------------------------------------------- test harness
-
-const results = [];
-
-async function test(name, fn) {
-	const started = Date.now();
-	try {
-		await fn();
-		results.push({ name, ok: true, ms: Date.now() - started });
-		console.log(`  PASS  ${name}`);
-	} catch (err) {
-		results.push({ name, ok: false, ms: Date.now() - started, error: err && err.message ? err.message : String(err) });
-		console.log(`  FAIL  ${name}\n        ${err && err.message ? err.message : err}`);
-	}
-	writeJUnit(junitPath);
-}
-
-// Cases downstream of a failed one must not run their assertions against undefined
-// state - that reports a second, misleading defect. They fail explicitly instead.
-function requires(value, what) {
-	if (value === null || value === undefined || value === '') {
-		throw new Error(`precondition not met: ${what} - an earlier case did not produce it, so this case was not verified`);
-	}
-	return value;
-}
-
-function writeJUnit(filePath) {
-	const failures = results.filter(r => !r.ok).length;
-	const totalMs = results.reduce((sum, r) => sum + r.ms, 0);
-	const escape = (s) => String(s).replace(/[<>&"']/g, c => (
-		{ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[c]));
-
-	const cases = results.map(r => {
-		const head = `    <testcase classname="TenantApi.WebSocket" name="${escape(r.name)}" time="${(r.ms / 1000).toFixed(3)}"`;
-		return r.ok
-			? head + '/>'
-			: head + `>\n      <failure message="${escape(r.error)}"/>\n    </testcase>`;
-	}).join('\n');
-
-	const xml =
-		'<?xml version="1.0" encoding="UTF-8"?>\n' +
-		`<testsuites name="Tenant API WebSocket subscriptions" tests="${results.length}" failures="${failures}" time="${(totalMs / 1000).toFixed(3)}">\n` +
-		`  <testsuite name="TenantApi.WebSocket" tests="${results.length}" failures="${failures}" time="${(totalMs / 1000).toFixed(3)}">\n` +
-		cases + '\n  </testsuite>\n</testsuites>\n';
-
-	fs.writeFileSync(filePath, xml, 'utf8');
-}
+// The administrator of the cases below holds these through a role, never as su: su bypasses the access checks
+// and would hide a delivery that an ordinary user does not get.
+const adminPermissions = [
+	'/Administration/Users/View', '/Administration/Users/Edit/Add',
+	'/Administration/Groups/View', '/Administration/Groups/Edit/Add',
+	'/Administration/Roles/View', '/Administration/Roles/Edit/Add',
+	'/OrganizationManagement/View', '/OrganizationManagement/Add'
+];
+const adminPassword = 'WsAdministrator_2026!';
 
 // ---------------------------------------------------------------- the suite
 
@@ -557,13 +122,27 @@ async function main() {
 
 	// Mirrors "00 System bootstrap" so the suite also runs standalone against a
 	// freshly reset database, not only after newman has already seeded it.
+	const setupTokenInput = setupToken ? `, setupToken: ${gqlString(setupToken)}` : '';
 	await gql(`mutation CreateSuperuser { CreateSuperuser(input: { password: ${gqlString(suPassword)},` +
-		' mail: "su@imagingtools.local", name: "Super User" }) { success message } }').catch(() => {});
+		` mail: "su@imagingtools.local", name: "Super User"${setupTokenInput} }) { success message } }`).catch(() => {});
 
 	const su = await login(suLogin, suPassword);
 	console.log(`Authenticated as '${suLogin}' (userId=${su.userId})\n`);
 
-	const session = new SubscriptionSession('main', wsUrl, su.token);
+	const adminRoleId = crypto.randomUUID();
+	await addRole(adminRoleId, `WS_ADMIN_${runTag}`, adminPermissions, su.token);
+	const adminLogin = `ws_admin_${runTag}`;
+	await addUser(crypto.randomUUID(), adminLogin, adminPassword, su.token, [adminRoleId]);
+	const admin = await login(adminLogin, adminPassword);
+	admin.login = adminLogin;
+
+	// Acquiring the first organization changes the global permission fingerprint. Establish it before subscribing.
+	const bootstrapTenant = await mutate('CreateTenant',
+		`mutation CreateTenant { CreateTenant(input: { name: ${gqlString('WS_Bootstrap_' + runTag)},` +
+		` ownerId: ${gqlString(admin.userId)} }) { tenantId errorMessage } }`, admin.token);
+	assert(bootstrapTenant.tenantId && !bootstrapTenant.errorMessage, 'Unable to establish the administrator organization fixture');
+
+	const session = new SubscriptionSession('main', wsUrl, admin.token);
 	await session.connect();
 
 	await test('connection_init is acknowledged', async () => {
@@ -584,15 +163,14 @@ async function main() {
 	let managerSubId = null;
 	let undoSubId = null;
 
+	// Registration only fails on a refusal here; delivery is proven by the cases below.
 	await test('OnDocumentManagerChanged accepts a subscription', async () => {
 		managerSubId = await session.subscribe('OnDocumentManagerChanged',
 			collectionQuery('OnDocumentManagerChanged', 'Tenants'));
-		assert(managerSubId, 'no subscription id');
 	});
 
 	await test('OnUndoRedoChanged accepts a subscription', async () => {
 		undoSubId = await session.subscribe('OnUndoRedoChanged', collectionQuery('OnUndoRedoChanged', 'Tenants'));
-		assert(undoSubId, 'no subscription id');
 	});
 
 	// Creating a tenant draft must reach subscribers of the collection.
@@ -612,11 +190,7 @@ async function main() {
 	await test('CreateNewDocument notifies OnDocumentManagerChanged', async () => {
 		requires(managerSubId, 'a live OnDocumentManagerChanged subscription');
 
-		const info = await mutate('CreateNewDocument',
-			'mutation CreateNewDocument { CreateNewDocument(input: { collectionId: "Tenants", typeId: "Tenant",' +
-			` proposedSourceDocumentId: ${gqlString(seedId)} }) { documentId objectId objectTypeId documentName } }`,
-			su.token);
-		assert(info.documentId, `CreateNewDocument returned no documentId: ${JSON.stringify(info).slice(0, 300)}`);
+		const info = await createTenantDocument(seedId, admin.token);
 		documentId = info.documentId;
 		documentName = info.documentName;
 
@@ -636,6 +210,9 @@ async function main() {
 	});
 
 	let docSubId = null;
+	// The server closes a document 30 s after its last OnDocumentChanged subscriber is gone
+	let keeper = null;
+	let keeperSubId = null;
 
 	await test('OnDocumentChanged accepts a subscription for the new document', async () => {
 		requires(documentId, 'a created document id');
@@ -644,7 +221,6 @@ async function main() {
 			'subscription OnDocumentChanged { OnDocumentChanged(input: { __typename: "DocumentId",' +
 			` collectionId: "Tenants", id: ${gqlString(documentId)} })` +
 			' { documentOperation documentId documentName objectId isDirty isLoading } }');
-		assert(docSubId, 'no subscription id');
 	});
 
 	await test('UpdateTenantFromRepresentation makes the document dirty over WS', async () => {
@@ -652,35 +228,62 @@ async function main() {
 		requires(undoSubId, 'a live OnUndoRedoChanged subscription');
 		requires(docSubId, 'a live OnDocumentChanged subscription');
 
-		const status = await mutate('UpdateTenantFromRepresentation',
-			'mutation UpdateTenantFromRepresentation { UpdateTenantFromRepresentation(input: {' +
-			` documentId: ${gqlString(documentId)},` +
-			` tenant: { id: ${gqlString(seedId)}, name: ${gqlString(tenantName)},` +
-			' description: "created by ws-subscriptions.js",' +
-			// The owner has to be among the members, as in "01A Tenant document-service
-			// create/update" - the document validator rejects a tenant without it and
-			// the later SaveDocument then fails with a bare "Failed to save document".
-			` ownerId: ${gqlString(su.userId)},` +
-			` isActive: true, members: [{ id: ${gqlString(su.userId)}, name: ${gqlString(suLogin)} }],` +
-			' memberOrganizationPermissions: [], tenantPermissions: [] } })' +
-			' { status message documentName } }', su.token);
+		// A never-saved document is already dirty on creation, so only frames the edit caused count.
+		const editMark = session.mark();
 
-		assert(status.status === 'Success',
-			`UpdateTenantFromRepresentation reported ${JSON.stringify(status).slice(0, 300)}`);
-
+		const status = await updateTenant(documentId, seedId, tenantName, admin, 'created by ws-subscriptions.js', admin.token);
 		if (status.documentName) { documentName = status.documentName; }
 
 		const frame = await session.waitForData(undoSubId, f => {
 			const notification = notificationOf(f, 'OnUndoRedoChanged');
 			return !!notification && notification.documentId === documentId && notification.isDirty === true;
-		});
+		}, editMark);
 
 		const notification = notificationOf(frame, 'OnUndoRedoChanged');
 		assert(notification.availableUndoSteps >= 1,
 			`an edit must leave at least one undo step, got ${JSON.stringify(notification).slice(0, 250)}`);
 
 		// The same edit has to reach the document-scoped subscription too.
-		await session.waitForData(docSubId, f => documentNotification(f, 'OnDocumentChanged', documentId));
+		await session.waitForData(docSubId,
+			f => documentNotification(f, 'OnDocumentChanged', documentId, 'DocumentChanged'), editMark);
+	});
+
+	// A document-scoped subscription names one document. Delivering the edits of
+	// another document of the same user to it makes an editor redraw from foreign data.
+	await test('OnDocumentChanged delivers only the document it names', async () => {
+		requires(documentId, 'a created document id');
+		requires(docSubId, 'a live OnDocumentChanged subscription');
+
+		const other = await createTenantDocument(crypto.randomUUID(), admin.token);
+		const otherSubId = await session.subscribe('OnDocumentChanged',
+			'subscription OnDocumentChanged { OnDocumentChanged(input: { __typename: "DocumentId",' +
+			` collectionId: "Tenants", id: ${gqlString(other.documentId)} })` +
+			' { documentOperation documentId documentName objectId isDirty isLoading } }');
+
+		const editMark = session.mark();
+		await updateTenant(documentId, seedId, tenantName, admin, 'edited again by ws-subscriptions.js', admin.token);
+
+		await session.waitForData(docSubId,
+			f => documentNotification(f, 'OnDocumentChanged', documentId, 'DocumentChanged'), editMark);
+		await delay(quietMs);
+
+		const foreign = session.frames.slice(editMark)
+			.filter(f => f.type === 'data' && f.id === otherSubId)
+			.map(f => notificationOf(f, 'OnDocumentChanged'));
+		const misattributed = session.frames.slice(editMark)
+			.filter(f => f.type === 'data' && f.id === docSubId)
+			.map(f => notificationOf(f, 'OnDocumentChanged'))
+			.filter(n => !n || n.documentId !== documentId);
+
+		await session.stop(otherSubId);
+		await closeDocument('Tenants', other.documentId, admin.token);
+
+		assert(foreign.length === 0,
+			`the subscription for document "${other.documentId}" received the edit of "${documentId}": ` +
+			JSON.stringify(foreign).slice(0, 300));
+		assert(misattributed.length === 0,
+			`the subscription for "${documentId}" received notifications of other documents: ` +
+			JSON.stringify(misattributed).slice(0, 300));
 	});
 
 	// Regression probe for "Save stays enabled after creating a tenant": the last
@@ -690,8 +293,7 @@ async function main() {
 		requires(undoSubId, 'a live OnUndoRedoChanged subscription');
 		requires(managerSubId, 'a live OnDocumentManagerChanged subscription');
 
-		const before = session.dataFrames(undoSubId).length;
-		const managerBefore = session.dataFrames(managerSubId).length;
+		const saveMark = session.mark();
 
 		// Save under the name the document already carries. DoSaveDocument treats a
 		// *different* name as "save as" and inserts a copy instead of updating - which
@@ -704,7 +306,7 @@ async function main() {
 		const status = await mutate('SaveDocument',
 			'mutation SaveDocument { SaveDocument(input: { collectionId: "Tenants",' +
 			` documentId: ${gqlString(documentId)}, documentName: ${gqlString(currentName)} })` +
-			' { status message documentName } }', su.token);
+			' { status message documentName } }', admin.token);
 
 		assert(status.status === 'Success', `SaveDocument reported ${JSON.stringify(status).slice(0, 300)}`);
 		assert(status.documentName === tenantName,
@@ -712,82 +314,153 @@ async function main() {
 			`"${tenantName}" - that is a "save as" copy rather than an update`);
 		documentName = status.documentName;
 
-		// Give the server the same grace the GUI has before it reads the button state.
-		await new Promise(r => setTimeout(r, 2000));
+		// The save itself must be announced on the collection, with the object it bound
+		// to - the manager view redraws off exactly this.
+		const savedFrame = await session.waitForData(managerSubId,
+			f => documentNotification(f, 'OnDocumentManagerChanged', documentId, 'DocumentSaved'), saveMark);
+		const saved = notificationOf(savedFrame, 'OnDocumentManagerChanged');
+		assert(!!saved.objectId,
+			`the DocumentSaved notification carries no objectId, so the view cannot bind the saved row: ${JSON.stringify(saved).slice(0, 300)}`);
 
-		const frames = session.dataFrames(undoSubId).slice(before);
-		assert(frames.length > 0, 'SaveDocument produced no OnUndoRedoChanged notification at all');
+		await session.waitForData(undoSubId, f => {
+			const notification = notificationOf(f, 'OnUndoRedoChanged');
+			return !!notification && notification.documentId === documentId && notification.isDirty === false;
+		}, saveMark).catch(() => {
+			throw new Error('after SaveDocument no OnUndoRedoChanged reported isDirty=false - the Save button stays enabled: ' +
+				JSON.stringify(session.frames.slice(saveMark).filter(f => f.type === 'data' && f.id === undoSubId)
+					.map(f => notificationOf(f, 'OnUndoRedoChanged'))).slice(0, 300));
+		});
 
-		const dirtyStates = frames
+		// A dirty state still in flight after the clean one would re-enable the button.
+		await delay(quietMs);
+
+		const dirtyStates = session.frames.slice(saveMark)
+			.filter(f => f.type === 'data' && f.id === undoSubId)
 			.map(f => notificationOf(f, 'OnUndoRedoChanged'))
 			.filter(n => !!n && n.documentId === documentId)
 			.map(n => n.isDirty);
 
-		assert(dirtyStates.length > 0,
-			`SaveDocument produced OnUndoRedoChanged frames, but none for document "${documentId}"`);
 		assert(dirtyStates.every(state => typeof state === 'boolean'),
 			`OnUndoRedoChanged reported a non-boolean isDirty: ${JSON.stringify(dirtyStates)}`);
 		assert(dirtyStates[dirtyStates.length - 1] === false,
 			'after SaveDocument the last OnUndoRedoChanged still reports isDirty=true ' +
 			'(this is what keeps the Save button enabled): ' + JSON.stringify(dirtyStates));
-
-		// The save itself must also be announced on the collection, with the id, the
-		// operation and the object it bound to - the manager view redraws off exactly this.
-		const saved = session.dataFrames(managerSubId).slice(managerBefore)
-			.map(f => notificationOf(f, 'OnDocumentManagerChanged'))
-			.filter(n => !!n && n.documentId === documentId);
-
-		assert(saved.some(n => n.documentOperation === 'DocumentSaved'),
-			'no OnDocumentManagerChanged notification with documentOperation="DocumentSaved" for this document: ' +
-			JSON.stringify(saved.map(n => n.documentOperation)));
-		assert(saved.some(n => n.documentOperation === 'DocumentSaved' && !!n.objectId),
-			'the DocumentSaved notification carries no objectId, so the view cannot bind the saved row: ' +
-			JSON.stringify(saved.filter(n => n.documentOperation === 'DocumentSaved')).slice(0, 300));
 	});
 
-	// --- tenant notification subscriptions
+	// --- collection change subscriptions
 	//
-	// One case per subscription this server serves, in the shape the QML client
-	// sends it: empty input, "notification { id }" selection (taken from a live
-	// trace of a client start - the client does not pass a userId, the server
-	// takes the identity from the request context).
-	// Not listed, deliberately: PumaWsConnection is the ProLife/Lisa engines'
-	// probe *towards* Puma, so it belongs to the ProLife suite, and
-	// OnConnectionNotification is declared in Tenants.sdl but published by
-	// nothing - the client uses OnConnectionCodesNotification instead.
+	// The five channels CObjectCollectionChangeNotifierComp serves (PumaServerBase.acc,
+	// TenantCollectionController.acc), in the shape the QML client sends them
+	// (SubscriptionClient.qml): empty input, "notification { id }" selection. The
+	// notifier pushes {typeOperation, itemId, operationContext} whatever the
+	// selection. Each case causes one insertion and requires the frame naming it:
+	// a start_ack proves registration, but only a push proves delivery.
 	//
-	// These assert registration only - nothing here triggers the events that would
-	// make them deliver. Registered as one batch sharing a single grace window:
-	// waiting per subscription cost more than the rest of the suite put together.
-	const clientSubscriptions = [
-		'OnMembershipNotification',
-		'OnCrossTenantMessageNotification',
-		'OnConnectionCodesNotification',
+	// The tenant notification channels (OnMembershipNotification,
+	// OnConnectionCodesNotification) are proven per recipient in ws-notifications.js.
+	// Not here either: PumaWsConnection is the ProLife engine's probe *towards* Puma (ProLife suite).
+	const collectionSubscriptions = [
 		'OnUsersCollectionChanged',
 		'OnGroupsCollectionChanged',
 		'OnRolesCollectionChanged',
-		'OnUserSessionsCollectionChanged',
-		'OnTenantsCollectionChanged'
+		'OnUserSessionsCollectionChanged'
 	];
 
 	const clientQuery = (commandId) =>
 		`subscription ${commandId} { ${commandId}(input: {}) { notification { id } } }`;
 
-	const clientSubIds = new Map();
-	for (const commandId of clientSubscriptions) {
-		clientSubIds.set(commandId, session.beginSubscribe(commandId, clientQuery(commandId)));
-	}
-	await new Promise(r => setTimeout(r, registrationGraceMs));
+	// A user without any role watches the same channels before the changes below
+	// happen, so the isolation case at the end sees what they leaked to him.
+	let observer = null;
+	let observerMark = null;
+	const observerSubIds = new Map();
 
-	for (const commandId of clientSubscriptions) {
-		await test(`the client subscription '${commandId}' is accepted`, async () => {
-			const id = session.confirmAccepted(clientSubIds.get(commandId));
-			const frame = await session.stop(id);
-			assert(frame.type === 'complete',
-				`stopping an accepted subscription answered ${JSON.stringify(frame).slice(0, 250)}`);
-			assert(frame.id === id, `complete carries id "${frame.id}" instead of "${id}"`);
-		});
+	await test('a user without administration rights may watch the collection channels', async () => {
+		const observerLogin = `ws_observer_${runTag}`;
+		const observerPassword = 'WsObserver_2026!';
+		await addUser(crypto.randomUUID(), observerLogin, observerPassword, su.token);
+		const auth = await login(observerLogin, observerPassword);
+
+		const watcher = new SubscriptionSession('observer', wsUrl, auth.token);
+		await watcher.connect();
+		await watcher.init();
+		observer = watcher;
+
+		for (const commandId of collectionSubscriptions) {
+			observerSubIds.set(commandId, watcher.beginSubscribe(commandId, clientQuery(commandId)));
+		}
+		observerSubIds.set('OnDocumentManagerChanged',
+			watcher.beginSubscribe('OnDocumentManagerChanged', collectionQuery('OnDocumentManagerChanged', 'Tenants')));
+		await Promise.all(Array.from(observerSubIds.values(), id => watcher.settle(id)));
+		observerMark = session.mark();
+
+		// Refusing him for want of rights is as good as delivering nothing; any other refusal is a fault.
+		for (const [commandId, subId] of Array.from(observerSubIds)) {
+			const refusal = watcher.outcomeOf(subId);
+			if (refusal) {
+				assertRefusalReason(refusal, {
+					absent: `${commandId} was neither accepted nor refused`,
+					mustMatch: new RegExp(`^((Unauthorized|Forbidden): |The subscription '${commandId}' is not allowed$)`),
+					mustNotMatch: [/No servlet was found/]
+				});
+				observerSubIds.delete(commandId);
+			}
+		}
+	});
+
+	const collectionSubIds = new Map();
+	for (const commandId of collectionSubscriptions) {
+		collectionSubIds.set(commandId, session.beginSubscribe(commandId, clientQuery(commandId)));
 	}
+	await Promise.all(Array.from(collectionSubIds.values(), id => session.settle(id)));
+
+	// Runs the action and requires the "inserted" frame for the item it created.
+	const expectInsertion = async (commandId, action, itemIdOf) => {
+		const subId = session.confirmAccepted(collectionSubIds.get(commandId));
+		const mark = session.mark();
+		const result = await action();
+		const itemId = requires(itemIdOf(result), `the id of the item ${commandId} has to announce`);
+
+		await session.waitForData(subId, f => {
+			const notification = notificationOf(f, commandId);
+			return !!notification && notification.typeOperation === 'inserted' && notification.itemId === itemId;
+		}, mark).catch(() => {
+			throw new Error(`${commandId} did not announce the insertion of "${itemId}"; got ` +
+				JSON.stringify(session.frames.slice(mark).filter(f => f.type === 'data' && f.id === subId)
+					.map(f => notificationOf(f, commandId))).slice(0, 400));
+		});
+		return result;
+	};
+
+	const probeLogin = `ws_probe_${runTag}`;
+	const probePassword = 'WsProbe_2026!';
+	let probeUserId = null;
+
+	await test('OnUsersCollectionChanged announces an added user', async () => {
+		const id = crypto.randomUUID();
+		await expectInsertion('OnUsersCollectionChanged', () => addUser(id, probeLogin, probePassword, admin.token), () => id);
+		probeUserId = id;
+	});
+
+	await test('OnUserSessionsCollectionChanged announces the session a login opens', async () => {
+		requires(probeUserId, 'the user added by the previous case');
+		await expectInsertion('OnUserSessionsCollectionChanged', () => login(probeLogin, probePassword),
+			auth => jwtClaim(auth.token, 'sessionId'));
+	});
+
+	await test('OnGroupsCollectionChanged announces an added group', async () => {
+		const id = crypto.randomUUID();
+		await expectInsertion('OnGroupsCollectionChanged', () => mutate('GroupAdd',
+			`mutation GroupAdd { GroupAdd(input: { id: ${gqlString(id)}, typeId: "Group", productId: ${gqlString(productId)},` +
+			` item: { id: ${gqlString(id)}, productId: ${gqlString(productId)}, name: ${gqlString('WS_GROUP_' + runTag)},` +
+			' description: "ws-subscriptions.js", roles: [], users: [], parentGroups: [] } }) { id } }', admin.token), () => id);
+	});
+
+	await test('OnRolesCollectionChanged announces an added role', async () => {
+		const id = crypto.randomUUID();
+		const roleCode = `WS_ROLE_${runTag}`;
+		await expectInsertion('OnRolesCollectionChanged', () => addRole(id, roleCode, [], admin.token), () => id);
+	});
 
 	// --- routing contract the ProLife -> Puma bridge depends on
 	//
@@ -852,17 +525,31 @@ async function main() {
 			session.send(session.stopFrame(''));
 		}
 
+		// The text CWebSocketServletComp::RegisterSubscription gives for exactly this.
 		assertRefusalReason(refusal, {
 			absent: 'the server bound a subscription under an empty id',
-			mustMatch: /.+/,
+			mustMatch: /^Unable to register subscription with empty subscription-ID$/,
 			mustNotMatch: [/^Unauthorized:/, /^Forbidden:/]
 		});
 	});
+
+	// SelectTenant replaces the session the plain token belonged to, so every call
+	// after the case below goes out with the token it handed back.
+	let adminActiveToken = admin.token;
 
 	await test('stop of a live subscription is completed and ends delivery', async () => {
 		requires(docSubId, 'a live OnDocumentChanged subscription');
 		requires(documentId, 'a created document id');
 		requires(managerSubId, 'a live OnDocumentManagerChanged subscription');
+
+		// The wait for the control check below lasts as long as the close timeout: another session keeps the document open
+		keeper = new SubscriptionSession('keeper', wsUrl, (await login(adminLogin, adminPassword)).token);
+		await keeper.connect();
+		await keeper.init();
+		keeperSubId = await keeper.subscribe('OnDocumentChanged',
+			'subscription OnDocumentChanged { OnDocumentChanged(input: { __typename: "DocumentId",' +
+			` collectionId: "Tenants", id: ${gqlString(documentId)} })` +
+			' { documentOperation documentId documentName objectId isDirty isLoading } }');
 
 		const frame = await session.stop(docSubId);
 		assert(frame.type === 'complete', `expected "complete", got ${JSON.stringify(frame).slice(0, 300)}`);
@@ -871,28 +558,60 @@ async function main() {
 		// "complete" is only half the contract: a stopped subscription must also stop
 		// receiving. Left registered, it keeps a destroyed view's request alive.
 		const stoppedAt = session.dataFrames(docSubId).length;
+
+		// SelectTenant closes the old session; every subscription registered with it must end, not silently migrate.
+		// A closed session is no event of the access: the control check of the server ends them
+		const oldSubscriptions = Array.from(session.activeIds);
+		const selectionMark = session.mark();
+		oldSubscriptions.forEach(([id]) => session.expectError(id));
+		const selected = await mutate('SelectTenant',
+			`mutation SelectTenant { SelectTenant(input: { tenantId: ${gqlString(seedId)} }) { ok userSession { accessToken } errorMessage } }`,
+			admin.token);
+		const tenantToken = selected.userSession && selected.userSession.accessToken;
+		assert(tenantToken, `SelectTenant gave no token: ${JSON.stringify(selected).slice(0, 300)}`);
+		adminActiveToken = tenantToken;
+		session.token = tenantToken;
+		for (const [id, commandId] of oldSubscriptions){
+			const closed = await session.waitFor(f => f.id === id && f.type === 'error', controlCheckTimeoutMs, selectionMark);
+			assertRefusalReason(closed, { absent: 'the old session subscription survived SelectTenant', mustMatch: /^Forbidden: The session of the token is closed\.$/ });
+			session.activeIds.delete(id);
+			session.retiredIds.set(id, { commandId, at: Date.now() });
+			session.expectErrorIds.delete(id);
+		}
+		managerSubId = await session.subscribe('OnDocumentManagerChanged',
+			collectionQuery('OnDocumentManagerChanged', 'Tenants'));
+
+		// An open document stays in the organization it was opened in: the saved organization is edited from inside it
+		const reopened = await mutate('OpenDocument',
+			`mutation OpenDocument { OpenDocument(input: { collectionId: "Tenants", id: ${gqlString(seedId)} }) { documentId } }`,
+			tenantToken);
+		const tenantDocumentId = reopened.documentId;
+		assert(tenantDocumentId, `OpenDocument returned no documentId: ${JSON.stringify(reopened).slice(0, 300)}`);
+		await waitTenantDocumentLoaded(tenantDocumentId, tenantToken);
+		const tenantDocSubId = await session.subscribe('OnDocumentChanged',
+			'subscription OnDocumentChanged { OnDocumentChanged(input: { __typename: "DocumentId",' +
+			` collectionId: "Tenants", id: ${gqlString(tenantDocumentId)} })` +
+			' { documentOperation documentId documentName objectId isDirty isLoading } }');
+		const tenantStop = await session.stop(tenantDocSubId);
+		assert(tenantStop.type === 'complete', `expected "complete", got ${JSON.stringify(tenantStop).slice(0, 300)}`);
+		const tenantStoppedAt = session.dataFrames(tenantDocSubId).length;
+
 		const managerMark = session.mark();
 
-		await mutate('UpdateTenantFromRepresentation',
-			'mutation UpdateTenantFromRepresentation { UpdateTenantFromRepresentation(input: {' +
-			` documentId: ${gqlString(documentId)},` +
-			` tenant: { id: ${gqlString(seedId)}, name: ${gqlString(tenantName)}, description: "edit after stop",` +
-			` ownerId: ${gqlString(su.userId)},` +
-			` isActive: true, members: [{ id: ${gqlString(su.userId)}, name: ${gqlString(suLogin)} }],` +
-			' memberOrganizationPermissions: [], tenantPermissions: [] } })' +
-			' { status message } }', su.token);
+		await updateTenant(tenantDocumentId, seedId, tenantName, admin, 'edit after stop', tenantToken);
 
 		// The still-live collection subscription proves the edit did reach the
 		// publisher, so the absence below is a real unregistration and not a
 		// server that simply had nothing to say.
 		await session.waitFor(f => f.type === 'data' && f.id === managerSubId &&
-			documentNotification(f, 'OnDocumentManagerChanged', documentId), frameTimeoutMs, managerMark);
-		await new Promise(r => setTimeout(r, 1000));
+			documentNotification(f, 'OnDocumentManagerChanged', tenantDocumentId, 'DocumentChanged'), frameTimeoutMs, managerMark);
+		await delay(quietMs);
 
-		const leaked = session.dataFrames(docSubId).slice(stoppedAt);
+		const leaked = session.dataFrames(docSubId).slice(stoppedAt).concat(session.dataFrames(tenantDocSubId).slice(tenantStoppedAt));
 		assert(leaked.length === 0,
 			`${leaked.length} notification(s) were still delivered to a stopped subscription: ` +
 			JSON.stringify(leaked.map(f => notificationOf(f, 'OnDocumentChanged'))).slice(0, 300));
+		await closeDocument('Tenants', tenantDocumentId, tenantToken);
 	});
 
 	await test('stop of an unknown subscription is idempotent and carries its id', async () => {
@@ -927,12 +646,25 @@ async function main() {
 		assert(second.type === 'complete',
 			`a repeated stop answered ${JSON.stringify(second).slice(0, 250)} instead of an idempotent "complete"`);
 
-		// The session must still serve new subscriptions afterwards.
+		// The session must still serve new subscriptions afterwards, proven by delivery as well as start_ack.
+		// A new organization is created only outside of any organization, so the administrator signs in again.
+		adminActiveToken = (await login(adminLogin, adminPassword)).token;
+		session.token = adminActiveToken;
 		const probeId = await session.subscribe('OnDocumentManagerChanged',
 			collectionQuery('OnDocumentManagerChanged', 'Tenants'));
+		const probeMark = session.mark();
+
+		const probe = await createTenantDocument(crypto.randomUUID(), adminActiveToken);
+		await session.waitForData(probeId,
+			f => documentNotification(f, 'OnDocumentManagerChanged', probe.documentId, 'NewDocumentCreated'), probeMark);
+
+		await closeDocument('Tenants', probe.documentId, adminActiveToken);
+		await session.waitForData(probeId,
+			f => documentNotification(f, 'OnDocumentManagerChanged', probe.documentId, 'DocumentClosed'), probeMark);
+
 		const closing = await session.stop(probeId);
 		assert(closing.type === 'complete',
-			`the session no longer serves subscriptions after a double stop: ${JSON.stringify(closing).slice(0, 250)}`);
+			`stopping the probe answered ${JSON.stringify(closing).slice(0, 250)}`);
 	});
 
 	const rogue = new SubscriptionSession('rogue', wsUrl, 'not-a-valid-token');
@@ -954,37 +686,202 @@ async function main() {
 		});
 	});
 
+	// The collection notifiers and the document publisher push to whoever subscribed:
+	// a user without rights must neither learn the ids of users, groups, roles,
+	// sessions and organizations created by others nor see another user's documents.
+	await test('a user without administration rights receives no pushes about data of others', async () => {
+		requires(observer, 'the observer session');
+		requires(observerMark, 'the point the observer had subscribed by');
+
+		const leaked = [];
+		for (const [commandId, subId] of observerSubIds) {
+			// Only meaningful when the channel did carry something after he subscribed.
+			requires(session.frames.slice(observerMark).some(f => f.type === 'data' && !!notificationOf(f, commandId)) || null,
+				`a ${commandId} push to the administrator after the observer subscribed`);
+
+			const frames = observer.dataFrames(subId);
+			if (frames.length > 0) {
+				leaked.push(`${commandId}: ${frames.length} push(es), e.g. ` +
+					JSON.stringify(notificationOf(frames[0], commandId)).slice(0, 200));
+			}
+		}
+		assert(leaked.length === 0,
+			`pushes reached a user without rights:\n        - ` + leaked.join('\n        - '));
+	});
+
+	await test('CloseDocument closes the tenant document', async () => {
+		requires(documentId, 'a created document id');
+		if (keeperSubId){
+			await keeper.stop(keeperSubId);
+		}
+		await closeDocument('Tenants', documentId, adminActiveToken);
+	});
+
+	// ---------------------------------------------------------------- the servers of products
+	// A product server watches Puma with its own token; the token decides the channels and ends them when it changes.
+
+	const tokenServers = [];
+	// The session tokens of the start may have expired by now
+	const suNow = await login(suLogin, suPassword);
+	const adminNow = await login(adminLogin, adminPassword);
+	const probeServers = [];
+	const issueToken = async (scopes) => {
+		const server = await enrollServer(`WsProbe${runTag}`, scopes, suNow.token);
+		probeServers.push(server);
+		return server;
+	};
+	const narrowed = await issueToken(['/Administration/Users/View']);
+	const revoked = await issueToken(['/Administration/Users/View']);
+	const plain = await issueToken([]);
+	const serverSession = async (label, token, extraHeaders) => {
+		const server = new SubscriptionSession(label, wsUrl, token, extraHeaders);
+		await server.connect();
+		await server.init();
+		tokenServers.push(server);
+		return server;
+	};
+	const usersQuery = clientQuery('OnUsersCollectionChanged');
+	const notAllowed = (commandId) => new RegExp(`^The subscription '${commandId}' is not allowed$`);
+
+	let narrowedServer = null;
+	let narrowedSubId = null;
+	let revokedServer = null;
+	let revokedSubId = null;
+
+	await test('the server of a product watches a collection its token allows', async () => {
+		narrowedServer = await serverSession('narrowed', narrowed.token, { productId: `WsProbe${runTag}` });
+		narrowedSubId = await narrowedServer.subscribe('OnUsersCollectionChanged', usersQuery);
+		revokedServer = await serverSession('revoked', revoked.token, { productId: `WsProbe${runTag}` });
+		revokedSubId = await revokedServer.subscribe('OnUsersCollectionChanged', usersQuery);
+	});
+
+	await test('the server of a product receives the changes of the collection', async () => {
+		requires(narrowedSubId, 'the subscription of the server');
+		const mark = narrowedServer.mark();
+		const revokedMark = revokedServer.mark();
+		const userId = crypto.randomUUID();
+		await addUser(userId, `ws_server_push_${runTag}`, 'WsServerPush_2026!', adminNow.token);
+		await narrowedServer.waitForData(narrowedSubId,
+			f => { const n = notificationOf(f, 'OnUsersCollectionChanged'); return !!n && n.itemId === userId && n.typeOperation === 'inserted'; }, mark);
+		await revokedServer.waitForData(revokedSubId,
+			f => { const n = notificationOf(f, 'OnUsersCollectionChanged'); return !!n && n.itemId === userId && n.typeOperation === 'inserted'; }, revokedMark);
+	});
+
+	await test('a collection outside the permissions of the token is refused', async () => {
+		const server = await serverSession('plain', plain.token, { productId: `WsProbe${runTag}` });
+		const refusal = await server.subscribeExpectingRefusal('OnRolesCollectionChanged', clientQuery('OnRolesCollectionChanged'));
+		assertRefusalReason(refusal, { absent: 'the roles channel was accepted for a token without Roles/View', mustMatch: notAllowed('OnRolesCollectionChanged') });
+	});
+
+	await test('a request forwarded without a user does not watch the collections', async () => {
+		const server = await serverSession('forwarded', null, { 'x-server-token': narrowed.token, productId: `WsProbe${runTag}` });
+		const refusal = await server.subscribeExpectingRefusal('OnUsersCollectionChanged', usersQuery);
+		assertRefusalReason(refusal, { absent: 'an anonymous forwarded request watched the users', mustMatch: notAllowed('OnUsersCollectionChanged') });
+	});
+
+	await test('an unknown token of a server is refused', async () => {
+		const server = await serverSession('unknown', 'imt_srv_000000000000000000000000');
+		const refusal = await server.subscribeExpectingRefusal('OnUsersCollectionChanged', usersQuery);
+		assertRefusalReason(refusal, { absent: 'an unknown token watched the users', mustMatch: /^Forbidden: The token is revoked, expired or unknown\.$/ });
+	});
+
+	await test('taking the permission away ends the subscription', async () => {
+		requires(narrowedSubId, 'the subscription of the server');
+		narrowedServer.expectError(narrowedSubId);
+		const mark = narrowedServer.mark();
+		await mutate('UpdateServerInstanceScopes',
+			`mutation UpdateServerInstanceScopes { UpdateServerInstanceScopes(input: { id: ${gqlString(narrowed.id)}, scopes: [] }) { success } }`, suNow.token);
+		const frame = await narrowedServer.waitFor(f => f.id === narrowedSubId && f.type === 'error', 15000, mark);
+		assertRefusalReason(frame, { absent: 'no end of the subscription', mustMatch: /^Forbidden: The permissions have changed$/ });
+	});
+
+	await test('rejecting the server ends the subscription', async () => {
+		requires(revokedSubId, 'the subscription of the server');
+		revokedServer.expectError(revokedSubId);
+		const mark = revokedServer.mark();
+		await mutate('RejectServerInstance',
+			`mutation RejectServerInstance { RejectServerInstance(input: { id: ${gqlString(revoked.id)} }) { success } }`, suNow.token);
+		const frame = await revokedServer.waitFor(f => f.id === revokedSubId && f.type === 'error', 15000, mark);
+		assertRefusalReason(frame, { absent: 'no end of the subscription', mustMatch: /^Forbidden: The token is revoked, expired or unknown\.$/ });
+	});
+
+	await test('the narrowed token does not watch the collection again', async () => {
+		requires(narrowedServer, 'the session of the narrowed server');
+		const refusal = await narrowedServer.subscribeExpectingRefusal('OnUsersCollectionChanged', usersQuery);
+		assertRefusalReason(refusal, { absent: 'the narrowed token watched the users again', mustMatch: notAllowed('OnUsersCollectionChanged') });
+	});
+
+	await test('the revoked token does not watch the collection again', async () => {
+		requires(revokedServer, 'the session of the revoked server');
+		const refusal = await revokedServer.subscribeExpectingRefusal('OnUsersCollectionChanged', usersQuery);
+		assertRefusalReason(refusal, { absent: 'the revoked token watched the users again', mustMatch: /^Forbidden: The token is revoked, expired or unknown\.$/ });
+	});
+
+	// ---------------------------------------------------------------- no organizations channel
+	// The clients no longer list the organizations, so nothing watches their collection: the command has no servlet.
+
+	await test('the organizations collection is not watched any more', async () => {
+		const server = await serverSession('org collection', suNow.token);
+		const refusal = await server.subscribeExpectingRefusal('OnTenantsCollectionChanged', clientQuery('OnTenantsCollectionChanged'));
+		assertRoutingRefusal(refusal, 'OnTenantsCollectionChanged', 'the organizations collection is still watched');
+	});
+
+	// ---------------------------------------------------------------- forwarded sessions
+	const forwardPassword = 'WsForwarded_2026!';
+	const forwardLogin = `ws_forwarded_${runTag}`;
+	await addUser(crypto.randomUUID(), forwardLogin, forwardPassword, suNow.token);
+	const forwardUser = await login(forwardLogin, forwardPassword);
+	const forwardToken = await issueToken(['/Administration/Users/View']);
+	const productHeaders = (token) => ({ 'x-server-token': token, productId: `WsProbe${runTag}` });
+	const loginThroughServer = async (username, password) => {
+		const response = await gql(
+			`query Authorization { Authorization(input: { login: ${gqlString(username)}, password: ${gqlString(password)},` +
+			` productId: "WsProbe${runTag}" }) { token } }`, null, `WsProbe${runTag}`, { 'x-server-token': forwardToken.token });
+		const auth = response.data && response.data.Authorization;
+		assert(!response.errors && auth && auth.token, 'Authorization through the test product server failed');
+		return auth.token;
+	};
+
+	await test('a session opened directly at Puma cannot be forwarded by a product server', async () => {
+		const server = await serverSession('local session forwarded', forwardUser.token, productHeaders(forwardToken.token));
+		const refusal = await server.subscribeExpectingRefusal('OnUsersCollectionChanged', usersQuery);
+		assertRefusalReason(refusal, {
+			absent: 'a directly opened session was forwarded without product-origin proof',
+			mustMatch: new RegExp(`^Forbidden: The session was opened at this server and works only here, not through the server of 'WsProbe${runTag}'\\.$`)
+		});
+	});
+
+	await test('an empty-scope token does not give a forwarded superuser the collections', async () => {
+		const token = await loginThroughServer(suLogin, suPassword);
+		const server = await serverSession('forwarded without permission', token, productHeaders(plain.token));
+		const refusal = await server.subscribeExpectingRefusal('OnUsersCollectionChanged', usersQuery);
+		assertRefusalReason(refusal, { absent: 'the forwarded superuser escaped the empty token boundary', mustMatch: notAllowed('OnUsersCollectionChanged') });
+	});
+
 	// Everything SubscriptionSession.audit() collected along the way: frames of an
 	// unknown type or shape, errors nobody asked for, notifications delivered to an
 	// id that holds no subscription, payloads carrying another command's data. No
 	// case above looks for these, which is the point - this is what catches a
 	// mismatch no assertion was written for.
 	await test('no unaccounted frames or protocol violations on any session', async () => {
-		const violations = session.violations.concat(rogue.violations);
+		const violations = session.violations.concat(rogue.violations, observer ? observer.violations : [], keeper ? keeper.violations : [], ...tokenServers.map(s => s.violations));
 		assert(violations.length === 0,
 			`${violations.length} protocol violation(s):\n        - ` + violations.join('\n        - '));
 	});
 
-	rogue.close();
-
-	// --- cleanup
-
-	if (documentId) {
-		await gql('mutation CloseDocument { CloseDocument(input: { collectionId: "Tenants",' +
-			` id: ${gqlString(documentId)} }) { status message } }`, su.token).catch(() => {});
+	tokenServers.forEach(s => s.close());
+	for (const server of probeServers) {
+		await removeServer(server, suNow.token);
 	}
-
+	rogue.close();
+	if (observer) {
+		observer.close();
+	}
+	if (keeper) {
+		keeper.close();
+	}
 	session.close();
 }
 
-main()
-	.catch((err) => {
-		results.push({ name: 'suite bootstrap', ok: false, ms: 0, error: err && err.message ? err.message : String(err) });
-		console.error(`\nSuite aborted: ${err && err.message ? err.message : err}`);
-	})
-	.finally(() => {
-		writeJUnit(junitPath);
-		const failures = results.filter(r => !r.ok).length;
-		console.log(`\n${results.length - failures}/${results.length} passed. JUnit: ${junitPath}`);
-		process.exit(failures > 0 ? 1 : 0);
-	});
+
+runSuite({ name: 'Tenant API WebSocket subscriptions', className: 'TenantApi.WebSocket', junitFile: 'junit-report-ws.xml' }, main);

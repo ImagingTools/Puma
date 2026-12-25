@@ -20,16 +20,29 @@ include(${IMTCOREDIR}/Config/CMake/Quazip.cmake)
 include(${ACFDIR}/Config/CMake/DeployQt.cmake)
 
 if(WIN32 AND NOT USE_FIND_PACKAGE)
-	file(COPY ${OPENSSLDIR}/lib/x64/libcrypto-1_1-x64.dll DESTINATION ${PROJECT_SOURCE_DIR}/../../../Bin/${CMAKE_BUILD_TYPE}_${TARGETNAME})
-	file(COPY ${OPENSSLDIR}/lib/x64/libssl-1_1-x64.dll DESTINATION ${PROJECT_SOURCE_DIR}/../../../Bin/${CMAKE_BUILD_TYPE}_${TARGETNAME})
+	file(COPY ${OPENSSLDIR}/lib/x64/libcrypto-3-x64.dll DESTINATION ${PROJECT_SOURCE_DIR}/../../../Bin/${CMAKE_BUILD_TYPE}_${TARGETNAME})
+	file(COPY ${OPENSSLDIR}/lib/x64/libssl-3-x64.dll DESTINATION ${PROJECT_SOURCE_DIR}/../../../Bin/${CMAKE_BUILD_TYPE}_${TARGETNAME})
+endif()
+
+if(WEB_COMPILE)
+	add_compile_definitions(WEB_COMPILE)
 endif()
 
 target_link_libraries(PumaServerSl PRIVATE
+	pumaqml
+	PumaLoc
+	ImtCore::imtstyle
+	ImtCore::imtgui
+	ImtCore::imtguigql
+	ImtCore::imtauthgui
+	ImtCore::imtstylecontrolsqml
 	ImtCore::imtserverapp
 	ImtCore::imtauthgql
 	ImtCore::imtauthdb
+	ImtCore::imtnotifydb
 	ImtCore::imtlog
 	ImtCore::imtchat
+	ImtCore::imtchatdb
 	ImtCore::ImtCoreLoc
 	Acf::iqtdoc
 )

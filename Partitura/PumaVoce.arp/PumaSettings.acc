@@ -10,6 +10,96 @@
     <Description>Settings of the Puma-server</Description>
     <Keywords>Puma.Server</Keywords>
     <ElementsList>
+        <Element Id="AdminBackup" PackageId="BasePck" ComponentId="ComposedParamsSet">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Parameters" Type="Reference[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>SchedulerParams</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value></Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>SchedulerParams</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Scheduler</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TypeId" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Default"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="AdminSettings" PackageId="BasePck" ComponentId="ComposedParamsSet">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Parameters" Type="Reference[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Ldap</Value>
+                                <Value>SmtpServerParams</Value>
+                                <Value>AdminBackup</Value>
+                                <Value>Sessions</Value>
+                                <Value>ServerTokens</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value></Value>
+                                <Value></Value>
+                                <Value></Value>
+                                <Value></Value>
+                                <Value></Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Ldap</Value>
+                                <Value>SmtpServer</Value>
+                                <Value>Backup</Value>
+                                <Value>Sessions</Value>
+                                <Value>ServerTokens</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>LDAP</Value>
+                                <Value>SMTP</Value>
+                                <Value>Backup</Value>
+                                <Value>Sessions</Value>
+                                <Value>Server Tokens</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TypeId" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Default"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
         <Element Id="Backup" PackageId="BasePck" ComponentId="ComposedParamsSet">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
@@ -21,11 +111,27 @@
                             </Values>
                         </Data>
                     </AttributeInfo>
+                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value></Value>
+                                <Value></Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
                     <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
                         <Data IsEnabled="true">
                             <Values>
                                 <Value>SchedulerParams</Value>
                                 <Value>BackupFolder</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Scheduler</Value>
+                                <Value>Backup Folder</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -110,10 +216,24 @@
                             </Values>
                         </Data>
                     </AttributeInfo>
+                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value></Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
                     <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
                         <Data IsEnabled="true">
                             <Values>
                                 <Value>DatabaseAccessSettings</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Database Access Settings</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -132,8 +252,8 @@
                     <AttributeInfo Id="HostName" Type="Id" ExportId="">
                         <Data IsEnabled="true" Value="localhost"/>
                     </AttributeInfo>
-                    <AttributeInfo Id="Pasword" Type="Id" ExportId="">
-                        <Data IsEnabled="true" Value="root"/>
+                    <AttributeInfo Id="PasswordParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="Secrets/DatabasePassword"/>
                     </AttributeInfo>
                     <AttributeInfo Id="Port" Type="Integer" ExportId="Port">
                         <Data IsEnabled="true" Value="5432"/>
@@ -149,6 +269,9 @@
                 <AttributeInfoMap>
                     <AttributeInfo Id="ApplicationInfo" Type="Reference" ExportId="ApplicationInfo">
                         <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="AutoReload" Type="Boolean" ExportId="">
+                        <Data IsEnabled="true" Value="true"/>
                     </AttributeInfo>
                     <AttributeInfo Id="DefaultPath" Type="String" ExportId="SettingsFilePath">
                         <Data IsEnabled="true" Value="Puma/Puma Server/PumaServerSettings.xml"/>
@@ -190,6 +313,19 @@
                         <Data IsEnabled="true">
                             <Values>
                                 <Value>LdapEnabled</Value>
+                                <Value>LdapGroupSynchronizationEnabled</Value>
+                                <Value>LdapGroupFilter</Value>
+                                <Value>LdapGroupNameFilter</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value></Value>
+                                <Value>Mirror the LDAP groups into the user groups (requires ImtCore version 23950 or later)</Value>
+                                <Value>Distinguished name of the directory subtree with the synchronized LDAP groups, e.g. DC=example,DC=com. If empty, the domain of the server is used</Value>
+                                <Value>Group name pattern, e.g. MyGroup*. The wildcard * matches any characters; empty matches all groups. Existing mirrored groups are retained if they no longer match</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -197,6 +333,19 @@
                         <Data IsEnabled="true">
                             <Values>
                                 <Value>LdapEnabled</Value>
+                                <Value>LdapGroupSynchronizationEnabled</Value>
+                                <Value>LdapGroupFilter</Value>
+                                <Value>LdapGroupNameFilter</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Enable LDAP</Value>
+                                <Value>Synchronize LDAP groups</Value>
+                                <Value>LDAP group filter (base DN)</Value>
+                                <Value>LDAP group filter (name)</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -206,11 +355,38 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="LdapEnabled" PackageId="BasePck" ComponentId="EnableableParam">
+        <Element Id="LdapEnabled" PackageId="ImtCorePck" ComponentId="ThreadSafeEnableableParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="">
                         <Data IsEnabled="true" Value="true"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="LdapGroupFilter" PackageId="ImtCorePck" ComponentId="ThreadSafeTextParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
+                        <Data IsEnabled="true" Value=""/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="LdapGroupNameFilter" PackageId="ImtCorePck" ComponentId="ThreadSafeTextParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
+                        <Data IsEnabled="true" Value=""/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="LdapGroupSynchronizationEnabled" PackageId="ImtCorePck" ComponentId="ThreadSafeEnableableParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="">
+                        <Data IsEnabled="true" Value="false"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -233,6 +409,25 @@
                                 <Value>Ldap</Value>
                                 <Value>SmtpServerParams</Value>
                                 <Value>FileBasedSslConfiguration</Value>
+                                <Value>ServerTokens</Value>
+                                <Value>Sessions</Value>
+                                <Value>Security</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value></Value>
+                                <Value></Value>
+                                <Value></Value>
+                                <Value></Value>
+                                <Value></Value>
+                                <Value></Value>
+                                <Value></Value>
+                                <Value></Value>
+                                <Value></Value>
+                                <Value></Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -246,6 +441,25 @@
                                 <Value>Ldap</Value>
                                 <Value>SmtpServer</Value>
                                 <Value>SslConfiguration</Value>
+                                <Value>ServerTokens</Value>
+                                <Value>Sessions</Value>
+                                <Value>Security</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Database</Value>
+                                <Value>Server</Value>
+                                <Value>Backup</Value>
+                                <Value>Log</Value>
+                                <Value>LDAP</Value>
+                                <Value>SMTP</Value>
+                                <Value>SSL Configuration</Value>
+                                <Value>Server Tokens</Value>
+                                <Value>Sessions</Value>
+                                <Value>Security</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -282,6 +496,33 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
+        <Element Id="Secrets" PackageId="PumaVoce" ComponentId="PumaSecrets">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="CompanyDataLocation" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="CompanyDataLocation"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="Security" PackageId="PumaVoce" ComponentId="PumaSecuritySettings">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="CompanyDataLocation" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="CompanyDataLocation"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="DefaultMfaRequiredForAdministrators" Type="Boolean" ExportId="DefaultMfaRequiredForAdministrators">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="DefaultRequestRateLimitEnabled" Type="Boolean" ExportId="DefaultRequestRateLimitEnabled">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
         <Element Id="Server" PackageId="ImtHttpServerVoce" ComponentId="ServerConnectionParams">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
@@ -294,9 +535,64 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="SmtpServerParams" PackageId="ImtHttpServerVoce" ComponentId="SmtpServerParams">
+        <Element Id="ServerTokens" PackageId="BasePck" ComponentId="ComposedParamsSet">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Parameters" Type="Reference[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>ServerTokensEnabled</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>The servers of products need tokens issued here; disabled, they connect without tokens</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>ServerTokensEnabled</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Enable server tokens</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TypeId" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Default"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="ServerTokensEnabled" PackageId="ImtCorePck" ComponentId="ThreadSafeEnableableParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="DefaultServerTokensEnabled">
+                        <Data IsEnabled="true" Value="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="Sessions" PackageId="PumaVoce" ComponentId="PumaSessionSettings">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap/>
+            </Data>
+        </Element>
+        <Element Id="SmtpServerParams" PackageId="ImtHttpServerVoce" ComponentId="SmtpServerParams">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="SecretStore" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="Secrets/SecretStore"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
             </Data>
         </Element>
     </ElementsList>
@@ -311,18 +607,41 @@
         <Interface InterfaceId="istd::TIHierarchical&lt;istd::IPolymorphic&gt;" ComponentId="Preferences"/>
     </ExportedInterfaces>
     <ExportedComponents>
+        <Component ExportedId="AccessTokenLifetime" ComponentId="Sessions/AccessTokenLifetime"/>
+        <Component ExportedId="AdminSettings" ComponentId="AdminSettings"/>
         <Component ExportedId="AutoPersistence" ComponentId="FileAutoPersistence/AutoPersistence"/>
         <Component ExportedId="Backup" ComponentId="Backup"/>
         <Component ExportedId="DatabaseAccessSettings" ComponentId="DatabaseAccessSettings"/>
         <Component ExportedId="FileBasedSslConfiguration" ComponentId="FileBasedSslConfiguration"/>
         <Component ExportedId="LdapEnabled" ComponentId="LdapEnabled"/>
+        <Component ExportedId="LdapGroupFilter" ComponentId="LdapGroupFilter"/>
+        <Component ExportedId="LdapGroupNameFilter" ComponentId="LdapGroupNameFilter"/>
+        <Component ExportedId="LdapGroupSynchronizationEnabled" ComponentId="LdapGroupSynchronizationEnabled"/>
+        <Component ExportedId="MaxPasswordAge" ComponentId="Security/MaxPasswordAge"/>
+        <Component ExportedId="MinPasswordAge" ComponentId="Security/MinPasswordAge"/>
+        <Component ExportedId="MinPasswordLength" ComponentId="Security/MinPasswordLength"/>
+        <Component ExportedId="PasswordHistoryDepth" ComponentId="Security/PasswordHistoryDepth"/>
+        <Component ExportedId="MfaRequiredForAdministrators" ComponentId="Security/MfaRequiredForAdministrators"/>
+        <Component ExportedId="MfaRequiredForAll" ComponentId="Security/MfaRequiredForAll"/>
+        <Component ExportedId="RequestRateLimitEnabled" ComponentId="Security/RequestRateLimitEnabled"/>
+        <Component ExportedId="RequestRateLimitExemptClients" ComponentId="Security/ExemptClients"/>
+        <Component ExportedId="SecurityAuditEnabled" ComponentId="Security/SecurityAuditEnabled"/>
+        <Component ExportedId="SecurityAuditFile" ComponentId="Security/SecurityAuditFile"/>
         <Component ExportedId="ServerConnectionInterface" ComponentId="Server/ServerConnectionInterface"/>
         <Component ExportedId="ServerPort" ComponentId="Server/ServerPort"/>
+        <Component ExportedId="ServerTokensEnabled" ComponentId="ServerTokensEnabled"/>
+        <Component ExportedId="SessionLifetime" ComponentId="Sessions/SessionLifetime"/>
+        <Component ExportedId="SecretStore" ComponentId="Secrets/SecretStore"/>
+        <Component ExportedId="SmtpEncryptionParam" ComponentId="SmtpServerParams/SmtpEncryptionParam"/>
         <Component ExportedId="SmtpPasswordParam" ComponentId="SmtpServerParams/SmtpPasswordParam"/>
         <Component ExportedId="SmtpPortParam" ComponentId="SmtpServerParams/SmtpPortParam"/>
+        <Component ExportedId="SmtpSenderParam" ComponentId="SmtpServerParams/SmtpSenderParam"/>
         <Component ExportedId="SmtpServerAddressParam" ComponentId="SmtpServerParams/SmtpServerAddressParam"/>
         <Component ExportedId="SmtpUsernameParam" ComponentId="SmtpServerParams/SmtpUsernameParam"/>
+        <Component ExportedId="SystemUseNotificationAcknowledgmentParam" ComponentId="Security/SystemUseNotificationAcknowledgment"/>
+        <Component ExportedId="SystemUseNotificationTextParam" ComponentId="Security/SystemUseNotificationText"/>
         <Component ExportedId="TracingConfiguration" ComponentId="LoggingParams/TracingConfiguration"/>
+        <Component ExportedId="TrustedProxies" ComponentId="Security/TrustedProxies"/>
         <Component ExportedId="WebSocketServerPort" ComponentId="Server/WebSocketServerPort"/>
     </ExportedComponents>
 </Acf>

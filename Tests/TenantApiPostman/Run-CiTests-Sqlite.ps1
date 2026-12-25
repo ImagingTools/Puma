@@ -36,6 +36,13 @@
     CompositeMigrationController, matching Run-CiTests.ps1's Postgres
     drop-and-let-the-exe-recreate-it behavior.
 
+.PARAMETER SetupTokenPath
+    The file holding the one-time setup token of the server (ImtCore
+    Docs/Security/SetupToken.md). Needed only once the server requires a setup
+    token to create the superuser; the bootstrap then sends it with
+    CreateSuperuser. Defaults to the SETUP_TOKEN_PATH environment variable;
+    empty, or a file the server has already removed, sends no token.
+
 .PARAMETER JUnitReportPath
     Where newman writes the JUnit XML report. Point TeamCity's "XML Report
     Processing" (JUnit) build feature at this same path.
@@ -83,12 +90,28 @@ param(
     [string]$EnvironmentPath = (Join-Path $ScriptDir "Tenant_System_Full.postman_environment.json"),
     [string]$JUnitReportPath = (Join-Path $ScriptDir "junit-report-sqlite.xml"),
     [string]$JsonReportPath = (Join-Path $ScriptDir "run-report-sqlite.json"),
-    [int]$StartupTimeoutSeconds = 60
+    [string]$NotificationCenterCollectionPath = (Join-Path $ScriptDir "Notification_Center.postman_collection.json"),
+    [string]$NotificationCenterJUnitReportPath = (Join-Path $ScriptDir "junit-report-notification-center-sqlite.xml"),
+    [string]$NotificationCenterJsonReportPath = (Join-Path $ScriptDir "run-report-notification-center-sqlite.json"),
+    [string]$ServerStdOutPath = (Join-Path $ScriptDir "server-sqlite-stdout.log"),
+    [string]$ServerStdErrPath = (Join-Path $ScriptDir "server-sqlite-stderr.log"),
+    [int]$StartupTimeoutSeconds = 60,
+    [string]$SettingsPath = (Join-Path $env:PUBLIC "ImagingTools\Puma\Puma Server\PumaServerSlTestSettings.xml"),
+    # The token file of the server, for a server that requires a setup token to create the superuser
+    # (see .PARAMETER SetupTokenPath); defaults to the SETUP_TOKEN_PATH environment variable.
+    [string]$SetupTokenPath = $env:SETUP_TOKEN_PATH
 )
 
 $ErrorActionPreference = "Stop"
 $serverProcess = $null
 $exitCode = 1
+
+. (Join-Path $ScriptDir "ServerLogCheck.ps1")
+. (Join-Path $ScriptDir "SimSmtp.ps1")
+. (Join-Path $ScriptDir "ServerSettings.ps1")
+$settingsBackup = $null
+$isSettingsChanged = $false
+$simSmtpProcess = $null
 
 if ([string]::IsNullOrWhiteSpace($ServerExePath)) {
     $ServerExePath = Join-Path $RepoRoot "Bin\$BuildConfig\PumaServerSlTest.exe"
@@ -130,8 +153,14 @@ function Start-TestServer {
         throw "Server executable not found: $ServerExePath"
     }
     $workDir = Split-Path -Parent $ServerExePath
-    $script:serverProcess = Start-Process -FilePath $ServerExePath -WorkingDirectory $workDir -PassThru -WindowStyle Hidden
+    # Redirected to files for the same reasons as in Run-CiTests.ps1: a hidden Debug
+    # console stalls the server under load, and the log is checked after the run
+    $script:serverProcess = Start-Process -FilePath $ServerExePath -WorkingDirectory $workDir -PassThru `
+        -WindowStyle Hidden `
+        -RedirectStandardOutput $ServerStdOutPath `
+        -RedirectStandardError $ServerStdErrPath
     Write-Host "Started PID $($script:serverProcess.Id)"
+    Write-Host "Server stdout: $ServerStdOutPath"
 
     $deadline = (Get-Date).AddSeconds($StartupTimeoutSeconds)
     $ready = $false
@@ -147,6 +176,26 @@ function Start-TestServer {
         throw "Server did not open port $HttpPort within $StartupTimeoutSeconds seconds"
     }
     Write-Host "Server is accepting connections on port $HttpPort"
+}
+
+function Get-SetupToken {
+    # The setup token of the server, read from the file it wrote (ImtCore Docs/Security/SetupToken.md).
+    # Only a server that requires one needs it, and only until the superuser exists: then the server
+    # removes the file (or never wrote it), and no token is sent. Never printed.
+    if ([string]::IsNullOrWhiteSpace($SetupTokenPath)) {
+        return ""
+    }
+    if (-not (Test-Path -LiteralPath $SetupTokenPath -PathType Leaf)) {
+        Write-Host "No setup token file at $SetupTokenPath - no token sent (the server has none once the superuser exists)"
+        return ""
+    }
+    $line = Get-Content -LiteralPath $SetupTokenPath -TotalCount 1
+    $token = if ($line) { "$line".Trim() } else { "" }
+    # Checked, because the token goes into the GraphQL text as it is
+    if ($token -cnotmatch '^imt_stp_[A-Za-z0-9_-]{32}$') {
+        throw "The setup token file does not hold a setup token: $SetupTokenPath"
+    }
+    return $token
 }
 
 function Install-NewmanIfNeeded {
@@ -174,19 +223,26 @@ function Install-NewmanIfNeeded {
     return $newmanCmd
 }
 
-function Invoke-NewmanSuite {
+function Invoke-NewmanSuite(
+        [string]$Collection = $CollectionPath,
+        [string]$JUnitReport = $JUnitReportPath,
+        [string]$JsonReport = $JsonReportPath,
+        [string]$Title = "newman suite") {
     $newmanCmd = Install-NewmanIfNeeded
 
-    Write-Step "Running newman suite"
+    Write-Step "Running $Title"
     $baseUrl = "http://localhost:$HttpPort/Puma/graphql"
     $newmanArgs = @(
-        "run", $CollectionPath,
+        "run", $Collection,
         "-e", $EnvironmentPath,
         "--env-var", "base_url=$baseUrl",
         "--reporters", "cli,junit,json",
-        "--reporter-junit-export", $JUnitReportPath,
-        "--reporter-json-export", $JsonReportPath
+        "--reporter-junit-export", $JUnitReport,
+        "--reporter-json-export", $JsonReport
     )
+    # Only given to a server that requires a setup token (the bootstrap puts it into CreateSuperuser)
+    $setupToken = Get-SetupToken
+    if ($setupToken) { $newmanArgs += @("--env-var", "setup_token=$setupToken") }
     & $newmanCmd @newmanArgs | Out-Host
     return $LASTEXITCODE
 }
@@ -206,16 +262,45 @@ Write-Host "EnvironmentPath: $EnvironmentPath"
 
 try {
     Stop-TestServer
+    $settingsBackup = Set-ServerSettings $SettingsPath (Get-ShortSessionSettings 3600 86400)
+    $isSettingsChanged = $true
     Reset-TestDatabase
+    # The test server mails the codes of self-registrations to it, the suites read them there
+    $simSmtpProcess = Start-SimSmtp (Resolve-ImtCoreRoot $RepoRoot) (Join-Path $ScriptDir "sim-smtp-sqlite.log")
     Start-TestServer
     $exitCode = Invoke-NewmanSuite
+
+    $contractSuite = Join-Path $ScriptDir "contracts-product-isolation\run.js"
+    if (-not (Test-Path $contractSuite)) { throw "Contract product isolation suite not found: $contractSuite" }
+    & node $contractSuite --http "http://localhost:$HttpPort/Puma/graphql" --ws "ws://localhost:$($HttpPort + 1000)" --env $EnvironmentPath --junit (Join-Path $ScriptDir "junit-report-contract-product-isolation-sqlite.xml")
+    if ($exitCode -eq 0) { $exitCode = $LASTEXITCODE }
+
+    $contractScaleSuite = Join-Path $ScriptDir "contracts-scale\run.js"
+    if (-not (Test-Path $contractScaleSuite)) { throw "Contract list scale suite not found: $contractScaleSuite" }
+    & node $contractScaleSuite --http "http://localhost:$HttpPort/Puma/graphql" --ws "ws://localhost:$($HttpPort + 1000)" --env $EnvironmentPath --junit (Join-Path $ScriptDir "junit-report-contracts-scale-sqlite.xml")
+    if ($exitCode -eq 0) { $exitCode = $LASTEXITCODE }
+
+    $groupWsSuite = Join-Path $ScriptDir "ws\ws-group-contracts.js"
+    if (-not (Test-Path $groupWsSuite)) { throw "Group contract WebSocket isolation suite not found: $groupWsSuite" }
+    & node $groupWsSuite --http "http://localhost:$HttpPort/Puma/graphql" --ws "ws://localhost:$($HttpPort + 1000)" --env $EnvironmentPath --junit (Join-Path $ScriptDir "junit-report-ws-group-contracts-sqlite.xml")
+    if ($exitCode -eq 0) { $exitCode = $LASTEXITCODE }
+
+    # The notification center on SQLite: the same collection, its own users and organizations
+    $centerExitCode = Invoke-NewmanSuite $NotificationCenterCollectionPath $NotificationCenterJUnitReportPath $NotificationCenterJsonReportPath "notification center suite"
+    if ($exitCode -eq 0) { $exitCode = $centerExitCode }
 }
 finally {
     if ($serverProcess -and -not $serverProcess.HasExited) {
         Write-Step "Stopping PumaServerSlTest.exe (PID $($serverProcess.Id))"
         Stop-Process -Id $serverProcess.Id -Force -ErrorAction SilentlyContinue
     }
+    Stop-SimSmtp $simSmtpProcess
+    if ($isSettingsChanged) {
+        Restore-ServerSettings $SettingsPath $settingsBackup
+    }
 }
+
+if (-not (Test-ServerLogs @($ServerStdOutPath, $ServerStdErrPath)) -and $exitCode -eq 0) { $exitCode = 1 }
 
 if ($exitCode -eq 0) {
     Write-Host "`nAll tests passed." -ForegroundColor Green

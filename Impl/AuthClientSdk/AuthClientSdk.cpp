@@ -47,9 +47,11 @@
 // ImtCore includes
 #include <imtbase/IApplicationInfoController.h>
 #include <imtauth/IAccessTokenProvider.h>
+#include <imtauth/ISecondFactorLogin.h>
 #include <imtauth/IUserPermissionsController.h>
 #include <imtauth/ISuperuserController.h>
 #include <imtauth/ISuperuserProvider.h>
+#include <imtauth/ISuperuserSetupController.h>
 #include <imtauth/IUserManager.h>
 #include <imtauth/IRoleManager.h>
 #include <imtauth/IUserGroupManager.h>
@@ -86,12 +88,17 @@ public:
 
 	bool Login(const QString& login, const QString& password, Login& out)
 	{
+		return LoginWithSecondFactor(login, password, QString(), out) == LoginStatus::Ok;
+	}
+
+	LoginStatus LoginWithSecondFactor(const QString& login, const QString& password, const QString& secondFactorCode, struct Login& out)
+	{
 		out.Clear();
 
 		iauth::ILogin* loginPtr = m_sdk.GetInterface<iauth::ILogin>();
 		if (loginPtr == nullptr){
 			qWarning() << "[Login] Failed: iauth::ILogin interface not found";
-			return false;
+			return LoginStatus::Failed;
 		}
 
 		// Automatically logout any previously active session before attempting a new
@@ -99,10 +106,26 @@ public:
 		// terminated (e.g. after a crash or missing Logout() call).
 		loginPtr->Logout();
 
-		bool ok = loginPtr->Login(login, password);
-		if (!ok){
-			qWarning() << "[Login] Failed: iauth::ILogin::Login() returned false";
-			return false;
+		imtauth::ISecondFactorLogin* secondFactorLoginPtr = m_sdk.GetInterface<imtauth::ISecondFactorLogin>();
+		imtauth::ISecondFactorLogin::LoginResult result = imtauth::ISecondFactorLogin::LR_FAILED;
+		if (secondFactorLoginPtr != nullptr){
+			result = secondFactorLoginPtr->LoginWithSecondFactor(login, password, secondFactorCode);
+		}
+		else if (loginPtr->Login(login, password)){
+			result = imtauth::ISecondFactorLogin::LR_OK;
+		}
+
+		if (result == imtauth::ISecondFactorLogin::LR_SECOND_FACTOR_REQUIRED){
+			return LoginStatus::SecondFactorRequired;
+		}
+
+		if (result == imtauth::ISecondFactorLogin::LR_SECOND_FACTOR_SETUP_REQUIRED){
+			return LoginStatus::SecondFactorSetupRequired;
+		}
+
+		if (result != imtauth::ISecondFactorLogin::LR_OK){
+			qWarning() << "[Login] Failed: the server refused the sign-in";
+			return LoginStatus::Failed;
 		}
 
 		// Detect and resolve LDAP vs. local user conflict.
@@ -156,25 +179,25 @@ public:
 		iauth::CUser* userPtr = loginPtr->GetLoggedUser();
 		if (userPtr == nullptr){
 			qWarning() << "[Login] Failed: GetLoggedUser() returned nullptr";
-			return false;
+			return LoginStatus::Failed;
 		}
 
 		imtauth::IAccessTokenProvider* tokenProviderPtr = m_sdk.GetInterface<imtauth::IAccessTokenProvider>();
 		if (tokenProviderPtr == nullptr){
 			qWarning() << "[Login] Failed: imtauth::IAccessTokenProvider interface not found";
-			return false;
+			return LoginStatus::Failed;
 		}
 
 		ibase::IApplicationInfo* applicationInfoPtr = m_sdk.GetInterface<ibase::IApplicationInfo>();
 		if (applicationInfoPtr == nullptr){
 			qWarning() << "[Login] Failed: ibase::IApplicationInfo interface not found";
-			return false;
+			return LoginStatus::Failed;
 		}
 
 		imtauth::IUserPermissionsController* userPermissionsControllerPtr = m_sdk.GetInterface<imtauth::IUserPermissionsController>();
 		if (userPermissionsControllerPtr == nullptr){
 			qWarning() << "[Login] Failed: imtauth::IUserPermissionsController interface not found";
-			return false;
+			return LoginStatus::Failed;
 		}
 
 		out.productId = applicationInfoPtr->GetApplicationAttribute(ibase::IApplicationInfo::AA_APPLICATION_ID).toUtf8();
@@ -182,7 +205,7 @@ public:
 		out.accessToken = tokenProviderPtr->GetToken(QByteArray());
 		out.permissions = userPermissionsControllerPtr->GetPermissions(QByteArray());
 
-		return true;
+		return LoginStatus::Ok;
 	}
 
 	bool Logout()
@@ -307,6 +330,76 @@ public:
 		}
 
 		qWarning() << "[CreateSuperuser] Failed: imtauth::ISuperuserController interface not found";
+
+		return false;
+	}
+
+	bool IsSetupTokenRequired()
+	{
+		QString errorMessage;
+		const SetupStatus status = GetSetupStatus(errorMessage);
+		if (status == SetupStatus::Unknown){
+			qWarning() << "[IsSetupTokenRequired] Failed:" << errorMessage;
+		}
+
+		return status == SetupStatus::TokenInputRequired;
+	}
+
+	SetupStatus GetSetupStatus(QString& errorMessage)
+	{
+		errorMessage.clear();
+
+		imtauth::ISuperuserSetupController* setupControllerPtr = m_sdk.GetInterface<imtauth::ISuperuserSetupController>();
+		if (setupControllerPtr == nullptr){
+			// A client without the setup controller cannot read a setup token; it only tells whether a superuser exists
+			switch (SuperuserExists(errorMessage)){
+			case SuperuserStatus::Exists:
+				return SetupStatus::SuperuserExists;
+			case SuperuserStatus::NotExists:
+				return SetupStatus::NoTokenRequired;
+			default:
+				break;
+			}
+
+			if (errorMessage.isEmpty()){
+				errorMessage = QStringLiteral("The superuser status cannot be determined");
+			}
+
+			return SetupStatus::Unknown;
+		}
+
+		using ImtSetupStatus = imtauth::ISuperuserSetupController::SetupStatus;
+		switch (setupControllerPtr->GetSetupStatus(errorMessage)){
+		case ImtSetupStatus::ExistingUser:
+			return SetupStatus::SuperuserExists;
+		case ImtSetupStatus::NoTokenRequired:
+			return SetupStatus::NoTokenRequired;
+		case ImtSetupStatus::LocalToken:
+			return SetupStatus::TokenFromFile;
+		case ImtSetupStatus::InputRequired:
+			return SetupStatus::TokenInputRequired;
+		case ImtSetupStatus::Error:
+			break;
+		}
+
+		if (errorMessage.isEmpty()){
+			errorMessage = QStringLiteral("The superuser status cannot be determined");
+		}
+
+		return SetupStatus::Unknown;
+	}
+
+	bool CreateSuperuser(const QByteArray& password, const QByteArray& setupToken, QString& errorMessage)
+	{
+		errorMessage.clear();
+
+		imtauth::ISuperuserSetupController* setupControllerPtr = m_sdk.GetInterface<imtauth::ISuperuserSetupController>();
+		if (setupControllerPtr != nullptr){
+			return setupControllerPtr->CreateSuperuser(password, setupToken, errorMessage);
+		}
+
+		qWarning() << "[CreateSuperuser] Failed: imtauth::ISuperuserSetupController interface not found";
+		errorMessage = QStringLiteral("The superuser cannot be created by this client");
 
 		return false;
 	}
@@ -920,6 +1013,16 @@ bool CAuthorizationController::Login(const QString& login, const QString& passwo
 }
 
 
+LoginStatus CAuthorizationController::LoginWithSecondFactor(const QString& login, const QString& password, const QString& secondFactorCode, struct Login& out) const
+{
+	if (m_implPtr != nullptr){
+		return m_implPtr->LoginWithSecondFactor(login, password, secondFactorCode, out);
+	}
+
+	return LoginStatus::Failed;
+}
+
+
 bool CAuthorizationController::Logout() const
 {
 	if (m_implPtr != nullptr){
@@ -1306,6 +1409,44 @@ PersonalAccessTokenValidation CAuthorizationController::ValidatePersonalAccessTo
 	}
 
 	return PersonalAccessTokenValidation();
+}
+
+
+bool CAuthorizationController::IsSetupTokenRequired() const
+{
+	if (m_implPtr != nullptr){
+		return m_implPtr->IsSetupTokenRequired();
+	}
+
+	return false;
+}
+
+
+bool CAuthorizationController::CreateSuperuser(const QByteArray& password, const QByteArray& setupToken, QString& errorMessage) const
+{
+	errorMessage.clear();
+
+	if (m_implPtr != nullptr){
+		return m_implPtr->CreateSuperuser(password, setupToken, errorMessage);
+	}
+
+	errorMessage = QStringLiteral("The SDK is not initialized");
+
+	return false;
+}
+
+
+SetupStatus CAuthorizationController::GetSetupStatus(QString& errorMessage) const
+{
+	errorMessage.clear();
+
+	if (m_implPtr != nullptr){
+		return m_implPtr->GetSetupStatus(errorMessage);
+	}
+
+	errorMessage = QStringLiteral("The SDK is not initialized");
+
+	return SetupStatus::Unknown;
 }
 
 

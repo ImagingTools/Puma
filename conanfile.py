@@ -35,7 +35,7 @@ class PumaConan(ConanFile):
 
     description = "Puma is a centralized authentication and authorization framework"
     url = "https://github.com/ImagingTools/Puma"
-    license = "LicenseRef-ACF-Commercial", "LGPL-2.1-or-later"
+    license = "LicenseRef-Puma-Commercial"
     author = "ImagingTools"
     topics = ("qt", "component-framework", "authentication", "authorization")
     generators = "CMakeDeps"

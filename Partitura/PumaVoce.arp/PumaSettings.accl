@@ -8,21 +8,31 @@
         </VersionInfos>
     </AcfHeader>
     <PositionMap>
-        <Element ComponentName="Backup" X="925" Y="350" Note=""/>
-        <Element ComponentName="CompanyDataLocation" X="1075" Y="650" Note=""/>
-        <Element ComponentName="ConnectionCollection" X="540" Y="500" Note=""/>
-        <Element ComponentName="Database" X="125" Y="375" Note=""/>
-        <Element ComponentName="DatabaseAccessSettings" X="125" Y="500" Note=""/>
-        <Element ComponentName="FileAutoPersistence" X="500" Y="50" Note=""/>
-        <Element ComponentName="FileBasedSslConfiguration" X="175" Y="175" Note=""/>
-        <Element ComponentName="Ldap" X="775" Y="75" Note=""/>
-        <Element ComponentName="LdapEnabled" X="1000" Y="50" Note=""/>
-        <Element ComponentName="LoggingParams" X="380" Y="340" Note=""/>
-        <Element ComponentName="Preferences" X="500" Y="200" Note=""/>
-        <Element ComponentName="RelativeFileNameParam" X="1075" Y="500" Note=""/>
-        <Element ComponentName="SchedulerParams" X="850" Y="500" Note=""/>
-        <Element ComponentName="Server" X="650" Y="350" Note=""/>
-        <Element ComponentName="SmtpServerParams" X="975" Y="200" Note=""/>
+        <Element ComponentName="AdminBackup" X="450" Y="325" Note=""/>
+        <Element ComponentName="AdminSettings" X="700" Y="175" Note=""/>
+        <Element ComponentName="Backup" X="250" Y="325" Note=""/>
+        <Element ComponentName="CompanyDataLocation" X="350" Y="650" Note=""/>
+        <Element ComponentName="ConnectionCollection" X="1050" Y="175" Note=""/>
+        <Element ComponentName="Database" X="50" Y="325" Note=""/>
+        <Element ComponentName="DatabaseAccessSettings" X="50" Y="450" Note=""/>
+        <Element ComponentName="FileAutoPersistence" X="400" Y="50" Note=""/>
+        <Element ComponentName="FileBasedSslConfiguration" X="450" Y="850" Note=""/>
+        <Element ComponentName="Ldap" X="650" Y="325" Note=""/>
+        <Element ComponentName="LdapEnabled" X="650" Y="450" Note=""/>
+        <Element ComponentName="LdapGroupFilter" X="650" Y="650" Note=""/>
+        <Element ComponentName="LdapGroupNameFilter" X="650" Y="750" Note=""/>
+        <Element ComponentName="LdapGroupSynchronizationEnabled" X="650" Y="550" Note=""/>
+        <Element ComponentName="LoggingParams" X="850" Y="850" Note=""/>
+        <Element ComponentName="Preferences" X="400" Y="175" Note=""/>
+        <Element ComponentName="RelativeFileNameParam" X="250" Y="550" Note=""/>
+        <Element ComponentName="SchedulerParams" X="250" Y="450" Note=""/>
+        <Element ComponentName="Secrets" X="50" Y="550" Note=""/>
+        <Element ComponentName="Security" X="850" Y="325" Note=""/>
+        <Element ComponentName="Server" X="1050" Y="850" Note=""/>
+        <Element ComponentName="ServerTokens" X="1250" Y="325" Note=""/>
+        <Element ComponentName="ServerTokensEnabled" X="1250" Y="450" Note=""/>
+        <Element ComponentName="Sessions" X="1050" Y="325" Note=""/>
+        <Element ComponentName="SmtpServerParams" X="650" Y="850" Note=""/>
     </PositionMap>
     <EmbeddedRegistries/>
 </Acf>
