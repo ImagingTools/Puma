@@ -50,7 +50,8 @@
 .PARAMETER SettingsPath / JwtLifetime / SessionLifetime
     The token expiry suites run last, on the server started again with short
     sessions: their lifetimes (in seconds) go into the "Sessions" group of the
-    settings file of the test server, which is restored afterwards.
+    settings file of the test server, which is restored afterwards. The
+    database backups of the server are turned off for the run.
 
 .PARAMETER Sequential
     Run independent stages one after another for diagnosis.
@@ -389,7 +390,13 @@ $serverLock = Enter-TestServerLock
 try {
     Stop-TestServer
     # Do not inherit short lifetimes left by a previous interrupted expiry run.
-    $settingsBackup = Set-ServerSettings $SettingsPath (Get-ShortSessionSettings 3600 86400)
+    $settingsGroups = Get-ShortSessionSettings 3600 86400
+    # A server backs its database up when it starts (BackupOnStart) if the backups have an interval: no interval, no
+    # copy at each start of the server, and no failed copy of the database the server has not created yet (the
+    # database is dropped before the run). The start time stays: without it the settings file cannot be loaded
+    # ("No attribute 'StartTime' found"). The restart with short sessions replaces only the group Sessions.
+    $settingsGroups["Backup"] = @{ SchedulerParams = @{ Interval = "0"; StartTime = "01-01-2100 04:00" }; BackupFolder = @{ Path = (Join-Path $env:TEMP "puma-ci-backup") } }
+    $settingsBackup = Set-ServerSettings $SettingsPath $settingsGroups
     $isSettingsChanged = $true
     Reset-TestDatabase
     # The test server mails the codes of self-registrations to it, the suites read them there
