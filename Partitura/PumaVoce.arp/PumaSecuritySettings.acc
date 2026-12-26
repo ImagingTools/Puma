@@ -10,11 +10,57 @@
     <Description>Security settings of the Puma server: sign-in, password policy, request limit and security audit</Description>
     <Keywords>Security MFA TOTP Rate Limit Password Audit</Keywords>
     <ElementsList>
+        <Element Id="ConnectionCodesEnabled" PackageId="BasePck" ComponentId="EnableableParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultEnabled" Type="Boolean" ExportId="">
+                        <Data IsEnabled="true" Value="true"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
         <Element Id="ExemptClients" PackageId="BasePck" ComponentId="TextParam">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
                     <AttributeInfo Id="DefaultText" Type="Text" ExportId="">
                         <Data IsEnabled="true" Value=""/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="Organizations" PackageId="BasePck" ComponentId="ComposedParamsSet">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Parameters" Type="Reference[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>ConnectionCodesEnabled</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Organizations and users connect to an organization by its code; switched off, no code is given or accepted in any product of this server</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersId" Type="Id[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>ConnectionCodesEnabled</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ParametersName" Type="Text[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>Connection codes</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TypeId" Type="Id" ExportId="">
+                        <Data IsEnabled="true" Value="Default"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -88,12 +134,14 @@
                                 <Value>PasswordPolicy</Value>
                                 <Value>RequestLimit</Value>
                                 <Value>SecurityAudit</Value>
+                                <Value>Organizations</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
                     <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
                         <Data IsEnabled="true">
                             <Values>
+                                <Value></Value>
                                 <Value></Value>
                                 <Value></Value>
                                 <Value></Value>
@@ -108,6 +156,7 @@
                                 <Value>PasswordPolicy</Value>
                                 <Value>RequestLimit</Value>
                                 <Value>SecurityAudit</Value>
+                                <Value>Organizations</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -118,6 +167,7 @@
                                 <Value>Password Policy</Value>
                                 <Value>Request Limit</Value>
                                 <Value>Security Audit</Value>
+                                <Value>Organizations</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -221,6 +271,7 @@
         <Interface InterfaceId="istd::TIHierarchical&lt;istd::IPolymorphic&gt;" ComponentId="Security"/>
     </ExportedInterfaces>
     <ExportedComponents>
+        <Component ExportedId="ConnectionCodesEnabled" ComponentId="ConnectionCodesEnabled"/>
         <Component ExportedId="ExemptClients" ComponentId="ExemptClients"/>
         <Component ExportedId="MaxPasswordAge" ComponentId="PasswordPolicy/MaxPasswordAge"/>
         <Component ExportedId="MfaRequiredForAdministrators" ComponentId="SignIn/MfaRequiredForAdministrators"/>
