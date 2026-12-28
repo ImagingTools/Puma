@@ -10,6 +10,9 @@ if(NOT DEFINED WEB_COMPILE)
 	set(WEB_COMPILE ON CACHE BOOL "Build the web console")
 endif()
 
+# ON, because the tests of the products that use Puma start its test server
+option(BUILD_TESTING "Build the test servers and register the tests with CTest" ON)
+
 include("${CMAKE_CURRENT_LIST_DIR}/../../Config/CMake/PumaEnv.cmake")
 
 find_package("Qt${QT_VERSION_MAJOR}" COMPONENTS Core Widgets QuickWidgets Core Gui Xml Network Svg Sql WebSockets Qml Concurrent REQUIRED)
@@ -20,6 +23,7 @@ endif()
 
 set(INCLUDE_DIR		"${PUMADIR}/Include")
 set(IMPL_DIR		"${PUMADIR}/Impl")
+set(TESTS_DIR		"${PUMADIR}/Tests")
 set(AUX_INCLUDE_DIR "${PUMADIR_BUILD}/AuxInclude/${TARGETNAME}/GeneratedFiles")
 
 if(USE_FIND_PACKAGE)
@@ -43,12 +47,6 @@ imt_chain_windeploy_target(PumaServerPg)
 add_subdirectory("${IMPL_DIR}/PumaServerSl/CMake" "${AUX_INCLUDE_DIR}/PumaServerSl")
 imt_chain_windeploy_target(PumaServerSl)
 
-add_subdirectory("${IMPL_DIR}/PumaServerPgTest/CMake" "${AUX_INCLUDE_DIR}/PumaServerPgTest")
-imt_chain_windeploy_target(PumaServerPgTest)
-
-add_subdirectory("${IMPL_DIR}/PumaServerSlTest/CMake" "${AUX_INCLUDE_DIR}/PumaServerSlTest")
-imt_chain_windeploy_target(PumaServerSlTest)
-
 add_subdirectory("${IMPL_DIR}/PumaServerConfigurator/CMake" "${AUX_INCLUDE_DIR}/PumaServerConfigurator")
 imt_chain_windeploy_target(PumaServerConfigurator)
 
@@ -58,6 +56,11 @@ if(WIN32)
 
 	add_subdirectory("${IMPL_DIR}/AuthClientSdk/CMake" "${AUX_INCLUDE_DIR}/AuthClientSdk")
 	add_subdirectory("${IMPL_DIR}/AuthServerSdk/CMake" "${AUX_INCLUDE_DIR}/AuthServerSdk")
+endif()
+
+# Tests
+if(BUILD_TESTING)
+	include("${CMAKE_CURRENT_LIST_DIR}/../../Config/CMake/PumaTests.cmake")
 endif()
 
 # Declare target-based deps so include paths/link order propagate transitively across Puma
