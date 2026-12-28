@@ -1,0 +1,76 @@
+{
+	"name": "postgresql",
+	"server": {
+		"name": "PumaServerPgTest",
+		"binSearchFolders": ["../../Bin"],
+		"arguments": {
+			"win32": [],
+			"default": ["-platform", "offscreen"]
+		},
+		"ports": {
+			"http": 17788,
+			"webSocket": 18788
+		},
+		"settings": {
+			"company": "ImagingTools",
+			"product": "Puma",
+			"file": "Puma Server/PumaServerPgTestSettings.xml",
+			"persistedDatabase": {
+				"file": "Puma Server/PumaServerPgTestSettings.xml",
+				"parameterId": "DatabaseAccessSettings"
+			},
+			"runFiles": ["Puma Server/PumaServerPgTestLog.txt"],
+			"logFiles": ["Puma Server/PumaServerPgTestLog.txt"]
+		},
+		"sessions": {
+			"accessTokenLifetime": 3600,
+			"sessionLifetime": 86400
+		},
+		"readiness": {
+			"path": "/Puma/graphql",
+			"body": {
+				"query": "query GetApplicationInfo { GetApplicationInfo { applicationId } }"
+			},
+			"timeoutSeconds": 120
+		}
+	},
+	"database": {
+		"type": "postgresql",
+		"name": "puma_test",
+		"maintenanceName": "postgres",
+		"environmentPrefix": "TEST_PG",
+		"compositionDefaults": {
+			"host": "localhost",
+			"port": 5432,
+			"user": "postgres"
+		}
+	},
+	"sims": [
+		{
+			"name": "sim-smtp",
+			"kit": "sim-smtp.mjs",
+			"port": 17797,
+			"otherPorts": {
+				"smtp": 17796
+			}
+		}
+	],
+	"newman": {
+		"environment": "Tenant_System_Full.postman_environment.json"
+	},
+	"steps": [
+		{ "name": "tenant-system", "collection": "Tenant_System_Full.postman_collection.json" },
+		{ "name": "contracts-product-isolation", "script": "contracts-product-isolation/run.js", "minimumTests": 27 },
+		{ "name": "contracts-scale", "script": "contracts-scale/run.js", "minimumTests": 11 },
+		{ "name": "ws-subscriptions", "script": "ws/ws-subscriptions.js", "minimumTests": 37 },
+		{
+			"parallel": [
+				{ "name": "ws-notifications", "script": "ws/ws-notifications.js", "minimumTests": 26 },
+				{ "name": "ws-group-contracts", "script": "ws/ws-group-contracts.js", "minimumTests": 16 }
+			]
+		},
+		{ "name": "notification-center", "collection": "Notification_Center.postman_collection.json" },
+		{ "name": "ws-notification-center", "script": "ws/ws-notification-center.js", "minimumTests": 10 },
+		{ "name": "ws-access-change", "script": "ws/ws-access-change.js", "minimumTests": 6 }
+	]
+}

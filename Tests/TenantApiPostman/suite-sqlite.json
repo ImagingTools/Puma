@@ -1,0 +1,59 @@
+{
+	"name": "sqlite",
+	"server": {
+		"name": "PumaServerSlTest",
+		"binSearchFolders": ["../../Bin"],
+		"arguments": {
+			"win32": [],
+			"default": ["-platform", "offscreen"]
+		},
+		"ports": {
+			"http": 17789,
+			"webSocket": 18789
+		},
+		"settings": {
+			"company": "ImagingTools",
+			"product": "Puma",
+			"file": "Puma Server/PumaServerSlTestSettings.xml",
+			"runFiles": ["Puma Server/PumaServerSlTestLog.txt", "Puma Server/puma_test.sqlite", "Puma Server/puma_test.sqlite-wal", "Puma Server/puma_test.sqlite-shm"],
+			"logFiles": ["Puma Server/PumaServerSlTestLog.txt"]
+		},
+		"sessions": {
+			"accessTokenLifetime": 3600,
+			"sessionLifetime": 86400
+		},
+		"readiness": {
+			"path": "/Puma/graphql",
+			"body": {
+				"query": "query GetApplicationInfo { GetApplicationInfo { applicationId } }"
+			},
+			"timeoutSeconds": 120
+		}
+	},
+	"database": {
+		"type": "sqlite",
+		"name": "puma_test",
+		"file": "Puma Server/puma_test.sqlite"
+	},
+	"sims": [
+		{
+			"name": "sim-smtp",
+			"kit": "sim-smtp.mjs",
+			"port": 17799,
+			"otherPorts": {
+				"smtp": 17798
+			}
+		}
+	],
+	"newman": {
+		"environment": "Tenant_System_Full.postman_environment.json",
+		"environmentOverrides": { "sim_smtp_url": "http://127.0.0.1:17799" }
+	},
+	"steps": [
+		{ "name": "tenant-system", "collection": "Tenant_System_Full.postman_collection.json" },
+		{ "name": "contracts-product-isolation", "script": "contracts-product-isolation/run.js", "minimumTests": 27 },
+		{ "name": "contracts-scale", "script": "contracts-scale/run.js", "minimumTests": 11 },
+		{ "name": "ws-group-contracts", "script": "ws/ws-group-contracts.js", "minimumTests": 16 },
+		{ "name": "notification-center", "collection": "Notification_Center.postman_collection.json" }
+	]
+}

@@ -1,12 +1,13 @@
 {
     "name": "tenant-api-postman-tests",
     "private": true,
-    "description": "Newman dependency pin for the Tenant API Postman CI suite (see Run-CiTests.ps1)",
+    "description": "Packages of the Puma API suites (see README.md)",
     "devDependencies": {
         "newman": "6.2.2",
+        "pg": "8.23.1",
         "ws": "8.18.0"
     },
     "scripts": {
-        "test:ws": "node ws/ws-subscriptions.js"
+        "test": "node run-tests.mjs"
     }
 }

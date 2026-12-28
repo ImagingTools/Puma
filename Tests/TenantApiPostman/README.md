@@ -4,8 +4,50 @@
 
 - Tenant_System_Full.postman_collection.json: main end-to-end Postman collection.
 - Tenant_System_Full.postman_environment.json: environment values used by Newman/Postman.
+- Notification_Center.postman_collection.json: the notification center.
+- `ws/`, `contracts-product-isolation/`, `contracts-scale/`: Node.js suites, for what a collection cannot test.
+- `run-tests.mjs` with `suite.json`, `suite-short-sessions.json` and `suite-sqlite.json`: the runner and the suites it runs.
 
 Temporary debug reports (_tmp_*) are not required for normal test execution and can be removed.
+
+## Run The Tests
+
+The tests are registered with CTest (`Config/CMake/PumaTests.cmake`) when Puma is configured with `BUILD_TESTING=ON`, which is the default. From the build folder:
+
+```
+ctest -L api --output-on-failure
+```
+
+| Test | Suite file | Server | Content |
+|---|---|---|---|
+| `ServerApiPostman` | `suite.json` | `PumaServerPgTest` | Both collections, the contract suites and the WebSocket suites on PostgreSQL |
+| `ServerApiShortSessions` | `suite-short-sessions.json` | `PumaServerPgTest` | Expiry of the tokens and sessions, session security |
+| `ServerApiSqlite` | `suite-sqlite.json` | `PumaServerSlTest` | Both collections, the contract suites and the group contracts on SQLite |
+
+The first two use the same server, so CTest never runs them at once. The SQLite suite has ports of its own and may run next to them: `ctest -L api -j 2` takes about half the time. `ctest -L unit` runs the tests of the helpers.
+
+PostgreSQL is taken from `TEST_PG_HOST`, `TEST_PG_PORT`, `TEST_PG_USER` and `TEST_PG_PASSWORD`; a value that is not set comes from the settings file of the test server. The test server itself reads only its settings file and the defaults of its composition, so the two have to name the same PostgreSQL server. The run stops before the first test if the server did not create the test database there.
+
+A suite can also be run without CTest, here one step of it with the newest `PumaServerPgTest` under `Bin`:
+
+```
+npm ci
+node run-tests.mjs --step notification-center
+```
+
+`node run-tests.mjs --help` lists the options. `IMTCOREDIR` has to name the ImtCore checkout: the runner uses its node test kit (ImtCore `Docs/Development/TestInfrastructure.md`).
+
+A run
+
+1. drops the test database `puma_test`, or removes the SQLite file;
+2. puts the session lifetimes of the suite (`sessions` of the suite file) into the settings file of the test server, and restores the file at the end. After a run that was killed, the next run restores it;
+3. starts the simulated SMTP server of ImtCore and the test server, and waits until the server has migrated its database;
+4. runs the `steps` of the suite file in their order. A failed step does not stop the run;
+5. stops the servers and fails if the log of the test server has a database error. A server can answer every request correctly while it loses data behind them, and the log is the only place that shows it.
+
+A collection fails too if a request was skipped or has no assertion, and a script if it ran fewer cases than `minimumTests` of its step. Raise that number together with new cases.
+
+The JUnit and JSON reports and the logs are in `results/<name of the suite>`.
 
 ## How The Tests Work
 
@@ -18,14 +60,16 @@ The suite executes a full tenant lifecycle and cross-tenant security model in on
 
 The collection stores dynamic IDs/tokens in environment variables between steps. For skip-capable branches, sentinel defaults are used to avoid unresolved placeholders reaching backend queries.
 
-## Prerequisites
+## Run The Collection By Hand
+
+### Prerequisites
 
 - Running GraphQL backend at http://localhost:7788/Puma/graphql.
 - Node.js and Newman installed.
-- The simulated SMTP server of ImtCore (`Tests/NodeTestKit/sims/sim-smtp.mjs`, SMTP on 17796, control on 17797). Self-registrations are stored only after `ConfirmRegistration` with the code mailed to the new e-mail, and the suite reads that code from the simulator (`sim_smtp_url`). `Run-CiTests.ps1` and `Run-CiTests-Sqlite.ps1` start it themselves (`SimSmtp.ps1`, ImtCore from `IMTCOREDIR` or next to Puma), and the test servers mail to it through `SimSmtpClient`. For a run by hand: `node <ImtCore>/Tests/NodeTestKit/sims/sim-smtp.mjs`.
+- The simulated SMTP server of ImtCore (`Tests/NodeTestKit/sims/sim-smtp.mjs`, SMTP on 17796, control on 17797; 17798 and 17799 for the SQLite suite). Self-registrations are stored only after `ConfirmRegistration` with the code mailed to the new e-mail, and the suite reads that code from the simulator (`sim_smtp_url`). The test servers mail to it through `SimSmtpClient`. Start it with `node <ImtCore>/Tests/NodeTestKit/sims/sim-smtp.mjs`.
 - Valid product/system credentials in Tenant_System_Full.postman_environment.json (product_id and user credentials). 
 
-## Run The Full Suite
+### Commands
 
 From this directory:
 
@@ -42,9 +86,8 @@ newman run Tenant_System_Full.postman_collection.json -e Tenant_System_Full.post
 ### Setup token
 
 A server that requires the one-time setup token to create the superuser (ImtCore `Docs/Security/SetupToken.md`)
-refuses `CreateSuperuser` without it. `Run-CiTests.ps1` and `Run-CiTests-Sqlite.ps1` take the token file of the
-server with `-SetupTokenPath` (default: the `SETUP_TOKEN_PATH` environment variable) and give the token to newman as
-`setup_token`; the bootstrap requests of both collections add it to `CreateSuperuser`, and `ws/ws-subscriptions.js`
+refuses `CreateSuperuser` without it. `run-tests.mjs` takes the token from the file that the `SETUP_TOKEN_PATH`
+environment variable names and gives it to newman as `setup_token`; the bootstrap requests of both collections add it to `CreateSuperuser`, and `ws/ws-subscriptions.js`
 reads the same file (`--setup-token-file`, or `SETUP_TOKEN_PATH`). By hand: `--env-var setup_token=imt_stp_...`.
 Once the superuser exists the server removes the file, and no token is sent; without a file nothing changes.
 
@@ -54,16 +97,14 @@ Run with the usual lifetimes, before the short sessions. A user holding a role g
 
 ### Short sessions (`ws/ws-token-expiry.js`, `ws/ws-session-security.js`)
 
-Both CI runners start the ordinary suites with a 3600 s access token and an 86400 s session, even if a previous interrupted run left shorter values in the test settings file. The PostgreSQL runner restarts the server with short sessions only for the final WebSocket expiry and session security suites (20 s and 75 s by default, configurable via `-JwtLifetime` and `-SessionLifetime`). Both runners restore the test settings file as it was before the run.
+The ordinary suites run with a 3600 s access token and an 86400 s session. These two run in a suite of their own, `suite-short-sessions.json`, on a server with a 20 s access token and a 75 s session (`sessions` of the suite file). `run-tests.mjs` passes the lifetimes to every script as `--jwt-lifetime` and `--session-lifetime`.
 
 - `ws-token-expiry.js`: an expired token is refused with 401 and a new subscription with code `Unauthorized`, while an established subscription lives on until its session ends; refresh keeps the session and rotates the refresh token once, also under concurrency; stop and start move the delivery to the new token; a sign-out ends the subscriptions; a refresh moves the end of the session, and at that end the subscription ends as `Unauthorized`. It takes about three minutes of real time.
 - `ws-session-security.js`: `Logout` naming the token of another user, an anonymous `Logout` or `RemoveSession`, `RemoveSession` and `GetSession` of the session of another user, and a forged token end or read nothing; each refusal has a positive control.
 
-`Run-CiTests.ps1` (Postgres) and `Run-CiTests-Sqlite.ps1` also fail the run if the server log (`server-stdout.log`/`server-stderr.log`, `server-sqlite-*.log` for SQLite) has a database error - see `ServerLogCheck.ps1`. A server can answer every request correctly while it loses data behind them; the log is the only place that shows it.
-
 ### Contracts under load (`contracts-load/`)
 
-Not part of the CI runners: a run takes from 30 minutes to over an hour and a database of its own. `contracts-load/Run-LoadTests.ps1` starts `PumaServerPgTest.exe` on the local PostgreSQL with the database `-DbName` (never the database of the test settings), points the test settings file at it for the run and restores the file afterwards.
+Not registered with CTest: a run takes from 30 minutes to over an hour and a database of its own. `contracts-load/Run-LoadTests.ps1` starts `PumaServerPgTest.exe` on the local PostgreSQL with the database `-DbName` (never the database of the test settings), points the test settings file at it for the run and restores the file afterwards.
 
 - **Measurements** (`seed.js`, `run.js`; ImtCore `Docs/Organizations/PeopleContractsPlan.ru.md`, 7.5): an empty database is seeded first - organization X with 100 000 members, half of them created by X, 50 000 contracts of X with organization B, 10 000 connected users. One row of each kind is made through the API; the rest are its copies made by SQL. `run.js` then measures the target times on warm requests (the median against the target) and the operations with 50 000 users of one contract, with a probe request that must keep answering meanwhile. Without `-SkipExplain` a second pass logs every plan with `auto_explain` (switched on for this database only) and fails on a scan of a big table. Reports: `contracts-load-report.json`, `contracts-load-explain.json`.
 - **Users of the creator** (`creator.js`, switch `-Creator`, a database without users): X creates users that are not its members through the API, copies them by SQL to `--users`, and makes one contract with each of them through the API (`CreateContract`, `AddContractAudience`, `SubmitContract`, `SignContract`, `--parallel` at a time), without a connection code. X adds its own users; a user of nobody and a user of another organization are refused. A created user sees its contract and accepts it without becoming a member. Report: `contracts-creator-report.json`.
@@ -1870,8 +1911,7 @@ node ws/ws-notification-center.js --http http://localhost:17788/Puma/graphql --e
 ```
 
 (add `--env-var su_password=...` / `--su-password ...` when su has another password, e.g. `1` after a restore from a
-ProLife backup). `Run-CiTests.ps1` runs both after the tenant suites, `Run-CiTests-Sqlite.ps1` runs the collection on
-SQLite.
+ProLife backup). `suite.json` runs both after the tenant suites, `suite-sqlite.json` runs the collection on SQLite.
 
 The collection (183 requests):
 
@@ -1921,10 +1961,9 @@ It is covered by a small Node runner that speaks the same protocol as the client
 ```
 
 It reuses this folder's environment file for `base_url` / `su_login` / `su_password`,
-and writes `junit-report-ws.xml` in the same format TeamCity already consumes.
+and writes a JUnit report.
 
-`Run-CiTests.ps1` runs it right after newman against the same live server, so no
-extra build step is needed. Standalone:
+`run-tests.mjs` runs it after the tenant collection against the same server. Standalone:
 
 ```
 npm install

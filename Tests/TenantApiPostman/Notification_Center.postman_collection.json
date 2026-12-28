@@ -105,8 +105,8 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"// A server that requires a setup token to create the superuser gets it from Run-CiTests.ps1",
-									"// (-SetupTokenPath, passed as the variable setup_token). Without it the input stays as it was.",
+									"// A server that requires a setup token to create the superuser gets it from run-tests.mjs",
+									"// (SETUP_TOKEN_PATH, passed as the variable setup_token). Without it the input stays as it was.",
 									"const setupToken = pm.variables.get('setup_token');",
 									"if (setupToken && !/^imt_stp_[A-Za-z0-9_-]{32}$/.test(setupToken)) {",
 									"  throw new Error('The variable setup_token does not hold a setup token');",
