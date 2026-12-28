@@ -1,7 +1,7 @@
 /**
 	The test servers of the suites: PumaServerPgTest on PostgreSQL and PumaServerSlTest on SQLite. Both are the TestServer
-	of the node test kit of ImtCore (Tests/NodeTestKit), with the session lifetimes of the suite in the settings of the
-	server and a check of its log for database errors.
+	of the node test kit of ImtCore (Tests/NodeTestKit), with the session lifetimes and the database of the suite in the
+	settings of the server and a check of its log for database errors.
 */
 
 import fs from 'node:fs';
@@ -32,6 +32,16 @@ const DATABASE_ERROR_PATTERN = /sqlError Occured|Database query failed|QPSQL: |U
 const EMPTY_SETTINGS = '<?xml version="1.0" encoding="UTF-8"?>\n'
 	+ '<Acf>\n<AcfHeader><VersionInfos><Version Id="0" Number="6435" Description="ACF"/></VersionInfos></AcfHeader>\n'
 	+ '<Parameters>\n</Parameters>\n</Acf>\n';
+
+
+function EscapeXml(text)
+{
+	return String(text)
+		.replaceAll('&', '&amp;')
+		.replaceAll('<', '&lt;')
+		.replaceAll('>', '&gt;')
+		.replaceAll('"', '&quot;');
+}
 
 
 class PumaTestServer extends TestServer
@@ -66,7 +76,7 @@ class PumaTestServer extends TestServer
 
 		await super.Prepare();
 
-		this.WriteSessionLifetimes();
+		this.WriteSettings();
 	}
 
 
@@ -104,27 +114,44 @@ class PumaTestServer extends TestServer
 	}
 
 
-	/** The server reads the lifetimes at its start. The other settings of the file, such as the database, stay as they are. */
-	WriteSessionLifetimes()
+	/**
+		The groups of parameters the run needs in the settings file: their ids and their contents. The other settings of the
+		file stay as they are.
+	*/
+	GetSettingsGroups()
 	{
 		const { accessTokenLifetime, sessionLifetime } = this.suite.server.sessions;
-		const sessions = '<Parameter Id="Sessions"><Parameters>'
-			+ `<Parameter Id="AccessTokenLifetime" Text="${accessTokenLifetime}"/>`
-			+ `<Parameter Id="SessionLifetime" Text="${sessionLifetime}"/>`
-			+ '</Parameters></Parameter>\n';
+		Log(`Sessions: access token ${accessTokenLifetime} s, session ${sessionLifetime} s`);
 
+		const retVal = {
+			Sessions: `<Parameter Id="AccessTokenLifetime" Text="${accessTokenLifetime}"/>`
+				+ `<Parameter Id="SessionLifetime" Text="${sessionLifetime}"/>`,
+		};
+
+		return retVal;
+	}
+
+
+	/** The server reads its settings at its start. */
+	WriteSettings()
+	{
 		const isExisting = fs.existsSync(this.SettingsPath);
-		const settings = isExisting ? fs.readFileSync(this.SettingsPath, 'utf8') : EMPTY_SETTINGS;
-		const otherSettings = settings.replace(/<Parameter Id="Sessions">[\s\S]*?<\/Parameters>\s*<\/Parameter>\s*/, '');
-		const endIndex = otherSettings.lastIndexOf('</Parameters>');
-		if (endIndex < 0){
-			throw new Error(`${this.SettingsPath} has no parameters`);
+		let settings = isExisting ? fs.readFileSync(this.SettingsPath, 'utf8') : EMPTY_SETTINGS;
+		for (const [id, parameters] of Object.entries(this.GetSettingsGroups())){
+			settings = settings.replace(new RegExp(`<Parameter Id="${id}">[\\s\\S]*?</Parameters>\\s*</Parameter>\\s*`), '');
+
+			const endIndex = settings.lastIndexOf('</Parameters>');
+			if (endIndex < 0){
+				throw new Error(`${this.SettingsPath} has no parameters`);
+			}
+
+			const group = `<Parameter Id="${id}"><Parameters>${parameters}</Parameters></Parameter>\n`;
+			settings = settings.slice(0, endIndex) + group + settings.slice(endIndex);
 		}
 
 		fs.mkdirSync(path.dirname(this.SettingsPath), { recursive: true });
 		fs.writeFileSync(this.SettingsBackupPath, isExisting ? fs.readFileSync(this.SettingsPath) : '');
-		fs.writeFileSync(this.SettingsPath, otherSettings.slice(0, endIndex) + sessions + otherSettings.slice(endIndex));
-		Log(`Sessions: access token ${accessTokenLifetime} s, session ${sessionLifetime} s`);
+		fs.writeFileSync(this.SettingsPath, settings);
 	}
 
 
@@ -175,6 +202,39 @@ class PumaTestServer extends TestServer
 
 class PostgresTestServer extends PumaTestServer
 {
+	/**
+		The name of the database in the settings file does not matter: the server gets the one of the suite for the run, so
+		a developer or an agent may use the test server on another database.
+	*/
+	ReadPersistedDatabaseSettings(spec, settingsFolder)
+	{
+		const { DatabaseName, ...retVal } = super.ReadPersistedDatabaseSettings(spec, settingsFolder);
+
+		return retVal;
+	}
+
+
+	/** The server connects to the database the runner has dropped, with the same credentials. */
+	GetSettingsGroups()
+	{
+		const { host, port, user, password, name } = this.databaseSettings;
+		const attributes = {
+			DatabasePath: '',
+			DatabaseConnectionFlags: 'noSecurity',
+			...this.ReadPersistedDatabaseSettings(this.suite.server, this.settingsFolder),
+			Id: this.suite.server.settings.persistedDatabase.parameterId,
+			Host: host,
+			Port: port,
+			DatabaseName: name,
+			UserName: user,
+			Password: password ?? '',
+		};
+		const attributesText = Object.entries(attributes).map(([attribute, value]) => `${attribute}="${EscapeXml(value)}"`).join(' ');
+
+		return { ...super.GetSettingsGroups(), Database: `<Parameter ${attributesText}/>` };
+	}
+
+
 	async CheckServerDatabase(databaseSettings)
 	{
 		await super.CheckServerDatabase(databaseSettings);

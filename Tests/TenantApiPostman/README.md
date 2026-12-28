@@ -26,7 +26,7 @@ ctest -L api --output-on-failure
 
 The first two use the same server, so CTest never runs them at once. The SQLite suite has ports of its own and may run next to them: `ctest -L api -j 2` takes about half the time. `ctest -L unit` runs the tests of the helpers.
 
-PostgreSQL is taken from `TEST_PG_HOST`, `TEST_PG_PORT`, `TEST_PG_USER` and `TEST_PG_PASSWORD`; a value that is not set comes from the settings file of the test server. The test server itself reads only its settings file and the defaults of its composition, so the two have to name the same PostgreSQL server. The run stops before the first test if the server did not create the test database there.
+PostgreSQL is taken from `TEST_PG_HOST`, `TEST_PG_PORT`, `TEST_PG_USER` and `TEST_PG_PASSWORD`; a value that is not set comes from the settings file of the test server. The runner writes them into that file for the run, always with the database `puma_test`, so the database named there before does not matter.
 
 A suite can also be run without CTest, here one step of it with the newest `PumaServerPgTest` under `Bin`:
 
@@ -40,7 +40,7 @@ node run-tests.mjs --step notification-center
 A run
 
 1. drops the test database `puma_test`, or removes the SQLite file;
-2. puts the session lifetimes of the suite (`sessions` of the suite file) into the settings file of the test server, and restores the file at the end. After a run that was killed, the next run restores it;
+2. puts the session lifetimes of the suite (`sessions` of the suite file) and the access to the test database into the settings file of the test server, and restores the file at the end. After a run that was killed, the next run restores it;
 3. starts the simulated SMTP server of ImtCore and the test server, and waits until the server has migrated its database;
 4. runs the `steps` of the suite file in their order. A failed step does not stop the run;
 5. stops the servers and fails if the log of the test server has a database error. A server can answer every request correctly while it loses data behind them, and the log is the only place that shows it.
