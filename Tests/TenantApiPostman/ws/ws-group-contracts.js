@@ -60,7 +60,17 @@ function verifyRenewalErrors(client, since, renewing){
 	}
 }
 
-async function expectRouting(contract, tenantId, changed, inbox, action, canReceiveChange = client => client.inGroup, renewing = new Set()){
+// The users of the groups are told of the change, in the organization and in their personal space: both list the contract.
+// Who may see the contracts of the organization is told of it always, also of a draft.
+function isAddressed(client){
+	return Boolean(client.inGroup || client.sameUserAs?.inGroup);
+}
+
+function isInformed(client){
+	return Boolean(isAddressed(client) || client.seesContracts);
+}
+
+async function expectRouting(contract, tenantId, changed, inbox, action, canReceiveChange = isInformed, renewing = new Set()){
 	const marks = markExpectingRenewal(renewing);
 	await action();
 	const contractId = contract.id;
@@ -150,7 +160,8 @@ async function expectMembershipOfferChange(contract, tenantId, target, receivesO
 		const since = marks.get(client);
 		verifyRenewalErrors(client, since, renewing);
 		const changes = payloads(client, CHANGE, since).filter(event => event.contractId === contract.id);
-		assert(changes.every(event => activeMembers.has(client) && event.tenantId === tenantId
+		const isToldOfChange = activeMembers.has(client) || activeMembers.has(client.sameUserAs) || client.seesContracts;
+		assert(changes.every(event => isToldOfChange && event.tenantId === tenantId
 			&& event.notificationType === 'ContractChanged'), client.role + ': unexpected membership-change routing');
 
 		const events = payloads(client, INBOX, since);
@@ -223,19 +234,21 @@ async function main(){
 		m1.inGroup = m2.inGroup = true;
 		const memberInY = await open('same user as first member but in Y', await select(first, y));
 		const memberPersonal = await open('same user as first member but in personal space', await select(first));
+		memberPersonal.sameUserAs = m1;
 		const renewing = new Set([m1, memberInY, memberPersonal]);
 		const outsiderInX = await open('member of unrelated group in X', await select(nonMember, x));
 		const ownerSessionX = await open('owner of X outside the groups', ownerToken);
+		ownerSessionX.seesContracts = true;
 		await open('owner of Y', otherOwnerToken);
 		const none = new Map();
 		const each = events => new Map([[m1, events], [m2, events]]);
 		const only = (client, events) => new Map([[client, events]]);
 
-		await test('The draft and its submission do not notify the groups', async () => {
-			await expectRouting(draft, x, false, none, () => create(draft, true));
-			await expectRouting(draft, x, false, none, () => submit(draft));
+		await test('The draft and its submission notify who may see the contracts, not the groups', async () => {
+			await expectRouting(draft, x, true, none, () => create(draft, true), client => client.seesContracts);
+			await expectRouting(draft, x, true, none, () => submit(draft), client => client.seesContracts);
 		});
-		await test('Signing sends one offer and one change only to group members in the tenant', async () => {
+		await test('Signing sends one offer to the group members in the tenant and one change to them and to who may see the contracts', async () => {
 			await expectRouting(draft, x, true, each(['Created']), async () => {
 				draft.revision = (await command('SignContract', draft, ownerToken, rev(draft))).revision;
 			});

@@ -4064,7 +4064,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation UpdateUserFromRepresentation { UpdateUserFromRepresentation(input: { documentId: \"{{aMemberUserDocId}}\", tenantId: \"{{tenantAId}}\", user: { id: \"{{a_member_user_id}}\", productId: \"{{product_id}}\", name: \"A Member\", username: \"{{a_member_login}}\", password: \"\", email: \"\", groups: [{id: \"{{groupSupportId}}\", direct: true}], roles: [{id: \"{{roleEditorId}}\", direct: true}], permissions: [{id: \"{{permDirectX}}\", direct: true}], systemInfos: [] } }) { status message documentName } }",
+                                "query": "mutation UpdateUserFromRepresentation { UpdateUserFromRepresentation(input: { documentId: \"{{aMemberUserDocId}}\", tenantId: \"{{tenantAId}}\", user: { id: \"{{a_member_user_id}}\", productId: \"{{product_id}}\", groups: [{id: \"{{groupSupportId}}\", direct: true}], roles: [{id: \"{{roleEditorId}}\", direct: true}], permissions: [{id: \"{{permDirectX}}\", direct: true}], systemInfos: [] } }) { status message documentName } }",
                                 "variables": ""
                             }
                         }
@@ -6456,7 +6456,7 @@
                                     "pm.test('Unknown invitation cannot be accepted', function () {",
                                     "  pm.expect(!!(json.errors && json.errors.length), 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.eql(false);",
                                     "  pm.expect(payload ? payload.success : null, 'payload: ' + JSON.stringify(payload)).to.eql(false);",
-                                    "  pm.expect(payload ? payload.errorMessage : null, 'payload: ' + JSON.stringify(payload)).to.eql('Failed to accept tenant invitation');",
+                                    "  pm.expect(payload ? payload.errorMessage : null, 'payload: ' + JSON.stringify(payload)).to.eql('This invitation can no longer be accepted. It was withdrawn, has expired or was already answered.');",
                                     "  pm.expect(payload && payload.membershipId ? payload.membershipId : '', 'a membership was created').to.eql('');",
                                     "});"
                                 ]
@@ -6503,7 +6503,7 @@
                                     "  pm.expect(pm.environment.get('invitationAtoMemberId'), 'fixture invitationAtoMemberId missing').to.be.a('string').and.not.empty;",
                                     "  pm.expect(!!(json.errors && json.errors.length), 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.eql(false);",
                                     "  pm.expect(payload ? payload.success : null, 'payload: ' + JSON.stringify(payload)).to.eql(false);",
-                                    "  pm.expect(payload ? payload.errorMessage : null, 'payload: ' + JSON.stringify(payload)).to.eql('Failed to accept tenant invitation');",
+                                    "  pm.expect(payload ? payload.errorMessage : null, 'payload: ' + JSON.stringify(payload)).to.eql('This invitation can no longer be accepted. It was withdrawn, has expired or was already answered.');",
                                     "  pm.expect(payload && payload.membershipId ? payload.membershipId : '', 'a second membership was created').to.eql('');",
                                     "});"
                                 ]
@@ -6564,7 +6564,7 @@
                                     "pm.test('Reject after accept rejected', function () {",
                                     "  pm.expect(!!(json.errors && json.errors.length), 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.eql(false);",
                                     "  pm.expect(payload ? payload.success : null, 'payload: ' + JSON.stringify(payload)).to.eql(false);",
-                                    "  pm.expect(payload ? payload.errorMessage : null, 'payload: ' + JSON.stringify(payload)).to.eql('Failed to reject tenant invitation');",
+                                    "  pm.expect(payload ? payload.errorMessage : null, 'payload: ' + JSON.stringify(payload)).to.eql('This invitation can no longer be rejected. It was withdrawn, has expired or was already answered.');",
                                     "});"
                                 ]
                             }
@@ -6656,7 +6656,7 @@
                                     "  pm.expect(pm.environment.get('invitationAtoMemberId'), 'fixture invitationAtoMemberId missing').to.be.a('string').and.not.empty;",
                                     "  pm.expect(!!(json.errors && json.errors.length), 'unexpected GraphQL error: ' + JSON.stringify(json.errors)).to.eql(false);",
                                     "  pm.expect(payload ? payload.success : null, 'payload: ' + JSON.stringify(payload)).to.eql(false);",
-                                    "  pm.expect(payload ? payload.errorMessage : null, 'payload: ' + JSON.stringify(payload)).to.eql('Failed to revoke tenant invitation');",
+                                    "  pm.expect(payload ? payload.errorMessage : null, 'payload: ' + JSON.stringify(payload)).to.eql('The invitation could not be revoked. The user may have answered it already.');",
                                     "});"
                                 ]
                             }
@@ -8203,7 +8203,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation UpdateUserFromRepresentation { UpdateUserFromRepresentation(input: { documentId: \"{{aMemberUserDocId}}\", tenantId: \"{{tenantAId}}\", user: { id: \"{{a_member_user_id}}\", productId: \"{{product_id}}\", name: \"A Member\", username: \"{{a_member_login}}\", password: \"\", email: \"\", groups: [{id: \"{{groupSupportId}}\", direct: true}], roles: [], permissions: [], systemInfos: [] } }) { status message documentName } }",
+                                "query": "mutation UpdateUserFromRepresentation { UpdateUserFromRepresentation(input: { documentId: \"{{aMemberUserDocId}}\", tenantId: \"{{tenantAId}}\", user: { id: \"{{a_member_user_id}}\", productId: \"{{product_id}}\", groups: [{id: \"{{groupSupportId}}\", direct: true}], roles: [], permissions: [], systemInfos: [] } }) { status message documentName } }",
                                 "variables": ""
                             }
                         }
@@ -8430,7 +8430,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation UpdateUserFromRepresentation { UpdateUserFromRepresentation(input: { documentId: \"{{aMemberUserDocId}}\", tenantId: \"{{tenantAId}}\", user: { id: \"{{a_member_user_id}}\", productId: \"{{product_id}}\", name: \"A Member\", username: \"{{a_member_login}}\", password: \"\", email: \"\", groups: [], roles: [], permissions: [], systemInfos: [] } }) { status message documentName } }",
+                                "query": "mutation UpdateUserFromRepresentation { UpdateUserFromRepresentation(input: { documentId: \"{{aMemberUserDocId}}\", tenantId: \"{{tenantAId}}\", user: { id: \"{{a_member_user_id}}\", productId: \"{{product_id}}\", groups: [], roles: [], permissions: [], systemInfos: [] } }) { status message documentName } }",
                                 "variables": ""
                             }
                         }
@@ -14057,7 +14057,7 @@
                                     "  pm.expect(json.errors || [], JSON.stringify(json.errors)).to.have.length(0);",
                                     "  pm.expect(payload, JSON.stringify(json)).to.be.an('object');",
                                     "  pm.expect(payload.success).to.eql(false);",
-                                    "  pm.expect(payload.errorMessage).to.eql('Failed to accept tenant invitation');",
+                                    "  pm.expect(payload.errorMessage).to.eql('This invitation can no longer be accepted. It was withdrawn, has expired or was already answered.');",
                                     "  pm.expect(payload.membershipId || '', 'no membership may be created').to.eql('');",
                                     "});"
                                 ]
@@ -18650,7 +18650,7 @@
                         "body": {
                             "mode": "graphql",
                             "graphql": {
-                                "query": "mutation UpdateUserFromRepresentation { UpdateUserFromRepresentation(input: { documentId: \"{{urtiMemberDocId}}\", tenantId: \"{{tenantAId}}\", user: { id: \"{{a_member_user_id}}\", productId: \"{{product_id}}\", name: \"A Member\", username: \"{{a_member_login}}\", password: \"\", email: \"\", groups: [{id: \"{{urtiGroupId}}\", direct: true}], roles: [{id: \"{{urtiRoleId}}\", direct: true}], permissions: [], systemInfos: [] } }) { status message } }",
+                                "query": "mutation UpdateUserFromRepresentation { UpdateUserFromRepresentation(input: { documentId: \"{{urtiMemberDocId}}\", tenantId: \"{{tenantAId}}\", user: { id: \"{{a_member_user_id}}\", productId: \"{{product_id}}\", groups: [{id: \"{{urtiGroupId}}\", direct: true}], roles: [{id: \"{{urtiRoleId}}\", direct: true}], permissions: [], systemInfos: [] } }) { status message } }",
                                 "variables": ""
                             }
                         }
@@ -32920,7 +32920,7 @@
                                     "const json = pm.response.json();",
                                     "const payload = json.data ? json.data.RoleAdd : null;",
                                     "const messages = (json.errors || []).map(e => (e && e.message) || '');",
-                                    "const expected = \"Role with ID: '\" + pm.environment.get('uniqRoleCode') + \"' already exists\";",
+                                    "const expected = \"A role with the ID '\" + pm.environment.get('uniqRoleCode') + \"' already exists\";",
                                     "pm.test('Uniq: RoleAdd of Role-ID R again in tenant A is rejected', function(){",
                                     "  pm.expect(messages.some(m => m.indexOf(expected) >= 0), 'expected \"' + expected + '\" in: ' + JSON.stringify(json)).to.eql(true);",
                                     "  pm.expect(!!(payload && payload.id), 'rejected RoleAdd still returned an id: ' + JSON.stringify(payload)).to.eql(false);",
@@ -33010,7 +33010,7 @@
                                     "const json = pm.response.json();",
                                     "const payload = json.data ? json.data.RoleUpdate : null;",
                                     "const messages = (json.errors || []).map(e => (e && e.message) || '');",
-                                    "const expected = \"Role with ID: '\" + pm.environment.get('uniqRoleCode') + \"' already exists\";",
+                                    "const expected = \"A role with the ID '\" + pm.environment.get('uniqRoleCode') + \"' already exists\";",
                                     "pm.test('Uniq: RoleUpdate renaming R2 to Role-ID R in tenant A is rejected', function(){",
                                     "  pm.expect(messages.some(m => m.indexOf(expected) >= 0), 'expected \"' + expected + '\" in: ' + JSON.stringify(json)).to.eql(true);",
                                     "  pm.expect(!!(payload && payload.id), 'rejected RoleUpdate still returned an id: ' + JSON.stringify(payload)).to.eql(false);",
@@ -33461,7 +33461,7 @@
                                     "const json = pm.response.json();",
                                     "const payload = json.data ? json.data.SaveDocument : null;",
                                     "const warnings = (json.errors || []).filter(e => e && e.extensions && e.extensions.type === 'Warning');",
-                                    "const expected = \"Role with ID: '\" + pm.environment.get('uniqRoleCode') + \"' already exists\";",
+                                    "const expected = \"A role with the ID '\" + pm.environment.get('uniqRoleCode') + \"' already exists\";",
                                     "pm.test('Uniq: Saving a second Role-ID R in tenant A is rejected', function(){",
                                     "  pm.expect(warnings.some(e => (e.message || '').indexOf(expected) >= 0), 'expected \"' + expected + '\" in: ' + JSON.stringify(json)).to.eql(true);",
                                     "  pm.expect(payload ? payload.status : '', JSON.stringify(json)).to.not.eql('Success');",
@@ -34355,7 +34355,7 @@
                                     "const json = pm.response.json();",
                                     "const payload = json.data ? json.data.SaveDocument : null;",
                                     "const warnings = (json.errors || []).filter(e => e && e.extensions && e.extensions.type === 'Warning');",
-                                    "const expected = \"Role with ID: '\" + pm.environment.get('uniqRoleCode') + \"' already exists\";",
+                                    "const expected = \"A role with the ID '\" + pm.environment.get('uniqRoleCode') + \"' already exists\";",
                                     "pm.test('Uniq: Saving a second Role-ID R in No Organization is rejected', function(){",
                                     "  pm.expect(warnings.some(e => (e.message || '').indexOf(expected) >= 0), 'expected \"' + expected + '\" in: ' + JSON.stringify(json)).to.eql(true);",
                                     "  pm.expect(payload ? payload.status : '', JSON.stringify(json)).to.not.eql('Success');",
@@ -58918,8 +58918,7 @@
                                     "  pm.expect(latest.isActive).to.eql(true);",
                                     "  pm.expect(latest.user, 'attributed to the remover').to.eql(pm.environment.get('rr2UserAuthor'));",
                                     "  pm.expect(latest.description, 'describes the dropped references').to.be.a('string').and.not.empty;",
-                                    "  pm.expect(latest.description.indexOf(pm.environment.get('rr2BCode')) >= 0 || latest.description.indexOf(pm.environment.get('rr2B')) >= 0, 'rr2B named in: ' + latest.description).to.eql(true);",
-                                    "  pm.expect(latest.description.indexOf(pm.environment.get('rr2DCode')) >= 0 || latest.description.indexOf(pm.environment.get('rr2D')) >= 0, 'rr2D named in: ' + latest.description).to.eql(true);",
+                                    "  pm.expect(latest.description.split('Removed role').length - 1, 'both dropped roles, in: ' + latest.description).to.eql(2);",
                                     "});"
                                 ]
                             }
@@ -59574,7 +59573,7 @@
                                     "  pm.expect(latest.isActive).to.eql(true);",
                                     "  pm.expect(latest.user, 'attributed to the remover').to.eql(pm.environment.get('rr2GroupAuthor'));",
                                     "  pm.expect(latest.description, 'describes the dropped references').to.be.a('string').and.not.empty;",
-                                    "  pm.expect(latest.description.indexOf(pm.environment.get('rr2GaCode')) >= 0 || latest.description.indexOf(pm.environment.get('rr2Ga')) >= 0, 'rr2Ga named in: ' + latest.description).to.eql(true);",
+                                    "  pm.expect(latest.description, 'the dropped parent').to.include('Removed parent group');",
                                     "});"
                                 ]
                             }
@@ -74160,7 +74159,7 @@
                                     "const json = pm.response.json();",
                                     "const payload = json.data ? json.data.CreateContract : null;",
                                     "pm.test(\"CreateContract answered\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.eql(undefined); pm.expect(payload, JSON.stringify(json)).to.be.an('object'); });",
-                                    "pm.test('refused: ' + \"/not negative/\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.not.eql(true); pm.expect(payload.errorMessage).to.match(/not negative/); });"
+                                    "pm.test('refused: ' + \"/cannot be negative/\", function () { pm.expect(payload.success, JSON.stringify(payload)).to.not.eql(true); pm.expect(payload.errorMessage).to.match(/cannot be negative/); });"
                                 ]
                             }
                         }

@@ -150,7 +150,8 @@ function framesSince(p, commandId, mark) {
 }
 
 // Performs the action and requires the routing described by the expectation:
-// each recipient gets exactly one notification carrying every expected field,
+// each recipient gets exactly one notification carrying every expected field
+// (the answer to an invitation is told to the other sessions of the answering user too, they stop showing it),
 // every other session gets nothing at all on that channel. The expectation may be
 // a function of what the action returned, for ids the server only now assigned.
 async function expectRouting(commandId, expectation, recipients, action) {
@@ -296,9 +297,9 @@ async function main() {
 		inviteeInvitationId = payload.invitationId;
 	});
 
-	await test('an accepted invitation is reported to the user who sent it only', async () => {
+	await test('an accepted invitation is reported to the user who sent it and to the sessions of the invited user only', async () => {
 		requires(inviteeInvitationId, 'the invitation sent by the admin');
-		await expectRouting(MEMBERSHIP, { notificationType: 'InvitationAccepted', tenantId: tenantA, userId: invitee.userId, membershipId: inviteeInvitationId }, [admin],
+		await expectRouting(MEMBERSHIP, { notificationType: 'InvitationAccepted', tenantId: tenantA, userId: invitee.userId, membershipId: inviteeInvitationId }, [admin, invitee],
 			() => act('AcceptTenantInvitation',
 				`mutation AcceptTenantInvitation { AcceptTenantInvitation(input: { invitationId: ${gqlString(inviteeInvitationId)} }) { membershipId success errorMessage } }`,
 				invitee.token));
@@ -315,9 +316,9 @@ async function main() {
 		outsiderInvitationId = payload.invitationId;
 	});
 
-	await test('a rejected invitation is reported to the user who sent it only', async () => {
+	await test('a rejected invitation is reported to the user who sent it and to the sessions of the invited user only', async () => {
 		requires(outsiderInvitationId, 'the invitation sent by the owner');
-		await expectRouting(MEMBERSHIP, { notificationType: 'InvitationRejected', tenantId: tenantA, userId: outsider.userId, membershipId: outsiderInvitationId }, [owner],
+		await expectRouting(MEMBERSHIP, { notificationType: 'InvitationRejected', tenantId: tenantA, userId: outsider.userId, membershipId: outsiderInvitationId }, [owner, outsider],
 			() => act('RejectTenantInvitation',
 				`mutation RejectTenantInvitation { RejectTenantInvitation(input: { invitationId: ${gqlString(outsiderInvitationId)} }) { success errorMessage } }`,
 				outsider.token));
@@ -545,7 +546,7 @@ async function main() {
 			() => act('CreateTenantInvitation',
 				`mutation CreateTenantInvitation { CreateTenantInvitation(input: { userId: ${gqlString(bystander.userId)},` +
 				` tenantId: ${gqlString(tenantC)} }) { invitationId errorMessage } }`, stranger.tenantToken))).invitationId;
-		await expectRouting(MEMBERSHIP, { notificationType: 'InvitationRejected', tenantId: tenantC, userId: bystander.userId, membershipId: invitationId }, [stranger],
+		await expectRouting(MEMBERSHIP, { notificationType: 'InvitationRejected', tenantId: tenantC, userId: bystander.userId, membershipId: invitationId }, [stranger, bystander, spy],
 			() => act('RejectTenantInvitation',
 				`mutation RejectTenantInvitation { RejectTenantInvitation(input: { invitationId: ${gqlString(invitationId)} }) { success errorMessage } }`,
 				bystander.token));
