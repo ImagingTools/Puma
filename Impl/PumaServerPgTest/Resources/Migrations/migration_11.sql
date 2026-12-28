@@ -27,7 +27,7 @@ BEGIN
 		CREATE INDEX "IX_TenantEntityBindings_TenantId" ON "TenantEntityBindings" ("TenantId");
 		CREATE INDEX "IX_TenantEntityBindings_EntityType_EntityId" ON "TenantEntityBindings" ("EntityType", "EntityId");
 		CREATE INDEX "IX_TenantEntityBindings_EntityId" ON "TenantEntityBindings" ("EntityId");
-	-- The tables made in June 2026 hold the IDs as UUIDs; the server makes the same change to them later
+	-- The tables made in June 2026 hold the IDs as UUIDs
 	ELSIF EXISTS (SELECT 1 FROM pg_attribute
 		WHERE attrelid = to_regclass('"TenantEntityBindings"') AND attname = 'EntityId' AND atttypid = 'uuid'::regtype) THEN
 		ALTER TABLE "TenantEntityBindings"
