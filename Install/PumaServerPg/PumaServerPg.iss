@@ -9,6 +9,7 @@
 #define BasePath GetEnv('PUMA_BUILD_DIR')
 
 [Setup]
+#include "..\Signing.iss"
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 ;AppVerName={#MyAppName} {#MyAppVersion}
@@ -36,9 +37,9 @@ Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
     
 [Files]
-Source: "{#BasePath}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#BasePath}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion {#SignFlags}
 Source: "{#BasePath}\*"; Excludes: "*.exe,*.manifest,*.arp,*.pdb";  DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BasePath}\PumaServerConfigurator.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#BasePath}\PumaServerConfigurator.exe"; DestDir: "{app}"; Flags: ignoreversion {#SignFlags}
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
