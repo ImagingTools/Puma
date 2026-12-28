@@ -27,6 +27,16 @@ BEGIN
 		CREATE INDEX "IX_TenantEntityBindings_TenantId" ON "TenantEntityBindings" ("TenantId");
 		CREATE INDEX "IX_TenantEntityBindings_EntityType_EntityId" ON "TenantEntityBindings" ("EntityType", "EntityId");
 		CREATE INDEX "IX_TenantEntityBindings_EntityId" ON "TenantEntityBindings" ("EntityId");
+	-- The tables made in June 2026 hold the IDs as UUIDs; the server makes the same change to them later
+	ELSIF EXISTS (SELECT 1 FROM pg_attribute
+		WHERE attrelid = to_regclass('"TenantEntityBindings"') AND attname = 'EntityId' AND atttypid = 'uuid'::regtype) THEN
+		ALTER TABLE "TenantEntityBindings"
+			DROP CONSTRAINT IF EXISTS "FK_TenantEntityBindings_TenantId",
+			ALTER COLUMN "Id" DROP DEFAULT,
+			ALTER COLUMN "Id" TYPE TEXT,
+			ALTER COLUMN "TenantId" TYPE TEXT,
+			ALTER COLUMN "EntityId" TYPE TEXT,
+			ALTER COLUMN "CreatedByUserId" TYPE TEXT;
 	END IF;
 
 	-- The type of the tenant is left to its default, an organization: an older table gets the column from the server
