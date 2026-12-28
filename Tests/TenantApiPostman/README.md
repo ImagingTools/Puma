@@ -39,11 +39,12 @@ node run-tests.mjs --step notification-center
 
 A run
 
-1. drops the test database `puma_test`, or removes the SQLite file;
-2. puts the session lifetimes of the suite (`sessions` of the suite file) and the access to the test database into the settings file of the test server, and restores the file at the end. After a run that was killed, the next run restores it;
-3. starts the simulated SMTP server of ImtCore and the test server, and waits until the server has migrated its database;
-4. runs the `steps` of the suite file in their order. A failed step does not stop the run;
-5. stops the servers and fails if the log of the test server has a database error. A server can answer every request correctly while it loses data behind them, and the log is the only place that shows it.
+1. takes the lock of `PumaServerPgTest` on Windows, which the tests of ProLife take too: a second run on the same machine stops with "Another Puma or ProLife suite owns this host";
+2. drops the test database `puma_test`, or removes the SQLite file;
+3. puts the session lifetimes of the suite (`sessions` of the suite file) and the access to the test database into the settings file of the test server, and restores the file at the end. After a run that was killed, the next run restores it;
+4. starts the simulated SMTP server of ImtCore and the test server, and waits until the server has migrated its database;
+5. runs the `steps` of the suite file in their order. A failed step does not stop the run;
+6. stops the servers and fails if the log of the test server has a database error. A server can answer every request correctly while it loses data behind them, and the log is the only place that shows it.
 
 A collection fails too if a request was skipped or has no assertion, and a script if it ran fewer cases than `minimumTests` of its step. Raise that number together with new cases.
 

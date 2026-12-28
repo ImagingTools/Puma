@@ -4,6 +4,7 @@
 	settings of the server and a check of its log for database errors.
 */
 
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -200,8 +201,93 @@ class PumaTestServer extends TestServer
 }
 
 
+/**
+	The lock of the API tests of Puma and ProLife on one Windows machine: both use the same PumaServerPgTest, its settings
+	and its database, so only one run may have them. The lock is the one of Enter-TestServerLock (PumaTestKit/TestStages.ps1),
+	held by a PowerShell process until its input ends. The end of this process ends the input too, so a killed run leaves no
+	lock.
+*/
+class TestServerLock
+{
+	constructor(suiteRoot)
+	{
+		this.scriptPath = path.resolve(suiteRoot, '..', 'PumaTestKit', 'TestStages.ps1');
+		this.holderProcess = null;
+	}
+
+
+	async Enter()
+	{
+		const script = `$ErrorActionPreference = 'Stop'; . '${this.scriptPath.replaceAll("'", "''")}'; `
+			+ "try { $lock = Enter-TestServerLock } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }; "
+			+ "'entered'; [void][Console]::In.ReadLine(); $lock.ReleaseMutex()";
+		const holderProcess = spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script], { stdio: 'pipe' });
+
+		const errors = [];
+		holderProcess.stderr.on('data', (data) => errors.push(data));
+		const isEntered = await new Promise((resolve, reject) => {
+			holderProcess.stdout.once('data', () => resolve(true));
+			holderProcess.once('close', () => resolve(false));
+			holderProcess.once('error', reject);
+		});
+		if (!isEntered){
+			throw new Error(Buffer.concat(errors).toString().trim() || 'The lock of the test server could not be taken');
+		}
+
+		this.holderProcess = holderProcess;
+	}
+
+
+	async Leave()
+	{
+		if (this.holderProcess === null){
+			return;
+		}
+
+		const closed = new Promise((resolve) => this.holderProcess.once('close', resolve));
+		this.holderProcess.stdin.end();
+		await closed;
+
+		this.holderProcess = null;
+	}
+}
+
+
 class PostgresTestServer extends PumaTestServer
 {
+	constructor(suite, suiteRoot, options)
+	{
+		super(suite, suiteRoot, options);
+
+		this.lock = new TestServerLock(suiteRoot);
+	}
+
+
+	/** The lock is taken before anything else: the settings and the database may belong to another run until then. */
+	async Prepare()
+	{
+		if (process.platform === 'win32'){
+			await this.lock.Enter();
+		}
+
+		await super.Prepare();
+	}
+
+
+	async Finish()
+	{
+		await super.Finish();
+		await this.lock.Leave();
+	}
+
+
+	async Kill()
+	{
+		await super.Kill();
+		await this.lock.Leave();
+	}
+
+
 	/**
 		The name of the database in the settings file does not matter: the server gets the one of the suite for the run, so
 		a developer or an agent may use the test server on another database.
