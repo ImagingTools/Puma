@@ -224,14 +224,14 @@ Puma handles authentication and authorization, so security is paramount:
 
 ### Running Tests
 
-Run the shared test helpers from the repository root with Node.js.
+The tests are registered with CTest. Run them from the build folder:
 
 ```bash
-npm ci --prefix Tests/TenantApiPostman
-node --test Tests/PumaTestKit/runtime.test.js Tests/TenantApiPostman/ws/subscription-session.test.js
+ctest -L unit --output-on-failure
+ctest -L api --output-on-failure
 ```
 
-For integration tests, follow the [Tenant API instructions](Tests/TenantApiPostman/README.md).
+The `unit` tests check the helpers of the API suites. The `api` tests need PostgreSQL and Node.js, see the [Tenant API instructions](Tests/TenantApiPostman/README.md#run-the-tests).
 
 ### Test Coverage
 

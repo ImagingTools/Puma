@@ -23,14 +23,14 @@ Assert-Rejected { Invoke-TestPair 'cleanup' @('-e','setTimeout(()=>{},60000)') {
 
 $matrix = Join-Path $PSScriptRoot 'CiMatrix.ps1'
 $plan = & $matrix -Action Plan | ConvertFrom-Json
-if ($plan.Count -ne 5) { throw 'Unexpected CI plan' }
+if ($plan.Count -ne 3) { throw 'Unexpected CI plan' }
 $dir = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
 $null = [IO.Directory]::CreateDirectory($dir)
 try {
     $verify = { & $matrix -Action Verify -Results $dir -RunId 'sample' }
-    Assert-Rejected $verify 'Puma-Standard.json'
-    $file = Join-Path $dir 'Puma-Standard.json'
-    $result = @{ job='Puma-Standard'; runId='previous'; success=$true; counts=@{} }
+    Assert-Rejected $verify 'ProLife-Standard.json'
+    $file = Join-Path $dir 'ProLife-Standard.json'
+    $result = @{ job='ProLife-Standard'; runId='previous'; success=$true; counts=@{} }
     $result | ConvertTo-Json | Set-Content $file
     Assert-Rejected $verify 'stale'
     $result.runId = 'sample'

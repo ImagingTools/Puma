@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later OR GPL-2.0-or-later OR GPL-3.0-or-later OR LicenseRef-ImtCore-Commercial
 // The access token of a session expires while its client is subscribed: requests, subscriptions, refresh, sign-out and the end of the session.
-// The server runs with short sessions (Run-CiTests.ps1 puts them into its settings): --jwt-lifetime and --session-lifetime name them.
+// The server runs with short sessions (suite-short-sessions.json, run-tests.mjs puts them into its settings): --jwt-lifetime and --session-lifetime name them.
 const crypto = require('crypto');
 const lib = require('./ws-lib.js');
 const { SubscriptionSession, gqlString, notificationOf, assert, jwtClaim, delay, test, runSuite } = lib;

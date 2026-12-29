@@ -144,7 +144,7 @@ Puma/
 
 ## Testing
 
-See the [Tenant API test instructions](Tests/TenantApiPostman/README.md).
+The tests are registered with CTest, see [Running tests](CONTRIBUTING.md#running-tests) and the [Tenant API test instructions](Tests/TenantApiPostman/README.md#run-the-tests).
 
 ## License
 

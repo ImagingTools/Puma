@@ -1,0 +1,66 @@
+{
+	"name": "short-sessions",
+	"server": {
+		"name": "PumaServerPgTest",
+		"binSearchFolders": ["../../Bin"],
+		"arguments": {
+			"win32": [],
+			"default": ["-platform", "offscreen"]
+		},
+		"ports": {
+			"http": 17788,
+			"webSocket": 18788
+		},
+		"settings": {
+			"company": "ImagingTools",
+			"product": "Puma",
+			"file": "Puma Server/PumaServerPgTestSettings.xml",
+			"persistedDatabase": {
+				"file": "Puma Server/PumaServerPgTestSettings.xml",
+				"parameterId": "DatabaseAccessSettings"
+			},
+			"runFiles": ["Puma Server/PumaServerPgTestLog.txt"],
+			"logFiles": ["Puma Server/PumaServerPgTestLog.txt"]
+		},
+		"sessions": {
+			"accessTokenLifetime": 20,
+			"sessionLifetime": 75
+		},
+		"readiness": {
+			"path": "/Puma/graphql",
+			"body": {
+				"query": "query GetApplicationInfo { GetApplicationInfo { applicationId } }"
+			},
+			"timeoutSeconds": 120
+		}
+	},
+	"database": {
+		"type": "postgresql",
+		"name": "puma_test",
+		"maintenanceName": "postgres",
+		"environmentPrefix": "TEST_PG",
+		"compositionDefaults": {
+			"host": "localhost",
+			"port": 5432,
+			"user": "postgres"
+		}
+	},
+	"sims": [
+		{
+			"name": "sim-smtp",
+			"kit": "sim-smtp.mjs",
+			"port": 17797,
+			"otherPorts": {
+				"smtp": 17796
+			}
+		}
+	],
+	"newman": {
+		"environment": "Tenant_System_Full.postman_environment.json"
+	},
+	"steps": [
+		{ "name": "bootstrap", "collection": "Tenant_System_Full.postman_collection.json", "folder": "00 System bootstrap" },
+		{ "name": "ws-token-expiry", "script": "ws/ws-token-expiry.js", "minimumTests": 16 },
+		{ "name": "ws-session-security", "script": "ws/ws-session-security.js", "minimumTests": 7 }
+	]
+}
