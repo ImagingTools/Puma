@@ -146,6 +146,9 @@
                     <AttributeInfo Id="VersionInfo" Type="Reference" ExportId="VersionInfo">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="StandardRoleManager" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="TenantController/StandardRoleManager"/>
+                    </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
         </Element>
@@ -849,6 +852,9 @@
                     </AttributeInfo>
                     <AttributeInfo Id="VersionInfo" Type="Reference" ExportId="VersionInfo">
                         <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="StandardRoleManager" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="TenantController/StandardRoleManager"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
