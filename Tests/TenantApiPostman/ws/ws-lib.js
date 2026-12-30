@@ -52,12 +52,11 @@ const frameTimeoutMs = Number(args.timeout || 15000);
 const controlCheckTimeoutMs = Number(args.controlTimeout || 45000);
 // Legacy batch grace exported for callers; acceptance itself always requires start_ack.
 const registrationGraceMs = Number(args['grace'] || 2500);
-// The WS listener is a separate port from HTTP (PumaServerPgTest.acc: HttpPort 17788,
-// WebSocketPort 18788). Derive it by convention, override with --ws when it differs.
+// The server takes HTTP and WebSocket on one port (PumaServerPgTest.acc). Override with --ws for a server with two ports.
 function deriveWsUrl(httpEndpoint) {
 	const u = new URL(httpEndpoint);
 	const httpPort = Number(u.port || (u.protocol === 'https:' ? 443 : 80));
-	const wsPort = process.env.WS_TEST_WS_PORT || (httpPort + 1000);
+	const wsPort = process.env.WS_TEST_WS_PORT || httpPort;
 	const scheme = u.protocol === 'https:' ? 'wss:' : 'ws:';
 	return `${scheme}//${u.hostname}:${wsPort}`;
 }

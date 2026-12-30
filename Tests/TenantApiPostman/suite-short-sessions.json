@@ -9,7 +9,7 @@
 		},
 		"ports": {
 			"http": 17788,
-			"webSocket": 18788
+			"webSocket": 17788
 		},
 		"settings": {
 			"company": "ImagingTools",

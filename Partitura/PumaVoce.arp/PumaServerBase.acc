@@ -21,7 +21,7 @@
                         </Data>
                     </AttributeInfo>
                     <AttributeInfo Id="RequestManager" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="WebSocketServerFramework"/>
+                        <Data IsEnabled="true" Value="BeastServerFramework"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -129,7 +129,7 @@
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="RequestManager" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="WebSocketServerFramework"/>
+                        <Data IsEnabled="true" Value="BeastServerFramework"/>
                     </AttributeInfo>
                     <AttributeInfo Id="SnapshotRepository" Type="Reference" ExportId="SnapshotRepository">
                         <Data IsEnabled="false"/>
@@ -149,10 +149,42 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
-        <Element Id="HttpServerFramework" PackageId="ImtHttpServerVoce" ComponentId="HttpServerFramework">
+        <Element Id="BeastServerFramework" PackageId="ImtHttpServerVoce" ComponentId="BeastServerFramework">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
+                    <AttributeInfo Id="AccessModels" Type="Reference[]" ExportId="AccessModels">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="AuthenticationManager" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="AuthenticationManager"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="DenyAnonymousSubscriptions" Type="Boolean" ExportId="">
+                        <Data IsEnabled="true" Value="true"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="DenyUndeclaredUserSubscriptions" Type="Boolean" ExportId="">
+                        <Data IsEnabled="true" Value="true"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="GqlSubscriberControllers" Type="Reference[]" ExportId="">
+                        <Data IsEnabled="true">
+                            <Values>
+                                <Value>AccessChangePublisher</Value>
+                                <Value>Subscriptions</Value>
+                                <Value>TenantController</Value>
+                                <Value>UserGroupCollectionDocumentService</Value>
+                                <Value>UserCollectionDocumentService</Value>
+                                <Value>RoleCollectionDocumentService</Value>
+                                <Value>ConnectedProductCatalog</Value>
+                                <Value>NotificationCenter</Value>
+                            </Values>
+                        </Data>
+                    </AttributeInfo>
                     <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MaxCheckInterval" Type="Integer" ExportId="MaxCheckInterval">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="OrganizationModel" Type="Reference" ExportId="TenantRepository">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="RequestHandler" Type="Factory" ExportId="">
@@ -170,6 +202,9 @@
                     <AttributeInfo Id="ServerInterface" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/ServerConnectionInterface"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="ServerTokenReceiver" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ConnectedProductCatalog"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="SslConfiguration" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/FileBasedSslConfiguration"/>
                     </AttributeInfo>
@@ -181,6 +216,9 @@
                     </AttributeInfo>
                     <AttributeInfo Id="TrustedProxiesParam" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/TrustedProxies"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="UserModel" Type="Reference" ExportId="UserRepository">
+                        <Data IsEnabled="false"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -287,7 +325,7 @@
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="RequestManager" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="WebSocketServerFramework"/>
+                        <Data IsEnabled="true" Value="BeastServerFramework"/>
                     </AttributeInfo>
                     <AttributeInfo Id="TenantMembershipManager" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="TenantController/TenantMembershipManager"/>
@@ -557,7 +595,7 @@
                         <Data IsEnabled="true" Value="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="DefaultWebSocketPort" Type="Integer" ExportId="WebSocketPort">
-                        <Data IsEnabled="true" Value="8788"/>
+                        <Data IsEnabled="true" Value="7788"/>
                     </AttributeInfo>
                     <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
                         <Data IsEnabled="false"/>
@@ -581,7 +619,7 @@
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="RequestManager" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="WebSocketServerFramework"/>
+                        <Data IsEnabled="true" Value="BeastServerFramework"/>
                     </AttributeInfo>
                     <AttributeInfo Id="RoleRepository" Type="Reference" ExportId="RoleRepository">
                         <Data IsEnabled="false"/>
@@ -686,7 +724,7 @@
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="RequestManager" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="WebSocketServerFramework"/>
+                        <Data IsEnabled="true" Value="BeastServerFramework"/>
                     </AttributeInfo>
                     <AttributeInfo Id="RoleRepository" Type="Reference" ExportId="RoleRepository">
                         <Data IsEnabled="false"/>
@@ -740,7 +778,7 @@
                         <Data IsEnabled="true" Value="NotificationCenter/NotificationSender"/>
                     </AttributeInfo>
                     <AttributeInfo Id="RequestManager" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="WebSocketServerFramework"/>
+                        <Data IsEnabled="true" Value="BeastServerFramework"/>
                     </AttributeInfo>
                     <AttributeInfo Id="ServerTokenReceiver" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="ConnectedProductCatalog"/>
@@ -821,7 +859,7 @@
                         <Data IsEnabled="true" Value="PumaHandlers/PasswordPolicy"/>
                     </AttributeInfo>
                     <AttributeInfo Id="RequestManager" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="WebSocketServerFramework"/>
+                        <Data IsEnabled="true" Value="BeastServerFramework"/>
                     </AttributeInfo>
                     <AttributeInfo Id="RoleInfoProvider" Type="Reference" ExportId="RoleInfoProvider">
                         <Data IsEnabled="false"/>
@@ -860,7 +898,7 @@
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="RequestManager" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="WebSocketServerFramework"/>
+                        <Data IsEnabled="true" Value="BeastServerFramework"/>
                     </AttributeInfo>
                     <AttributeInfo Id="RoleRepository" Type="Reference" ExportId="RoleRepository">
                         <Data IsEnabled="false"/>
@@ -913,77 +951,6 @@
         <Element Id="UserVerificationRepository" PackageId="ImtAuthVoce" ComponentId="UserVerificationRepository">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap/>
-            </Data>
-        </Element>
-        <Element Id="WebSocketServerFramework" PackageId="ImtHttpServerVoce" ComponentId="WebSocketServerFramework">
-            <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap>
-                    <AttributeInfo Id="AuthenticationManager" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="AuthenticationManager"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="DenyAnonymousSubscriptions" Type="Boolean" ExportId="">
-                        <Data IsEnabled="true" Value="true"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="DenyUndeclaredUserSubscriptions" Type="Boolean" ExportId="">
-                        <Data IsEnabled="true" Value="true"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="GqlSubscriberControllers" Type="Reference[]" ExportId="">
-                        <Data IsEnabled="true">
-                            <Values>
-                                <Value>AccessChangePublisher</Value>
-                                <Value>Subscriptions</Value>
-                                <Value>TenantController</Value>
-                                <Value>UserGroupCollectionDocumentService</Value>
-                                <Value>UserCollectionDocumentService</Value>
-                                <Value>RoleCollectionDocumentService</Value>
-                                <Value>ConnectedProductCatalog</Value>
-                                <Value>NotificationCenter</Value>
-                            </Values>
-                        </Data>
-                    </AttributeInfo>
-                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
-                        <Data IsEnabled="false"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="RequestHandler" Type="Factory" ExportId="">
-                        <Data IsEnabled="true" Value="PumaHandlers"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="RequestRateLimitEnabledParam" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="PumaSettings/RequestRateLimitEnabled"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="RequestRateLimitExemptClientsParam" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="PumaSettings/RequestRateLimitExemptClients"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="SslConfiguration" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="PumaSettings/FileBasedSslConfiguration"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="ThreadsLimit" Type="Integer" ExportId="">
-                        <Data IsEnabled="true" Value="100"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="AccessModels" Type="Reference[]" ExportId="AccessModels">
-                        <Data IsEnabled="false"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="ServerTokenReceiver" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="ConnectedProductCatalog"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="UserModel" Type="Reference" ExportId="UserRepository">
-                        <Data IsEnabled="false"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="OrganizationModel" Type="Reference" ExportId="TenantRepository">
-                        <Data IsEnabled="false"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="MaxCheckInterval" Type="Integer" ExportId="MaxCheckInterval">
-                        <Data IsEnabled="false"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="PumaSettings/TracingConfiguration"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="TrustedProxiesParam" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="PumaSettings/TrustedProxies"/>
-                    </AttributeInfo>
-                    <AttributeInfo Id="WebServerConnectionInterface" Type="Reference" ExportId="">
-                        <Data IsEnabled="true" Value="PumaSettings/ServerConnectionInterface"/>
-                    </AttributeInfo>
-                </AttributeInfoMap>
             </Data>
         </Element>
     </ElementsList>
@@ -1177,7 +1144,7 @@
     </EmbeddedRegistriesList>
     <ExportedInterfaces>
         <Interface InterfaceId="imtlic::IProductInfo" ComponentId="PermissionTree"/>
-        <Interface InterfaceId="istd::IPolymorphic" ComponentId="HttpServerFramework"/>
+        <Interface InterfaceId="istd::IPolymorphic" ComponentId="BeastServerFramework"/>
     </ExportedInterfaces>
     <ExportedComponents>
         <Component ExportedId="AutoPersistence" ComponentId="PumaSettings/AutoPersistence"/>
@@ -1187,7 +1154,7 @@
         <Component ExportedId="PersonalAccessTokenManager" ComponentId="PersonalAccessTokenController/PersonalAccessTokenManager"/>
         <Component ExportedId="TenantNotificationPublisher" ComponentId="TenantController/TenantNotificationPublisher"/>
         <Component ExportedId="TracingConfiguration" ComponentId="PumaSettings/TracingConfiguration"/>
-        <Component ExportedId="WebSocketServerFramework" ComponentId="WebSocketServerFramework"/>
+        <Component ExportedId="WebSocketServerFramework" ComponentId="BeastServerFramework"/>
         <Component ExportedId="ContractNotificationPublisher" ComponentId="TenantController/ContractNotificationPublisher"/>
     </ExportedComponents>
 </Acf>

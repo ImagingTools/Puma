@@ -206,7 +206,7 @@
                         <Data IsEnabled="true" Value="VersionInfo"/>
                     </AttributeInfo>
                     <AttributeInfo Id="WebSocketPort" Type="Integer" ExportId="">
-                        <Data IsEnabled="true" Value="18789"/>
+                        <Data IsEnabled="true" Value="17789"/>
                     </AttributeInfo>
                     <AttributeInfo Id="ContractPartyRecordRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteContractPartyRecordRepository"/>
