@@ -14,6 +14,7 @@ feasible, free of charge and separate from feature releases. The supported versi
 
 - A password can no longer be guessed through `ChangePassword`: a wrong old password counts for the account lockout and is in
   the security audit, a locked account is refused.
+- A password change with the old password asks a user with a second factor for its code, unless he is signed in.
 - Passwords set by an administrator for another user are temporary: they must be changed at the first sign-in, within 7 days.
   **Upgrade:** scripts and products that create a user and sign in as this user at once change the password first, or the
   setting is switched off. See [PasswordPolicy.md](PasswordPolicy.md).

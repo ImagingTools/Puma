@@ -99,5 +99,49 @@
         <source>Servers</source>
         <translation>Серверлер</translation>
     </message>
+    <message>
+        <source>Require a special character</source>
+        <translation>Арнайы таңбаны талап ету</translation>
+    </message>
+    <message>
+        <source>Temporary passwords from administrators</source>
+        <translation>Әкімшілер берген уақытша құпия сөздер</translation>
+    </message>
+    <message>
+        <source>Lifetime of a temporary password (days)</source>
+        <translation>Уақытша құпия сөздің жарамдылық мерзімі (күн)</translation>
+    </message>
+    <message>
+        <source>Security Alerts</source>
+        <translation>Қауіпсіздік хабарламалары</translation>
+    </message>
+    <message>
+        <source>Security officer e-mail</source>
+        <translation>Қауіпсіздік маманының e-mail мекенжайы</translation>
+    </message>
+    <message>
+        <source>Report frequent sign-ins from</source>
+        <translation>Жиі кірулер туралы хабарлау шегі</translation>
+    </message>
+    <message>
+        <source>A new password must have at least one character that is neither a letter nor a digit nor a space</source>
+        <translation>Жаңа құпия сөзде әріп, цифр немесе бос орын болып табылмайтын кемінде бір таңба болуы керек</translation>
+    </message>
+    <message>
+        <source>A password an administrator sets for another user must be changed at the first sign-in</source>
+        <translation>Әкімші басқа пайдаланушыға берген құпия сөзді бірінші рет кіргенде өзгерту керек</translation>
+    </message>
+    <message>
+        <source>Days a temporary password can be used (0-365, 0 = unlimited); then an administrator has to set a new one</source>
+        <translation>Уақытша құпия сөз жарамды күндер саны (0-365, 0 = шектеусіз); содан кейін әкімші жаңасын беруі керек</translation>
+    </message>
+    <message>
+        <source>E-mail addresses of the security officers, separated by commas; they are told about accounts locked after wrong passwords, unusually frequent sign-ins and stolen tokens. Empty: no letters. Needs the SMTP server</source>
+        <translation>Қауіпсіздік мамандарының үтірмен бөлінген e-mail мекенжайлары; оларға қате құпия сөздерден кейін құлыпталған есептік жазбалар, әдеттен тыс жиі кірулер және ұрланған токендер туралы хабарланады. Бос болса: хат жіберілмейді. SMTP сервері қажет</translation>
+    </message>
+    <message>
+        <source>Successful sign-ins of one account within 10 minutes that are reported (0 = off)</source>
+        <translation>10 минут ішінде бір есептік жазбаның хабарланатын сәтті кірулер саны (0 = өшірулі)</translation>
+    </message>
 </context>
 </TS>

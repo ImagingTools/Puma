@@ -358,6 +358,9 @@
                     <AttributeInfo Id="MaxPasswordAgeParam" Type="Reference" ExportId="MaxPasswordAgeParam">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="MfaManager" Type="Reference" ExportId="MfaManager">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="MembershipCollection" Type="Reference" ExportId="MembershipCollection">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
@@ -622,6 +625,9 @@
                                     <Data IsEnabled="false"/>
                                 </AttributeInfo>
                                 <AttributeInfo Id="MaxPasswordAgeParam" Type="Reference" ExportId="MaxPasswordAgeParam">
+                                    <Data IsEnabled="false"/>
+                                </AttributeInfo>
+                                <AttributeInfo Id="MfaManager" Type="Reference" ExportId="MfaManager">
                                     <Data IsEnabled="false"/>
                                 </AttributeInfo>
                                 <AttributeInfo Id="MembershipCollection" Type="Reference" ExportId="MembershipCollection">

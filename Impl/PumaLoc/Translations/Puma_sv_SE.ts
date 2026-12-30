@@ -99,5 +99,49 @@
         <source>Servers</source>
         <translation>Servrar</translation>
     </message>
+    <message>
+        <source>Require a special character</source>
+        <translation>Kräv ett specialtecken</translation>
+    </message>
+    <message>
+        <source>Temporary passwords from administrators</source>
+        <translation>Tillfälliga lösenord från administratörer</translation>
+    </message>
+    <message>
+        <source>Lifetime of a temporary password (days)</source>
+        <translation>Giltighetstid för ett tillfälligt lösenord (dagar)</translation>
+    </message>
+    <message>
+        <source>Security Alerts</source>
+        <translation>Säkerhetsmeddelanden</translation>
+    </message>
+    <message>
+        <source>Security officer e-mail</source>
+        <translation>Säkerhetsansvarigs e-post</translation>
+    </message>
+    <message>
+        <source>Report frequent sign-ins from</source>
+        <translation>Rapportera täta inloggningar från</translation>
+    </message>
+    <message>
+        <source>A new password must have at least one character that is neither a letter nor a digit nor a space</source>
+        <translation>Ett nytt lösenord måste innehålla minst ett tecken som varken är en bokstav, en siffra eller ett mellanslag</translation>
+    </message>
+    <message>
+        <source>A password an administrator sets for another user must be changed at the first sign-in</source>
+        <translation>Ett lösenord som en administratör anger för en annan användare måste ändras vid den första inloggningen</translation>
+    </message>
+    <message>
+        <source>Days a temporary password can be used (0-365, 0 = unlimited); then an administrator has to set a new one</source>
+        <translation>Dagar ett tillfälligt lösenord kan användas (0-365, 0 = obegränsat); därefter måste en administratör ange ett nytt</translation>
+    </message>
+    <message>
+        <source>E-mail addresses of the security officers, separated by commas; they are told about accounts locked after wrong passwords, unusually frequent sign-ins and stolen tokens. Empty: no letters. Needs the SMTP server</source>
+        <translation>De säkerhetsansvarigas e-postadresser, avgränsade med kommatecken; de informeras om konton som låsts efter felaktiga lösenord, ovanligt täta inloggningar och stulna token. Tomt: inga meddelanden. Kräver SMTP-servern</translation>
+    </message>
+    <message>
+        <source>Successful sign-ins of one account within 10 minutes that are reported (0 = off)</source>
+        <translation>Antal lyckade inloggningar för ett konto inom 10 minuter som rapporteras (0 = av)</translation>
+    </message>
 </context>
 </TS>

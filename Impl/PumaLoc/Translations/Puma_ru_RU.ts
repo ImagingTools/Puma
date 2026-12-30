@@ -99,5 +99,49 @@
         <source>Servers</source>
         <translation>Серверы</translation>
     </message>
+    <message>
+        <source>Require a special character</source>
+        <translation>Требовать специальный символ</translation>
+    </message>
+    <message>
+        <source>Temporary passwords from administrators</source>
+        <translation>Временные пароли от администраторов</translation>
+    </message>
+    <message>
+        <source>Lifetime of a temporary password (days)</source>
+        <translation>Срок действия временного пароля (дни)</translation>
+    </message>
+    <message>
+        <source>Security Alerts</source>
+        <translation>Уведомления о безопасности</translation>
+    </message>
+    <message>
+        <source>Security officer e-mail</source>
+        <translation>E-mail специалиста по безопасности</translation>
+    </message>
+    <message>
+        <source>Report frequent sign-ins from</source>
+        <translation>Сообщать о частых входах начиная с</translation>
+    </message>
+    <message>
+        <source>A new password must have at least one character that is neither a letter nor a digit nor a space</source>
+        <translation>В новом пароле должен быть хотя бы один символ, который не является буквой, цифрой или пробелом</translation>
+    </message>
+    <message>
+        <source>A password an administrator sets for another user must be changed at the first sign-in</source>
+        <translation>Пароль, заданный администратором другому пользователю, нужно сменить при первом входе</translation>
+    </message>
+    <message>
+        <source>Days a temporary password can be used (0-365, 0 = unlimited); then an administrator has to set a new one</source>
+        <translation>Сколько дней действует временный пароль (0-365, 0 = без срока); затем администратор должен задать новый</translation>
+    </message>
+    <message>
+        <source>E-mail addresses of the security officers, separated by commas; they are told about accounts locked after wrong passwords, unusually frequent sign-ins and stolen tokens. Empty: no letters. Needs the SMTP server</source>
+        <translation>Адреса специалистов по безопасности через запятую; им сообщается об учётных записях, заблокированных после неверных паролей, о необычно частых входах и об украденных токенах. Пусто: писем нет. Нужен SMTP-сервер</translation>
+    </message>
+    <message>
+        <source>Successful sign-ins of one account within 10 minutes that are reported (0 = off)</source>
+        <translation>Число успешных входов одной учётной записи за 10 минут, о котором сообщается (0 = выключено)</translation>
+    </message>
 </context>
 </TS>
