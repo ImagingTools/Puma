@@ -430,6 +430,15 @@
                     <AttributeInfo Id="MinPasswordLengthParam" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/MinPasswordLength"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="RequireSpecialCharParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/RequireSpecialChar"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TemporaryAssignedPasswordsParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/TemporaryAssignedPasswords"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TemporaryPasswordLifetimeParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/TemporaryPasswordLifetime"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="PasswordHistoryDepthParam" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaSettings/PasswordHistoryDepth"/>
                     </AttributeInfo>
@@ -553,6 +562,12 @@
                     <AttributeInfo Id="DefaultRequestRateLimitEnabled" Type="Boolean" ExportId="RequestRateLimitEnabled">
                         <Data IsEnabled="true" Value="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="DefaultRequireSpecialChar" Type="Boolean" ExportId="RequireSpecialChar">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="DefaultTemporaryAssignedPasswords" Type="Boolean" ExportId="TemporaryAssignedPasswords">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="DefaultServerTokensEnabled" Type="Boolean" ExportId="ServerTokensEnabled">
                         <Data IsEnabled="true" Value="false"/>
                     </AttributeInfo>
@@ -601,9 +616,39 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
+        <Element Id="SecurityAlertNotifier" PackageId="ImtAuthVoce" ComponentId="SecurityAlertNotifier">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MailInterval" Type="Integer" ExportId="SecurityAlertMailInterval">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MaxSignInsParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/SecurityAlertMaxSignIns"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="RecipientsParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/SecurityAlertRecipients"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="SmtpClient" Type="Reference" ExportId="SmtpClient">
+                        <Data IsEnabled="true" Value="SmtpClient"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="SmtpFromParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/SmtpSenderParam"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Subject" Type="Text" ExportId="">
+                        <Data IsEnabled="true" Value="Puma: security alert"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
         <Element Id="SecurityAuditLog" PackageId="ImtAuthPck" ComponentId="SecurityAuditLog">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
+                    <AttributeInfo Id="SecurityAlertNotifier" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="SecurityAlertNotifier"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="AuditLog" Type="Reference" ExportId="AuditLog">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
@@ -1185,6 +1230,7 @@
         <Component ExportedId="ConnectionCodesNotificationPublisher" ComponentId="TenantController/ConnectionCodesNotificationPublisher"/>
         <Component ExportedId="DatabaseAccessSettings" ComponentId="PumaSettings/DatabaseAccessSettings"/>
         <Component ExportedId="PersonalAccessTokenManager" ComponentId="PersonalAccessTokenController/PersonalAccessTokenManager"/>
+        <Component ExportedId="SecurityAlertNotifier" ComponentId="SecurityAlertNotifier"/>
         <Component ExportedId="TenantNotificationPublisher" ComponentId="TenantController/TenantNotificationPublisher"/>
         <Component ExportedId="TracingConfiguration" ComponentId="PumaSettings/TracingConfiguration"/>
         <Component ExportedId="WebSocketServerFramework" ComponentId="WebSocketServerFramework"/>

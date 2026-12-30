@@ -373,6 +373,15 @@
                     <AttributeInfo Id="PasswordHistoryDepthParam" Type="Reference" ExportId="PasswordHistoryDepthParam">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="RequireSpecialCharParam" Type="Reference" ExportId="RequireSpecialCharParam">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TemporaryAssignedPasswordsParam" Type="Reference" ExportId="TemporaryAssignedPasswordsParam">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TemporaryPasswordLifetimeParam" Type="Reference" ExportId="TemporaryPasswordLifetimeParam">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="PendingConfirmationStore" Type="Reference" ExportId="PendingConfirmationStore">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
@@ -631,6 +640,15 @@
                                     <Data IsEnabled="false"/>
                                 </AttributeInfo>
                                 <AttributeInfo Id="PasswordHistoryDepthParam" Type="Reference" ExportId="PasswordHistoryDepthParam">
+                                    <Data IsEnabled="false"/>
+                                </AttributeInfo>
+                                <AttributeInfo Id="RequireSpecialCharParam" Type="Reference" ExportId="RequireSpecialCharParam">
+                                    <Data IsEnabled="false"/>
+                                </AttributeInfo>
+                                <AttributeInfo Id="TemporaryAssignedPasswordsParam" Type="Reference" ExportId="TemporaryAssignedPasswordsParam">
+                                    <Data IsEnabled="false"/>
+                                </AttributeInfo>
+                                <AttributeInfo Id="TemporaryPasswordLifetimeParam" Type="Reference" ExportId="TemporaryPasswordLifetimeParam">
                                     <Data IsEnabled="false"/>
                                 </AttributeInfo>
                                 <AttributeInfo Id="PendingConfirmationStore" Type="Reference" ExportId="PendingConfirmationStore">

@@ -32,6 +32,7 @@
                                 <Value>PumaDatabaseSQLite/DatabaseEngine</Value>
                                 <Value>PumaServerBase</Value>
                                 <Value>PumaServerBase/WebSocketServerFramework</Value>
+                                <Value>PumaServerBase/SecurityAlertNotifier</Value>
                                 <Value>PumaServerBase/TenantNotificationPublisher</Value>
                                 <Value>PumaServerBase/ConnectionCodesNotificationPublisher</Value>
                                 <Value>PumaServerBase/ContractNotificationPublisher</Value>
@@ -151,6 +152,9 @@
                     <AttributeInfo Id="RequestRateLimitEnabled" Type="Boolean" ExportId="">
                         <Data IsEnabled="true" Value="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="RequireSpecialChar" Type="Boolean" ExportId="">
+                        <Data IsEnabled="true" Value="false"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="SnapshotRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabaseSQLite/SnapshotRepository"/>
                     </AttributeInfo>
@@ -174,6 +178,9 @@
                     </AttributeInfo>
                     <AttributeInfo Id="SmtpClient" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="SimSmtpClient"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TemporaryAssignedPasswords" Type="Boolean" ExportId="">
+                        <Data IsEnabled="true" Value="false"/>
                     </AttributeInfo>
                     <AttributeInfo Id="TenantEntityBindingRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabaseSQLite/SQLiteTenantEntityBindingRepository"/>

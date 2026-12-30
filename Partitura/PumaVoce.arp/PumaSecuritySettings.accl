@@ -15,6 +15,7 @@
         <Element ComponentName="RequestLimit" X="675" Y="225" Note=""/>
         <Element ComponentName="RequestRateLimitEnabled" X="425" Y="375" Note=""/>
         <Element ComponentName="Security" X="675" Y="75" Note=""/>
+        <Element ComponentName="SecurityAlerts" X="425" Y="500" Note=""/>
         <Element ComponentName="SecurityAudit" X="925" Y="225" Note=""/>
         <Element ComponentName="SecurityAuditEnabled" X="925" Y="500" Note=""/>
         <Element ComponentName="SecurityAuditFile" X="1175" Y="500" Note=""/>

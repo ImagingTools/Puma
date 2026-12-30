@@ -67,7 +67,14 @@
         </Element>
         <Element Id="PasswordPolicy" PackageId="PumaVoce" ComponentId="PumaPasswordPolicySettings">
             <Data IsEnabled="true" Flags="0">
-                <AttributeInfoMap/>
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultRequireSpecialChar" Type="Boolean" ExportId="DefaultRequireSpecialChar">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="DefaultTemporaryAssignedPasswords" Type="Boolean" ExportId="DefaultTemporaryAssignedPasswords">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
             </Data>
         </Element>
         <Element Id="RequestLimit" PackageId="BasePck" ComponentId="ComposedParamsSet">
@@ -134,6 +141,7 @@
                                 <Value>PasswordPolicy</Value>
                                 <Value>RequestLimit</Value>
                                 <Value>SecurityAudit</Value>
+                                <Value>SecurityAlerts</Value>
                                 <Value>Organizations</Value>
                             </Values>
                         </Data>
@@ -141,6 +149,7 @@
                     <AttributeInfo Id="ParametersDescription" Type="Text[]" ExportId="">
                         <Data IsEnabled="true">
                             <Values>
+                                <Value></Value>
                                 <Value></Value>
                                 <Value></Value>
                                 <Value></Value>
@@ -156,6 +165,7 @@
                                 <Value>PasswordPolicy</Value>
                                 <Value>RequestLimit</Value>
                                 <Value>SecurityAudit</Value>
+                                <Value>SecurityAlerts</Value>
                                 <Value>Organizations</Value>
                             </Values>
                         </Data>
@@ -167,6 +177,7 @@
                                 <Value>Password Policy</Value>
                                 <Value>Request Limit</Value>
                                 <Value>Security Audit</Value>
+                                <Value>Security Alerts</Value>
                                 <Value>Organizations</Value>
                             </Values>
                         </Data>
@@ -175,6 +186,11 @@
                         <Data IsEnabled="true" Value="Default"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="SecurityAlerts" PackageId="PumaVoce" ComponentId="PumaSecurityAlertSettings">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap/>
             </Data>
         </Element>
         <Element Id="SecurityAudit" PackageId="BasePck" ComponentId="ComposedParamsSet">
@@ -280,6 +296,11 @@
         <Component ExportedId="MinPasswordLength" ComponentId="PasswordPolicy/MinPasswordLength"/>
         <Component ExportedId="PasswordHistoryDepth" ComponentId="PasswordPolicy/PasswordHistoryDepth"/>
         <Component ExportedId="RequestRateLimitEnabled" ComponentId="RequestRateLimitEnabled"/>
+        <Component ExportedId="RequireSpecialChar" ComponentId="PasswordPolicy/RequireSpecialChar"/>
+        <Component ExportedId="TemporaryAssignedPasswords" ComponentId="PasswordPolicy/TemporaryAssignedPasswords"/>
+        <Component ExportedId="TemporaryPasswordLifetime" ComponentId="PasswordPolicy/TemporaryPasswordLifetime"/>
+        <Component ExportedId="SecurityAlertMaxSignIns" ComponentId="SecurityAlerts/MaxSignIns"/>
+        <Component ExportedId="SecurityAlertRecipients" ComponentId="SecurityAlerts/Recipients"/>
         <Component ExportedId="SecurityAuditEnabled" ComponentId="SecurityAuditEnabled"/>
         <Component ExportedId="SecurityAuditFile" ComponentId="SecurityAuditFile"/>
         <Component ExportedId="SystemUseNotificationAcknowledgment" ComponentId="SignIn/RequireAcknowledgment"/>

@@ -35,6 +35,22 @@ async function works(target, token) {
 	return res.status === 200 && !(res.json && res.json.errors);
 }
 
+async function addUser(suToken, login) {
+	const id = crypto.randomUUID();
+	const res = await post(targets[0], `mutation UserAdd { UserAdd(input: { id: ${gqlString(id)}, typeId: "User", productId: "Puma",` +
+		` item: { id: ${gqlString(id)}, productId: "Puma", name: ${gqlString(login)}, username: ${gqlString(login)},` +
+		` password: ${gqlString(userPassword)}, email: ${gqlString(login + '@probe.test')}, groups: [], roles: [], permissions: [], systemInfos: [] } }) { id } }`, suToken);
+	assert(res.json && res.json.data && res.json.data.UserAdd, `UserAdd ${login}: ${res.raw.slice(0, 300)}`);
+}
+
+// The violated rules of a password change, or null if it succeeded
+async function changePassword(target, login, oldPassword, newPassword) {
+	const res = await post(target, `mutation ChangePassword { ChangePassword(input: { login: ${gqlString(login)}, oldPassword: ${gqlString(oldPassword)}, newPassword: ${gqlString(newPassword)} }) { success violatedRules } }`);
+	const payload = res.json && res.json.data && res.json.data.ChangePassword;
+	assert(payload, `ChangePassword of '${login}': ${res.raw.slice(0, 300)}`);
+	return payload.success ? null : payload.violatedRules.join(',');
+}
+
 const field = (res, command, name) => res.json && res.json.data && res.json.data[command] ? res.json.data[command][name] : undefined;
 
 runSuite({ name: 'Session security', className: 'SessionSecurity', junitFile: 'junit-report-ws-session-security.xml' }, async () => {
@@ -46,11 +62,7 @@ runSuite({ name: 'Session security', className: 'SessionSecurity', junitFile: 'j
 	await test('two plain users exist', async () => {
 		const su = await signIn(puma, lib.suLogin, suPassword);
 		for (const login of [attackerLogin, victimLogin]) {
-			const id = crypto.randomUUID();
-			const res = await post(puma, `mutation UserAdd { UserAdd(input: { id: ${gqlString(id)}, typeId: "User", productId: "Puma",` +
-				` item: { id: ${gqlString(id)}, productId: "Puma", name: ${gqlString(login)}, username: ${gqlString(login)},` +
-				` password: ${gqlString(userPassword)}, email: ${gqlString(login + '@probe.test')}, groups: [], roles: [], permissions: [], systemInfos: [] } }) { id } }`, su.token);
-			assert(res.json && res.json.data && res.json.data.UserAdd, `UserAdd ${login}: ${res.raw.slice(0, 300)}`);
+			await addUser(su.token, login);
 		}
 	});
 
@@ -105,6 +117,26 @@ runSuite({ name: 'Session security', className: 'SessionSecurity', junitFile: 'j
 			const res = await post(target, `mutation Logout { Logout(input: { accessToken: ${gqlString(forged)} }) { ok } }`, forged);
 			assert(field(res, 'Logout', 'ok') !== true, `a forged token logged out: ${res.raw.slice(0, 200)}`);
 			assert(await works(target, victim.token), 'the session of the victim was ended');
+		});
+
+		await test(`${target.name}: a password cannot be guessed through ChangePassword`, async () => {
+			const login = `guessed_${target.name}_${tag}`;
+			await addUser((await signIn(puma, lib.suLogin, suPassword)).token, login);
+			const newPassword = 'Guessed_Probe_2026!';
+
+			// An unknown account answers alike, so the lock does not tell which accounts exist
+			for (const name of [login, `unknown_${target.name}_${tag}`]) {
+				const answers = [];
+				for (let i = 0; i < 6; ++i) {
+					answers.push(await changePassword(target, name, `Wrong_Probe_${i}!`, newPassword));
+				}
+				assert(answers.slice(0, 5).every((answer) => answer === 'InvalidCredentials'), `wrong passwords of '${name}': ${answers}`);
+				assert(answers[5] === 'AccountLocked', `the account '${name}' is not locked: ${answers}`);
+			}
+
+			assert(await changePassword(target, login, userPassword, newPassword) === 'AccountLocked', 'the right password was accepted for the locked account');
+			const signInRes = await post(target, `query Authorization { Authorization(input: { login: ${gqlString(login)}, password: ${gqlString(userPassword)}, productId: ${gqlString(target.productId)} }) { token } }`);
+			assert(!field(signInRes, 'Authorization', 'token'), 'the locked account signed in');
 		});
 	}
 });

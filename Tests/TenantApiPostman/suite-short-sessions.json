@@ -61,6 +61,6 @@
 	"steps": [
 		{ "name": "bootstrap", "collection": "Tenant_System_Full.postman_collection.json", "folder": "00 System bootstrap" },
 		{ "name": "ws-token-expiry", "script": "ws/ws-token-expiry.js", "minimumTests": 16 },
-		{ "name": "ws-session-security", "script": "ws/ws-session-security.js", "minimumTests": 7 }
+		{ "name": "ws-session-security", "script": "ws/ws-session-security.js", "minimumTests": 8 }
 	]
 }
