@@ -529,8 +529,8 @@
                     <AttributeInfo Id="DefaultHttpPort" Type="Integer" ExportId="DefaultHttpPort">
                         <Data IsEnabled="true" Value="7788"/>
                     </AttributeInfo>
-                    <AttributeInfo Id="DefaultWebSocketPort" Type="Integer" ExportId="DefaultWebSocketPort">
-                        <Data IsEnabled="true" Value="7788"/>
+                    <AttributeInfo Id="IsSinglePort" Type="Boolean" ExportId="">
+                        <Data IsEnabled="true" Value="true"/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -643,6 +643,5 @@
         <Component ExportedId="SystemUseNotificationTextParam" ComponentId="Security/SystemUseNotificationText"/>
         <Component ExportedId="TracingConfiguration" ComponentId="LoggingParams/TracingConfiguration"/>
         <Component ExportedId="TrustedProxies" ComponentId="Security/TrustedProxies"/>
-        <Component ExportedId="WebSocketServerPort" ComponentId="Server/WebSocketServerPort"/>
     </ExportedComponents>
 </Acf>
