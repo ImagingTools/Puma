@@ -33,7 +33,7 @@ once, on the page.
 
 ## Limitations
 
-- The page is in English only.
+- The page is in the language the browser prefers if it is German, Russian or Swedish, else in English.
 - An expired password and the setup of a second factor are handled in the application, not on the page.
 - The user must confirm a sign-in only if they started it: whoever sends a link of a sign-in they began themselves would
   get the session. The page says so and names the application.
@@ -44,5 +44,6 @@ once, on the page.
 - `PumaServerBase`: `ExternalLoginController` (`ImtAuthVoce`) with `AccountSignInUrlParam`, `JwtSessionController` and
   `MfaManager`; its tables `ExternalIdentities` and `ExternalLoginRecords` are created by themselves.
 - `PumaHandlers` → `RootDataController` → `Authorization/AuthorizationController`: `ExternalLoginController`.
-- `PumaHandlers`: the page `AccountSignIn` (`Puma/SignIn`) in `ExternalHttpRequestHandlers`.
+- `PumaHandlers`: the page `AccountSignIn` (`Puma/SignIn`) in `ExternalHttpRequestHandlers`; its texts come from the
+  translations of ImtCore (`TranslationManager`).
 - The attribute `SignInPageUrl` of `PumaServerBase` is the default of the setting; only the test servers set it.
