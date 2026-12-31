@@ -47,6 +47,7 @@
                                 <Value>MfaRequiredForAll</Value>
                                 <Value>Text</Value>
                                 <Value>RequireAcknowledgment</Value>
+                                <Value>SignInPageUrl</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -57,6 +58,7 @@
                                 <Value>Every user signs in with a password and a code of an authenticator app (TOTP)</Value>
                                 <Value>Shown on the sign-in page before anybody signs in, e.g. who may use the system and that its use is monitored. Empty: no notification</Value>
                                 <Value>Users must accept the notification before they can sign in; API clients send systemUseNotificationAccepted</Value>
+                                <Value>Public address of the sign-in page, e.g. https://auth.example.com/Puma/SignIn; applications can then sign in through the browser, which stays signed in for all of them (single sign-on). HTTPS only, except on this computer. Empty: off</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -67,6 +69,7 @@
                                 <Value>MfaRequiredForAll</Value>
                                 <Value>SystemUseNotification</Value>
                                 <Value>RequireAcknowledgment</Value>
+                                <Value>SignInPageUrl</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
@@ -77,11 +80,21 @@
                                 <Value>Two-factor authentication for all users</Value>
                                 <Value>System use notification</Value>
                                 <Value>Require acceptance of the notification</Value>
+                                <Value>Sign-in page in the browser</Value>
                             </Values>
                         </Data>
                     </AttributeInfo>
                     <AttributeInfo Id="TypeId" Type="Id" ExportId="">
                         <Data IsEnabled="true" Value="Default"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
+        <Element Id="SignInPageUrl" PackageId="BasePck" ComponentId="TextParam">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="DefaultText" Type="Text" ExportId="DefaultSignInPageUrl">
+                        <Data IsEnabled="true" Value=""/>
                     </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
@@ -103,6 +116,7 @@
         <Component ExportedId="MfaRequiredForAll" ComponentId="MfaRequiredForAll"/>
         <Component ExportedId="RequireAcknowledgment" ComponentId="RequireAcknowledgment"/>
         <Component ExportedId="Settings" ComponentId="Settings"/>
+        <Component ExportedId="SignInPageUrl" ComponentId="SignInPageUrl"/>
         <Component ExportedId="Text" ComponentId="Text"/>
     </ExportedComponents>
 </Acf>

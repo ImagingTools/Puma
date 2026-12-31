@@ -223,6 +223,42 @@
                 </AttributeInfoMap>
             </Data>
         </Element>
+        <Element Id="ExternalLoginController" PackageId="ImtAuthVoce" ComponentId="ExternalLoginController">
+            <Data IsEnabled="true" Flags="0">
+                <AttributeInfoMap>
+                    <AttributeInfo Id="AccountSignInUrlParam" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/SignInPageUrlParam"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="ApplicationInfo" Type="Reference" ExportId="ApplicationInfo">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="DatabaseEngine" Type="Reference" ExportId="DatabaseEngine">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="JwtSessionController" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="JwtSessionController"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="Log" Type="Reference" ExportId="Log">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="MfaManager" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="MfaManager"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="RoleCollection" Type="Reference" ExportId="RoleRepository">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="TracingConfiguration" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="PumaSettings/TracingConfiguration"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="UserCollection" Type="Reference" ExportId="UserRepository">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="VersionInfo" Type="Reference" ExportId="VersionInfo">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                </AttributeInfoMap>
+            </Data>
+        </Element>
         <Element Id="JwtSessionController" PackageId="ImtAuthVoce" ComponentId="JwtSessionController">
             <Data IsEnabled="true" Flags="0">
                 <AttributeInfoMap>
@@ -418,6 +454,9 @@
                     <AttributeInfo Id="DocumentRepositories" Type="Reference[]" ExportId="DocumentRepositories">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="ExternalLoginController" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ExternalLoginController"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="ExternGqlRequestHandlers" Type="Reference[]" ExportId="">
                         <Data IsEnabled="true">
                             <Values>
@@ -587,6 +626,9 @@
                     </AttributeInfo>
                     <AttributeInfo Id="DefaultMfaRequiredForAdministrators" Type="Boolean" ExportId="MfaRequiredForAdministrators">
                         <Data IsEnabled="true" Value="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="DefaultSignInPageUrl" Type="Text" ExportId="SignInPageUrl">
+                        <Data IsEnabled="true" Value=""/>
                     </AttributeInfo>
                     <AttributeInfo Id="DefaultRequestRateLimitEnabled" Type="Boolean" ExportId="RequestRateLimitEnabled">
                         <Data IsEnabled="true" Value="false"/>
