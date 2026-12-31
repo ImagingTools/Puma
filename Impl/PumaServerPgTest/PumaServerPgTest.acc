@@ -148,6 +148,9 @@
                     <AttributeInfo Id="MfaRequiredForAdministrators" Type="Boolean" ExportId="">
                         <Data IsEnabled="true" Value="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="SignInPageUrl" Type="Text" ExportId="">
+                        <Data IsEnabled="true" Value="http://localhost:17788/Puma/SignIn"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="ProductRepository" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="PumaDatabasePostgres/ProductRepository"/>
                     </AttributeInfo>

@@ -54,6 +54,7 @@
 		{ "name": "contracts-product-isolation", "script": "contracts-product-isolation/run.js", "minimumTests": 27 },
 		{ "name": "contracts-scale", "script": "contracts-scale/run.js", "minimumTests": 11 },
 		{ "name": "ws-group-contracts", "script": "ws/ws-group-contracts.js", "minimumTests": 16 },
-		{ "name": "notification-center", "collection": "Notification_Center.postman_collection.json" }
+		{ "name": "notification-center", "collection": "Notification_Center.postman_collection.json" },
+		{ "name": "ws-browser-sign-in", "script": "ws/ws-browser-sign-in.js", "minimumTests": 11 }
 	]
 }

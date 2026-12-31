@@ -20,9 +20,9 @@ ctest -L api --output-on-failure
 
 | Test | Suite file | Server | Content |
 |---|---|---|---|
-| `ServerApiPostman` | `suite.json` | `PumaServerPgTest` | Both collections, the contract suites and the WebSocket suites on PostgreSQL |
+| `ServerApiPostman` | `suite.json` | `PumaServerPgTest` | Both collections, the contract suites, the WebSocket suites and the sign-in in the browser on PostgreSQL |
 | `ServerApiShortSessions` | `suite-short-sessions.json` | `PumaServerPgTest` | Expiry of the tokens and sessions, session security |
-| `ServerApiSqlite` | `suite-sqlite.json` | `PumaServerSlTest` | Both collections, the contract suites and the group contracts on SQLite |
+| `ServerApiSqlite` | `suite-sqlite.json` | `PumaServerSlTest` | Both collections, the contract suites, the group contracts and the sign-in in the browser on SQLite |
 
 The first two use the same server, so CTest never runs them at once. The SQLite suite has ports of its own and may run next to them: `ctest -L api -j 2` takes about half the time. `ctest -L unit` runs the tests of the helpers.
 
@@ -95,6 +95,10 @@ Once the superuser exists the server removes the file, and no token is sent; wit
 ### Access changes (`ws/ws-access-change.js`)
 
 Run with the usual lifetimes, before the short sessions. A user holding a role gets a right added to the role, loses it, then loses the role: each change applies to the very next request of the same token (no waiting, no polling), and the subscription `OnAccessChanged` of the session is told of it. A role the user does not hold tells nothing. With `--product-http`, `--product-ws`, `--product`, `--product-right`, `--product-check` and `--product-check-command` the same runs at the server of a product (ProLife runs it so).
+
+### Sign-in in the browser (`ws/ws-browser-sign-in.js`)
+
+The server as its own sign-in provider ([Docs/BrowserSignIn.md](../../Docs/BrowserSignIn.md)), on PostgreSQL and on SQLite: an application begins the sign-in, a simulated browser with its cookie fills in the page, the application gets its session once. A second application needs a confirmation only; a wrong password, a form of another site, another browser and a cancelled sign-in open no session; the sign-out in the application ends the sign-in of the browser. The test servers offer the page at `http://localhost:<port>/Puma/SignIn` (`SignInPageUrl` of `PumaServerPgTest.acc` and `PumaServerSlTest.acc`).
 
 ### Short sessions (`ws/ws-token-expiry.js`, `ws/ws-session-security.js`)
 

@@ -248,6 +248,9 @@
                     <AttributeInfo Id="DefaultMfaRequiredForAdministrators" Type="Boolean" ExportId="DefaultMfaRequiredForAdministrators">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="DefaultSignInPageUrl" Type="Text" ExportId="DefaultSignInPageUrl">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
         </Element>
@@ -282,6 +285,7 @@
         <Component ExportedId="RequestRateLimitEnabled" ComponentId="RequestRateLimitEnabled"/>
         <Component ExportedId="SecurityAuditEnabled" ComponentId="SecurityAuditEnabled"/>
         <Component ExportedId="SecurityAuditFile" ComponentId="SecurityAuditFile"/>
+        <Component ExportedId="SignInPageUrl" ComponentId="SignIn/SignInPageUrl"/>
         <Component ExportedId="SystemUseNotificationAcknowledgment" ComponentId="SignIn/RequireAcknowledgment"/>
         <Component ExportedId="SystemUseNotificationText" ComponentId="SignIn/Text"/>
         <Component ExportedId="TrustedProxies" ComponentId="TrustedProxies"/>

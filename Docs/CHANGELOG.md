@@ -27,6 +27,9 @@ feasible, free of charge and separate from feature releases. The supported versi
 
 ### Added
 
+- Puma is a sign-in provider for the applications: they sign in on a page of Puma in the browser, which stays signed in
+  for all of them (single sign-on). Off until the new setting "Sign-in page in the browser" holds the public address of
+  the page. Requires ImtCore with `AccountLoginController`. See [BrowserSignIn.md](BrowserSignIn.md).
 - SMTP settings: `Encryption` to choose between TLS from the start (default) and STARTTLS, and `Sender` for servers
   without sign-in. Existing settings keep the previous behavior. Requires ImtCore with `SmtpEncryptionParam` and
   `SmtpSenderParam`. Puma now waits up to 5 seconds for each reply of the mail server instead of 1.
