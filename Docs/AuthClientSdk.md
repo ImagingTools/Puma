@@ -1279,7 +1279,7 @@ void managePats()
     ServerConfig config;
     config.host = "localhost";
     config.httpPort = 7788;
-    config.wsPort = 8788;
+    config.wsPort = 7788;
     controller.SetConnectionParam(config);
     controller.SetProductId("MyApp");
     

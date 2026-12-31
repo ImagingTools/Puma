@@ -12,8 +12,8 @@
         <Element ComponentName="AccountLockoutController" X="1000" Y="25" Note=""/>
         <Element ComponentName="SecurityAuditLog" X="1000" Y="175" Note=""/>
         <Element ComponentName="AuthenticationManager" X="1000" Y="100" Note=""/>
+        <Element ComponentName="BeastServerFramework" X="200" Y="100" Note=""/>
         <Element ComponentName="ConnectedProductCatalog" X="400" Y="25" Note=""/>
-        <Element ComponentName="HttpServerFramework" X="200" Y="100" Note=""/>
         <Element ComponentName="JwtSessionController" X="1000" Y="625" Note=""/>
         <Element ComponentName="LdapUserGroupSynchronizer" X="1000" Y="250" Note=""/>
         <Element ComponentName="MfaManager" X="900" Y="525" Note=""/>
@@ -35,7 +35,6 @@
         <Element ComponentName="UserGroupCollectionDocumentService" X="575" Y="750" Note=""/>
         <Element ComponentName="UserSettingsRepository" X="800" Y="50" Note=""/>
         <Element ComponentName="UserVerificationRepository" X="625" Y="600" Note=""/>
-        <Element ComponentName="WebSocketServerFramework" X="600" Y="100" Note=""/>
     </PositionMap>
     <EmbeddedRegistries>
         <EmbededRegistry Id="Subscriptions">

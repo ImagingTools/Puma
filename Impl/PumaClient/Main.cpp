@@ -46,7 +46,7 @@ int main(int argc, char *argv[])
 	// ---------------------------------------------------------------------
 
 	AuthServerSdk::ServerConfig pumaConfig;
-	pumaConfig.wsPort = 8788;                            // Puma WebSocket port
+	pumaConfig.wsPort = 7788;                            // Puma WebSocket port, the same as the HTTP port
 	pumaConfig.httpPort = 7788;                          // Puma HTTP port
 	pumaConfig.sslConfig = sslConfig;                    // Enable SSL
 
