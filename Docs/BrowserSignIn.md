@@ -25,6 +25,14 @@ external identity provider is needed. The protocol, the protection of the page a
   a disabled user, an administrator ending the sessions, the idle time of the group "Sessions".
 - Every application has a session of its own. The sign-out in one of them does not end the others.
 
+## What the page shows
+
+- **Language**: that of the application the user comes from, else the one the browser prefers. German, Russian and
+  Swedish are translated, everything else is English.
+- **Name of the application**: the name of the product on the page "Products", so an administrator can change it there.
+  A product that is not connected is shown with its ID. Products get the name when their server is authorized; the
+  entry of a product connected earlier keeps the name it has.
+
 ## What applies as before
 
 Password policy, account lockout, LDAP, the second factor, the system use notification, the request limit and the
@@ -33,7 +41,6 @@ once, on the page.
 
 ## Limitations
 
-- The page is in the language the browser prefers if it is German, Russian or Swedish, else in English.
 - An expired password and the setup of a second factor are handled in the application, not on the page.
 - The user must confirm a sign-in only if they started it: whoever sends a link of a sign-in they began themselves would
   get the session. The page says so and names the application.
@@ -45,5 +52,6 @@ once, on the page.
   `MfaManager`; its tables `ExternalIdentities` and `ExternalLoginRecords` are created by themselves.
 - `PumaHandlers` → `RootDataController` → `Authorization/AuthorizationController`: `ExternalLoginController`.
 - `PumaHandlers`: the page `AccountSignIn` (`Puma/SignIn`) in `ExternalHttpRequestHandlers`; its texts come from the
-  translations of ImtCore (`TranslationManager`).
+  translations of ImtCore (`TranslationManager`), the names of the applications from `ConnectedProductCatalog`
+  (`ClientProductCatalog`).
 - The attribute `SignInPageUrl` of `PumaServerBase` is the default of the setting; only the test servers set it.
