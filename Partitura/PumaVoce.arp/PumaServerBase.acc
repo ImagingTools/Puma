@@ -445,6 +445,9 @@
                     <AttributeInfo Id="BindingManager" Type="Reference" ExportId="">
                         <Data IsEnabled="true" Value="TenantController/TenantEntityBindingManager"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="ClientProductCatalog" Type="Reference" ExportId="">
+                        <Data IsEnabled="true" Value="ConnectedProductCatalog/ClientProductCatalog"/>
+                    </AttributeInfo>
                     <AttributeInfo Id="DatabaseConnectionChecker" Type="Reference" ExportId="DatabaseConnectionChecker">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
