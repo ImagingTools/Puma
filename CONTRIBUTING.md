@@ -233,6 +233,14 @@ ctest -L api --output-on-failure
 
 The `unit` tests check the helpers of the API suites. The `api` tests need PostgreSQL and Node.js, see the [Tenant API instructions](Tests/TenantApiPostman/README.md#run-the-tests).
 
+### GitHub Build
+
+[GitHub Build](.github/workflows/github-build.yml) builds Puma on Windows and Linux and runs both groups of tests. It starts for every pull request, for every push to `main` and every night.
+
+- It uses `main` of Acf, AcfSln, IAcf and ImtCore. If a change needs a change there, open a pull request in that repository from a branch of the same name: the build then uses that branch.
+- The errors of a failed build, or the failed tests, are in the summary of its run. The logs of the test servers are in the artifact `puma-test-reports-<platform>`.
+- The nightly run fails if a change of ImtCore breaks Puma.
+
 ### Test Coverage
 
 - Aim for high test coverage on new code

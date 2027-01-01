@@ -1,0 +1,395 @@
+name: GitHub Build
+
+# Windows and Linux builds of Puma on GitHub-hosted runners, then its tests: the helper tests and the API suites against
+# the servers built here, on PostgreSQL and on SQLite.
+# Acf, AcfSln, IAcf and ImtCore are taken from their main. When one of them has an open pull request from a branch of the
+# same name as the branch built here, that branch is used instead: so a change over several repositories is tested together.
+# The four of them (the "SDK") are built once per set of their commits and cached. When ImtCore has moved on, it is built
+# again with the compiler cache, which builds of main and of the nightly run save and pull requests only restore.
+# The nightly run also shows when a change of ImtCore breaks Puma while nobody works on Puma.
+# The steps follow github-build.yml of ImtCore.
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: '23 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to a pull request cancels its older build
+concurrency:
+  group: github-build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            name: Windows (MSVC 2022, Qt 6.8.1)
+            runner: windows-2022
+            qt-version: '6.8.1'
+            qt-arch: win64_msvc2022_64
+            # Only the files of the Windows Release build: the traffic of Git LFS is billed
+            lfs-exclude: '**/*Debug*/**,**/*OSX*/**,**/macOS*/**,**/*Linux*/**,**/linux/**,**/android/**,**/x86/**,**/*VC15*/**,**/*VC16*/**,**/*Qt5*/**,**/*VC16_64/**,1.1/**'
+          - platform: linux
+            name: Linux (GCC, Qt 6.11.1)
+            runner: ubuntu-24.04
+            qt-version: '6.11.1'
+            qt-arch: linux_gcc_64
+            lfs-exclude: '**/*Debug*/**,**/*OSX*/**,**/macOS*/**,**/android/**,**/x86/**,**/*VC1*/**,**/*Qt5*/**,**/*.dll,**/*.lib,**/*.pdb,**/*.exe,1.1/**'
+    defaults:
+      run:
+        shell: bash
+    env:
+      SCCACHE_DIR: ${{ github.workspace }}/sccache-cache
+      SCCACHE_CACHE_SIZE: 4G
+      ZLIB_VERSION: '1.2.13'
+      # Git LFS files are fetched later, only those of the platform
+      GIT_LFS_SKIP_SMUDGE: '1'
+
+    steps:
+      - name: Turn off the Defender real-time scan
+        # The runner is discarded after the job; scanning every object file slows the build
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        shell: pwsh
+        run: Set-MpPreference -DisableRealtimeMonitoring $true
+
+      - name: Install the build packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build zlib1g-dev libgl1-mesa-dev libglu1-mesa-dev \
+            libegl1-mesa-dev libxkbcommon-dev libxkbcommon-x11-0 libxcb-cursor0 libfontconfig1-dev libfreetype-dev \
+            libvulkan-dev libpq5
+
+      - name: Checkout Puma
+        uses: actions/checkout@v7
+        with:
+          path: Puma
+          # The version is the number of commits
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Choose the branches of the SDK
+        id: refs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          for repo in Acf AcfSln IAcf ImtCore; do
+            ref=main
+            if [ "$BRANCH" != main ]; then
+              count=$(gh api -X GET "repos/ImagingTools/$repo/pulls" -f state=open -f head="ImagingTools:$BRANCH" --jq length)
+              if [ "$count" -gt 0 ]; then
+                ref=$BRANCH
+              fi
+            fi
+            echo "$repo <- $ref"
+            echo "${repo,,}=$ref" >> "$GITHUB_OUTPUT"
+          done
+
+      - name: Checkout Acf
+        uses: actions/checkout@v7
+        with:
+          repository: ImagingTools/Acf
+          ref: ${{ steps.refs.outputs.acf }}
+          path: Acf
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout AcfSln
+        uses: actions/checkout@v7
+        with:
+          repository: ImagingTools/AcfSln
+          ref: ${{ steps.refs.outputs.acfsln }}
+          path: AcfSln
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout IAcf
+        uses: actions/checkout@v7
+        with:
+          repository: ImagingTools/IAcf
+          ref: ${{ steps.refs.outputs.iacf }}
+          path: IAcf
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout ImtCore
+        uses: actions/checkout@v7
+        with:
+          repository: ImagingTools/ImtCore
+          ref: ${{ steps.refs.outputs.imtcore }}
+          path: ImtCore
+          submodules: recursive
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Key the LFS cache by the submodule commits
+        id: lfs-key
+        run: echo "hash=$(git -C ImtCore submodule foreach --quiet --recursive 'echo $sm_path $sha1' | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the LFS objects
+        id: lfs-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ImtCore/.git/modules/3rdParty/*/lfs/objects
+          key: lfs-${{ matrix.platform }}-${{ steps.lfs-key.outputs.hash }}
+          restore-keys: lfs-${{ matrix.platform }}-
+
+      - name: Fetch the LFS files of the platform
+        env:
+          GIT_LFS_SKIP_SMUDGE: '0'
+          LFS_EXCLUDE: ${{ matrix.lfs-exclude }}
+        run: git -C ImtCore submodule foreach --quiet 'git lfs pull --exclude "$LFS_EXCLUDE"'
+
+      - name: Save the LFS objects
+        if: steps.lfs-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ImtCore/.git/modules/3rdParty/*/lfs/objects
+          key: ${{ steps.lfs-cache.outputs.cache-primary-key }}
+
+      - name: Install Python 3.8
+        id: python
+        if: runner.os == 'Windows'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.8'
+          architecture: x64
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ matrix.qt-version }}
+          host: ${{ matrix.platform }}
+          target: desktop
+          arch: ${{ matrix.qt-arch }}
+          modules: qt5compat qtwebsockets qtpositioning qtlocation qtshadertools
+          cache: true
+
+      - name: Load the MSVC environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Restore zlib
+        id: zlib-cache
+        if: runner.os == 'Windows'
+        uses: actions/cache/restore@v4
+        with:
+          path: zlib
+          key: zlib-${{ env.ZLIB_VERSION }}-vc17-x64-release
+
+      - name: Build zlib
+        if: runner.os == 'Windows' && steps.zlib-cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          git clone --depth 1 --branch "v$env:ZLIB_VERSION" https://github.com/madler/zlib.git zlib-src
+          cmake -S zlib-src -B zlib-build -GNinja -DCMAKE_BUILD_TYPE=Release
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          cmake --build zlib-build --target zlibstatic
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          New-Item -ItemType Directory -Force zlib/include, zlib/lib/Release_VC17_x64 | Out-Null
+          Copy-Item zlib-src/zlib.h, zlib-build/zconf.h zlib/include/
+          Copy-Item zlib-build/zlibstatic.lib zlib/lib/Release_VC17_x64/zlib.lib
+
+      - name: Save zlib
+        if: runner.os == 'Windows' && steps.zlib-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: zlib
+          key: ${{ steps.zlib-cache.outputs.cache-primary-key }}
+
+      - name: Set the build environment
+        env:
+          PYTHON_PATH: ${{ steps.python.outputs.python-path }}
+        run: |
+          ws=${GITHUB_WORKSPACE//\\//}
+          {
+            echo "ACFDIR=$ws/Acf"
+            echo "ACFCONFIGDIR=$ws/Acf/Config"
+            echo "ACFSLNDIR=$ws/AcfSln"
+            echo "ACFSLNDIR_BUILD=$ws/AcfSln"
+            echo "IACFDIR=$ws/IAcf"
+            echo "IACFDIR_BUILD=$ws/IAcf"
+            echo "IMTCOREDIR=$ws/ImtCore"
+            echo "IMTCOREDIR_BUILD=$ws/ImtCore"
+            echo "PUMADIR=$ws/Puma"
+            echo "PUMADIR_BUILD=$ws/Puma"
+            echo "QUAZIP=$ws/ImtCore/3rdParty/quazip"
+            echo "QTDIR=${QT_ROOT_DIR//\\//}"
+            if [ "$RUNNER_OS" = Windows ]; then
+              python=${PYTHON_PATH//\\//}
+              echo "ZLIBDIR=$ws/zlib"
+              echo "PYTHON38DIR=${python%/*}"
+              echo "PYTHONEXE=$python"
+            else
+              echo "PYTHONEXE=python3"
+            fi
+          } >> "$GITHUB_ENV"
+
+      - name: Key the SDK by its commits
+        # A library of a newer MSVC cannot be linked by an older one, and the runners get a new one from time to time
+        id: sdk-key
+        run: |
+          commits=""
+          for repo in Acf AcfSln IAcf ImtCore; do
+            commits="$commits-$(git -C "$repo" rev-parse HEAD | cut -c1-12)"
+          done
+          echo "key=sdk-${{ matrix.platform }}-qt${{ matrix.qt-version }}-${VCToolsVersion:-gcc}$commits" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the SDK
+        id: sdk-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: sdk.tar
+          key: ${{ steps.sdk-key.outputs.key }}-${{ hashFiles('Puma/.github/workflows/github-build.yml') }}
+
+      - name: Unpack the SDK
+        if: steps.sdk-cache.outputs.cache-hit == 'true'
+        run: tar -xf sdk.tar && rm sdk.tar
+
+      - name: Restore the compiler cache
+        uses: actions/cache/restore@v4
+        with:
+          path: sccache-cache
+          key: sccache-${{ matrix.platform }}-${{ github.run_id }}
+          restore-keys: sccache-${{ matrix.platform }}-
+
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
+
+      - name: Build the SDK (Windows)
+        # OpenCvPck and QwtPck of IAcf need binaries that are not public, and nothing here uses them
+        if: runner.os == 'Windows' && steps.sdk-cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $build = 'ImtCore/Build/CI/Invoke-CMakeBuild.ps1'
+          & $build -RepoDir $env:ACFDIR -VersionScript 'Build\Git\GenerateVersion.bat' -CMakeArgs '-DBUILD_TESTING=OFF'
+          & $build -RepoDir $env:ACFSLNDIR -CMakeArgs '-DBUILD_TESTING=OFF'
+          & $build -RepoDir $env:IACFDIR -Targets IacfLoc, WinPck -CMakeArgs '-DBUILD_TESTING=OFF'
+          & $build -RepoDir $env:IMTCOREDIR -CMakeArgs '-DIMT_BUILD_TOOLS_ONLY=OFF', '-DBUILD_TESTING=OFF'
+
+      - name: Build the SDK (Linux)
+        if: runner.os == 'Linux' && steps.sdk-cache.outputs.cache-hit != 'true'
+        run: |
+          build=ImtCore/Build/CI/build-cmake.sh
+          "$build" "$ACFDIR" --version-script Build/Git/GenerateVersion.sh -- -DBUILD_TESTING=OFF
+          "$build" "$ACFSLNDIR" -- -DBUILD_TESTING=OFF
+          "$build" "$IACFDIR" -- -DBUILD_TESTING=OFF
+          "$build" "$IMTCOREDIR" -- -DIMT_BUILD_TOOLS_ONLY=OFF -DBUILD_TESTING=OFF
+
+      - name: Pack the SDK
+        # Only what the build left outside git and the version files it stamped, without object files
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
+        run: |
+          for repo in Acf AcfSln IAcf ImtCore; do
+            {
+              git -C "$repo" -c core.quotepath=false ls-files --others
+              git -C "$repo" -c core.quotepath=false diff --name-only --diff-filter=M --ignore-submodules HEAD
+            } | grep -vE '\.(obj|o|pdb|ilk)$|(^|/)CMakeFiles/|^Build/CMake/build-release/' | sed "s|^|$repo/|"
+          done > sdk-files.txt
+          tar -cf sdk.tar -T sdk-files.txt
+          du -h sdk.tar
+
+      - name: Save the SDK
+        # A pull request saves it too, for its next pushes
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: sdk.tar
+          key: ${{ steps.sdk-cache.outputs.cache-primary-key }}
+
+      - name: Build Puma (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ImtCore/Build/CI/Invoke-CMakeBuild.ps1 -RepoDir "$env:PUMADIR" -CMakeArgs '-DBUILD_TESTING=ON'
+
+      - name: Build Puma (Linux)
+        if: runner.os == 'Linux'
+        run: ImtCore/Build/CI/build-cmake.sh "$PUMADIR" -- -DBUILD_TESTING=ON
+
+      - name: sccache statistics
+        if: always()
+        # Stopping the server writes out what it still holds before the cache is saved
+        run: |
+          sccache --show-stats
+          sccache --stop-server
+
+      - name: Save the compiler cache
+        # The nightly run saves it only when it has built a new SDK
+        if: >-
+          github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+          || (github.event_name == 'schedule' && steps.sdk-cache.outputs.cache-hit != 'true')
+        uses: actions/cache/save@v4
+        with:
+          path: sccache-cache
+          key: sccache-${{ matrix.platform }}-${{ github.run_id }}
+
+      - name: Start PostgreSQL (Windows)
+        # Installed on the runner but stopped. Its folder on the PATH has libpq for the Qt driver
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $service = Get-Service 'postgresql*'
+          $service | Set-Service -StartupType Manual
+          $service | Start-Service
+          & "$env:PGBIN\psql.exe" -h localhost -U postgres -c "ALTER USER postgres PASSWORD 'postgres'"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          "PATH=$env:PATH;$env:PGBIN" >> $env:GITHUB_ENV
+
+      - name: Start PostgreSQL (Linux)
+        # /Users/Shared is the folder of the server settings (ImtCore)
+        if: runner.os == 'Linux'
+        run: |
+          sudo systemctl start postgresql.service
+          sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres'"
+          sudo install -d -o "$USER" /Users/Shared
+
+      - name: Run the tests
+        timeout-minutes: 60
+        env:
+          TEST_PG_HOST: localhost
+          TEST_PG_PORT: '5432'
+          TEST_PG_USER: postgres
+          TEST_PG_PASSWORD: postgres
+        run: >
+          ctest --test-dir "$PUMADIR/Build/CMake/build-release" -L "unit|api" --parallel 2
+          --no-tests=error --output-on-failure --output-junit Testing/tests.xml --test-output-size-failed 10000000
+
+      - name: Upload the test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: puma-test-reports-${{ matrix.platform }}
+          path: |
+            Puma/Build/CMake/build-release/Testing/tests.xml
+            Puma/Build/CMake/build-release/Testing/Temporary/LastTest.log
+            Puma/Tests/TenantApiPostman/results
+          if-no-files-found: ignore
+
+      - name: Describe the failure
+        # The errors of the build or the failed tests, in the summary of the run
+        if: failure()
+        run: |
+          python=$(command -v python3 || command -v python)
+          "$python" ImtCore/Build/CI/describe_failure.py "${{ matrix.name }}" "$GITHUB_WORKSPACE"
