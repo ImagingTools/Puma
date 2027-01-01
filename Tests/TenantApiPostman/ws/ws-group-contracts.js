@@ -244,9 +244,14 @@ async function main(){
 		const each = events => new Map([[m1, events], [m2, events]]);
 		const only = (client, events) => new Map([[client, events]]);
 
+		// Each step waits for its own notifications: a late one would be counted in the next step
+		const createAndSubmit = async (contract, required) => {
+			await expectRouting(contract, x, true, none, () => create(contract, required), client => client.seesContracts);
+			await expectRouting(contract, x, true, none, () => submit(contract), client => client.seesContracts);
+		};
+
 		await test('The draft and its submission notify who may see the contracts, not the groups', async () => {
-			await expectRouting(draft, x, true, none, () => create(draft, true), client => client.seesContracts);
-			await expectRouting(draft, x, true, none, () => submit(draft), client => client.seesContracts);
+			await createAndSubmit(draft, true);
 		});
 		await test('Signing sends one offer to the group members in the tenant and one change to them and to who may see the contracts', async () => {
 			await expectRouting(draft, x, true, each(['Created']), async () => {
@@ -273,13 +278,11 @@ async function main(){
 			await expectRouting(draft, x, true, none, () => command('RemindContractMembers', draft, ownerToken));
 		});
 		await test('No-consent contracts send an in-tenant group change but no invitation to accept', async () => {
-			await create(automatic, false);
-			await submit(automatic);
+			await createAndSubmit(automatic, false);
 			await expectRouting(automatic, x, true, none, () => command('SignContract', automatic, ownerToken, rev(automatic)));
 		});
 		await test('Leaving one of two bound groups preserves the existing tenant offer', async () => {
-			await create(pendingMembership, true);
-			await submit(pendingMembership);
+			await createAndSubmit(pendingMembership, true);
 			await expectRouting(pendingMembership, x, true, each(['Created']),
 				() => command('SignContract', pendingMembership, ownerToken, rev(pendingMembership)));
 			await expectRouting(pendingMembership, x, null, none,
