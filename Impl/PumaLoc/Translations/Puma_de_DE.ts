@@ -99,5 +99,49 @@
         <source>Servers</source>
         <translation>Server</translation>
     </message>
+    <message>
+        <source>Require a special character</source>
+        <translation>Sonderzeichen verlangen</translation>
+    </message>
+    <message>
+        <source>Temporary passwords from administrators</source>
+        <translation>Vorläufige Passwörter von Administratoren</translation>
+    </message>
+    <message>
+        <source>Lifetime of a temporary password (days)</source>
+        <translation>Gültigkeit eines vorläufigen Passworts (Tage)</translation>
+    </message>
+    <message>
+        <source>Security Alerts</source>
+        <translation>Sicherheitsmeldungen</translation>
+    </message>
+    <message>
+        <source>Security officer e-mail</source>
+        <translation>E-Mail des Sicherheitsbeauftragten</translation>
+    </message>
+    <message>
+        <source>Report frequent sign-ins from</source>
+        <translation>Häufige Anmeldungen melden ab</translation>
+    </message>
+    <message>
+        <source>A new password must have at least one character that is neither a letter nor a digit nor a space</source>
+        <translation>Ein neues Passwort muss mindestens ein Zeichen enthalten, das weder Buchstabe noch Ziffer noch Leerzeichen ist</translation>
+    </message>
+    <message>
+        <source>A password an administrator sets for another user must be changed at the first sign-in</source>
+        <translation>Ein Passwort, das ein Administrator für einen anderen Benutzer festlegt, muss bei der ersten Anmeldung geändert werden</translation>
+    </message>
+    <message>
+        <source>Days a temporary password can be used (0-365, 0 = unlimited); then an administrator has to set a new one</source>
+        <translation>Tage, die ein vorläufiges Passwort gültig ist (0-365, 0 = unbegrenzt); danach muss ein Administrator ein neues festlegen</translation>
+    </message>
+    <message>
+        <source>E-mail addresses of the security officers, separated by commas; they are told about accounts locked after wrong passwords, unusually frequent sign-ins and stolen tokens. Empty: no letters. Needs the SMTP server</source>
+        <translation>E-Mail-Adressen der Sicherheitsbeauftragten, durch Kommas getrennt; sie werden über Konten, die nach falschen Passwörtern gesperrt wurden, ungewöhnlich häufige Anmeldungen und gestohlene Token informiert. Leer: keine E-Mails. Benötigt den SMTP-Server</translation>
+    </message>
+    <message>
+        <source>Successful sign-ins of one account within 10 minutes that are reported (0 = off)</source>
+        <translation>Erfolgreiche Anmeldungen eines Kontos innerhalb von 10 Minuten, ab denen gemeldet wird (0 = aus)</translation>
+    </message>
 </context>
 </TS>

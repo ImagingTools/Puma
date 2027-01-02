@@ -53,6 +53,11 @@ The desktop login of ImtCore and `AuthClientSdk` ask for the code too: the SDK h
 `CAuthorizationController::LoginWithSecondFactor()`, which answers `LoginStatus::SecondFactorRequired` after a right
 password. `Login()` stays as it was and fails for an account with a second factor.
 
+## Password change
+
+A user with a second factor who changes the password outside of a session, for example an expired one at the sign-in, enters a
+code of the app there too. The administrator's reset and the recovery by e-mail need no code; the next sign-in does.
+
 ## Request limit
 
 Before switching "Limit requests per client" on:
@@ -72,6 +77,7 @@ A changed list applies to the next request; an entry that is no address is skipp
   `CompleteMfaEnrollment`, `RegenerateMfaRecoveryCodes`, `DisableMfa` and `ResetUserMfa`.
 - `Authorization/AuthorizationController.CommandPermissions` gives `ResetUserMfa` the permission
   `/Administration/Users/Edit/Change`, checked by `CheckPermissionOr`.
+- `RootDataController` also gives the `MfaManager` to `UsersPage` (`UserController`), for the password change.
 - `MfaManager.SecretStore` is `PumaSettings/SecretStore`.
 - `HttpServerFramework` and `WebSocketServerFramework` take the request limit switch, the trusted proxies
   (`TrustedProxiesParam`) and the exempt clients (`RequestRateLimitExemptClientsParam`) from the settings.

@@ -523,6 +523,12 @@
                     <AttributeInfo Id="DefaultRequestRateLimitEnabled" Type="Boolean" ExportId="DefaultRequestRateLimitEnabled">
                         <Data IsEnabled="false"/>
                     </AttributeInfo>
+                    <AttributeInfo Id="DefaultRequireSpecialChar" Type="Boolean" ExportId="DefaultRequireSpecialChar">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
+                    <AttributeInfo Id="DefaultTemporaryAssignedPasswords" Type="Boolean" ExportId="DefaultTemporaryAssignedPasswords">
+                        <Data IsEnabled="false"/>
+                    </AttributeInfo>
                 </AttributeInfoMap>
             </Data>
         </Element>
@@ -629,6 +635,11 @@
         <Component ExportedId="MfaRequiredForAll" ComponentId="Security/MfaRequiredForAll"/>
         <Component ExportedId="RequestRateLimitEnabled" ComponentId="Security/RequestRateLimitEnabled"/>
         <Component ExportedId="RequestRateLimitExemptClients" ComponentId="Security/ExemptClients"/>
+        <Component ExportedId="RequireSpecialChar" ComponentId="Security/RequireSpecialChar"/>
+        <Component ExportedId="TemporaryAssignedPasswords" ComponentId="Security/TemporaryAssignedPasswords"/>
+        <Component ExportedId="TemporaryPasswordLifetime" ComponentId="Security/TemporaryPasswordLifetime"/>
+        <Component ExportedId="SecurityAlertMaxSignIns" ComponentId="Security/SecurityAlertMaxSignIns"/>
+        <Component ExportedId="SecurityAlertRecipients" ComponentId="Security/SecurityAlertRecipients"/>
         <Component ExportedId="SecurityAuditEnabled" ComponentId="Security/SecurityAuditEnabled"/>
         <Component ExportedId="SecurityAuditFile" ComponentId="Security/SecurityAuditFile"/>
         <Component ExportedId="ServerConnectionInterface" ComponentId="Server/ServerConnectionInterface"/>

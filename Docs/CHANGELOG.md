@@ -12,6 +12,15 @@ feasible, free of charge and separate from feature releases. The supported versi
 
 ### Security
 
+- A password can no longer be guessed through `ChangePassword`: a wrong old password counts for the account lockout and is in
+  the security audit, a locked account is refused.
+- A password change with the old password asks a user with a second factor for its code, unless he is signed in.
+- Passwords set by an administrator for another user are temporary: they must be changed at the first sign-in, within 7 days.
+  **Upgrade:** scripts and products that create a user and sign in as this user at once change the password first, or the
+  setting is switched off. See [PasswordPolicy.md](PasswordPolicy.md).
+- New passwords need a special character (setting, on by default).
+- Letters to the security officer about locked accounts, unusually frequent sign-ins and stolen refresh tokens; off until an
+  address is entered. See [SecurityAudit.md](SecurityAudit.md).
 - Passwords are stored as salted PBKDF2-HMAC-SHA256 hashes instead of unsalted MD5; old hashes are renewed at the next
   sign-in without a password change (#111, #118). See [PasswordHashing.md](PasswordHashing.md).
 - One account lockout controller for the whole server, shared with the user editor (#92).

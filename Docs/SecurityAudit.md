@@ -32,11 +32,25 @@ The file:
 Each event also goes to the application log, as before, with the source `SecurityAudit`. Forwarding to syslog
 (`UseSyslog`, Unix) is available in the component. Puma leaves it off.
 
+## Letters to the security officer (page "Security", group "Security Alerts")
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| Security officer e-mail | empty | Addresses separated by commas; empty: no letters. Uses the mail server of the page "SMTP" |
+| Report frequent sign-ins from | 10 | Successful sign-ins of one account within 10 minutes; 0 = off |
+
+A letter is sent when an account is locked after wrong passwords or codes, when an account signs in unusually often and when a
+stolen refresh token is used. After a letter, further alerts are collected for 10 minutes and sent together. An account that a
+product or script uses to sign in for every request exceeds the number: raise it, or let the client keep its session or use a
+personal access token. See ImtCore `Docs/Security/SecurityAudit.md`, "Security alerts".
+
 ## Wiring
 
 | File | Change |
 | --- | --- |
 | `PumaSecuritySettings.acc` | `SecurityAuditEnabled`, `SecurityAuditFile` in the group `SecurityAudit` ("Security Audit") of the page "Security" |
+| `PumaSecurityAlertSettings.acc` | The group "Security Alerts" |
+| `PumaServerBase.acc` | Element `SecurityAlertNotifier` (`ImtAuthVoce`), given to `SecurityAuditLog`; the servers list it in `ComponentsToInitialize` |
 | `PumaServerBase.acc` | Element `SecurityAuditLog`, given to `AccountLockoutController`, `PersonalAccessTokenController`, `UserCollectionDocumentService` and `PumaHandlers` |
 | `PumaHandlers.acc`, `RootDataController.acc`, `Authorization.acc` | Pass it on to the sign-in (`AuthorizationController`) and to `UsersPage` (`UserController`) |
 | `PumaServerBase.acc` | Element `ServerSettingsAdministration` (ImtCore `ImtGraphQlVoce`): the settings changed in the Settings window and `SettingsAudit` of the settings, see ImtCore `Docs/Administration/ServerSettings.md` |
